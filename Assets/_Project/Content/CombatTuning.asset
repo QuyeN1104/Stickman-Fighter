@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95430da86fa915ed6b6e9fca9f0e0a53, type: 3}
+  m_Name: CombatTuning
+  m_EditorClassIdentifier: StickCombat.Runtime::StickCombat.CombatTuning
+  moveSpeed: 1.6
+  moveForce: 700
+  supportSpring: 1800
+  supportDamping: 600
+  maxSupportForce: 1150
+  balanceSpring: 180
+  balanceDamping: 18
+  maxBalanceTorque: 110
+  jointKp: 24
+  jointKd: 0.6
+  motorTorque: 90
+  legMotorTorque: 220
+  legJointKp: 18
+  legJointKd: 0.3
+  legMotorSpeed: 480
+  stepDuration: 0.18
+  stepHeight: 0.18
+  damageScale: 1.3
+  damageExponent: 0.75
+  maxDamage: 25
+  minHitSpeed: 1.5
+  workCost: 0.12
+  holdCost: 0.015
+  staminaRegen: 12
+  regenDelay: 0.6
+  knockdownAngle: 68
+  knockdownDelay: 0.18

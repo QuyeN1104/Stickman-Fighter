@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "duration": 9.55,
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "FullName": "CombatPhysicsTests.Lab_StandsStrikesGuardsAndResets_UsingActualPhysics",
+      "Status": "Passed",
+      "Duration": 22.7677627,
+      "Message": null,
+      "StackTrace": null
+    }
+  ]
+}

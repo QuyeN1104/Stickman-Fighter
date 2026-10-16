@@ -1,0 +1,135 @@
+{
+  "rows": [
+    {
+      "impulse": 0,
+      "minY": 0.963073552,
+      "maxLean": 0.307037354,
+      "maxGap": 0.000101762082,
+      "downTicks": 0,
+      "state": "Normal"
+    },
+    {
+      "impulse": 20,
+      "minY": 0.9618536,
+      "maxLean": 20.996582,
+      "maxGap": 0.00117964763,
+      "downTicks": 0,
+      "state": "Normal"
+    },
+    {
+      "impulse": 30,
+      "minY": 0.9633083,
+      "maxLean": 41.3151855,
+      "maxGap": 0.00133828,
+      "downTicks": 0,
+      "state": "Normal"
+    },
+    {
+      "impulse": 50,
+      "minY": 0.922680736,
+      "maxLean": 50.8591,
+      "maxGap": 0.016612025,
+      "downTicks": 0,
+      "state": "Normal"
+    },
+    {
+      "impulse": 80,
+      "minY": 0.144231245,
+      "maxLean": 116.6295,
+      "maxGap": 0.0425220057,
+      "downTicks": 61,
+      "state": "Normal"
+    },
+    {
+      "impulse": 100,
+      "minY": 0.1252794,
+      "maxLean": 90.2634,
+      "maxGap": 0.0190446768,
+      "downTicks": 61,
+      "state": "Normal"
+    }
+  ],
+  "joints": [
+    {
+      "index": 0,
+      "restAngle": 0,
+      "reference": 0,
+      "angle": -0.0988302752,
+      "min": -35,
+      "max": 35
+    },
+    {
+      "index": 1,
+      "restAngle": 0,
+      "reference": 0,
+      "angle": 0.5011299,
+      "min": -35,
+      "max": 35
+    },
+    {
+      "index": 3,
+      "restAngle": -149.620865,
+      "reference": 149.620865,
+      "angle": -0.03604974,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 4,
+      "restAngle": -21.4477348,
+      "reference": -128.173126,
+      "angle": 0.03359087,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 5,
+      "restAngle": -150.461212,
+      "reference": 150.461212,
+      "angle": -0.0395331345,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 6,
+      "restAngle": -17.2414742,
+      "reference": -133.219742,
+      "angle": 0.0250394735,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 7,
+      "restAngle": 174.68544,
+      "reference": -174.68544,
+      "angle": -0.4336487,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 8,
+      "restAngle": 171.06044,
+      "reference": 3.625,
+      "angle": 0.176464766,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 9,
+      "restAngle": -174.68544,
+      "reference": 174.68544,
+      "angle": 0.463701546,
+      "min": -170,
+      "max": 170
+    },
+    {
+      "index": 10,
+      "restAngle": -171.06044,
+      "reference": -3.625,
+      "angle": -1.69567645,
+      "min": -170,
+      "max": 170
+    }
+  ],
+  "method": "Same 60 Hz/120 settle/600 observe protocol as baseline. Anchor gap measured with Rigidbody2D.GetRelativePoint, not interpolated Transform."
+}

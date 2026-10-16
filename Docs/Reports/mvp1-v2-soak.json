@@ -1,0 +1,231 @@
+{
+  "status": "completed",
+  "startedUtc": "2026-10-16T10:14:48.430554+00:00",
+  "pid": 231298,
+  "window": "0xc00008",
+  "requestedActiveSeconds": 600.0,
+  "warmupSeconds": 60.0,
+  "samples": [
+    {
+      "elapsedSeconds": 1.78,
+      "phase": "locomotion",
+      "rssKiB": 250464,
+      "playerPixels": 7809,
+      "dummyPixels": 7783
+    },
+    {
+      "elapsedSeconds": 22.41,
+      "phase": "locomotion",
+      "rssKiB": 250524,
+      "playerPixels": 6423,
+      "dummyPixels": 6371
+    },
+    {
+      "elapsedSeconds": 43.05,
+      "phase": "locomotion",
+      "rssKiB": 250528,
+      "playerPixels": 7807,
+      "dummyPixels": 7804
+    },
+    {
+      "elapsedSeconds": 63.76,
+      "phase": "locomotion",
+      "rssKiB": 250528,
+      "playerPixels": 6203,
+      "dummyPixels": 6216
+    },
+    {
+      "elapsedSeconds": 84.46,
+      "phase": "locomotion",
+      "rssKiB": 250536,
+      "playerPixels": 7795,
+      "dummyPixels": 7763
+    },
+    {
+      "elapsedSeconds": 105.16,
+      "phase": "locomotion",
+      "rssKiB": 250540,
+      "playerPixels": 6407,
+      "dummyPixels": 6372
+    },
+    {
+      "elapsedSeconds": 125.43,
+      "phase": "attacks",
+      "rssKiB": 250712,
+      "playerPixels": 7788,
+      "dummyPixels": 7789
+    },
+    {
+      "elapsedSeconds": 147.86,
+      "phase": "attacks",
+      "rssKiB": 250928,
+      "playerPixels": 7825,
+      "dummyPixels": 7788
+    },
+    {
+      "elapsedSeconds": 171.13,
+      "phase": "attacks",
+      "rssKiB": 250800,
+      "playerPixels": 7820,
+      "dummyPixels": 7783
+    },
+    {
+      "elapsedSeconds": 194.49,
+      "phase": "attacks",
+      "rssKiB": 250844,
+      "playerPixels": 7825,
+      "dummyPixels": 7800
+    },
+    {
+      "elapsedSeconds": 217.85,
+      "phase": "attacks",
+      "rssKiB": 250852,
+      "playerPixels": 7836,
+      "dummyPixels": 7790
+    },
+    {
+      "elapsedSeconds": 241.13,
+      "phase": "attacks",
+      "rssKiB": 250792,
+      "playerPixels": 7798,
+      "dummyPixels": 7792
+    },
+    {
+      "elapsedSeconds": 264.48,
+      "phase": "attacks",
+      "rssKiB": 250812,
+      "playerPixels": 7832,
+      "dummyPixels": 7793
+    },
+    {
+      "elapsedSeconds": 287.83,
+      "phase": "attacks",
+      "rssKiB": 250812,
+      "playerPixels": 7830,
+      "dummyPixels": 7777
+    },
+    {
+      "elapsedSeconds": 307.72,
+      "phase": "guard",
+      "rssKiB": 250852,
+      "playerPixels": 7865,
+      "dummyPixels": 7799
+    },
+    {
+      "elapsedSeconds": 328.57,
+      "phase": "guard",
+      "rssKiB": 251036,
+      "playerPixels": 7893,
+      "dummyPixels": 7803
+    },
+    {
+      "elapsedSeconds": 351.09,
+      "phase": "guard",
+      "rssKiB": 251064,
+      "playerPixels": 7875,
+      "dummyPixels": 7865
+    },
+    {
+      "elapsedSeconds": 374.83,
+      "phase": "guard",
+      "rssKiB": 250920,
+      "playerPixels": 7872,
+      "dummyPixels": 7864
+    },
+    {
+      "elapsedSeconds": 398.12,
+      "phase": "guard",
+      "rssKiB": 250924,
+      "playerPixels": 7863,
+      "dummyPixels": 7873
+    },
+    {
+      "elapsedSeconds": 421.75,
+      "phase": "guard",
+      "rssKiB": 250948,
+      "playerPixels": 7868,
+      "dummyPixels": 7871
+    },
+    {
+      "elapsedSeconds": 445.11,
+      "phase": "guard",
+      "rssKiB": 250932,
+      "playerPixels": 7873,
+      "dummyPixels": 7867
+    },
+    {
+      "elapsedSeconds": 468.77,
+      "phase": "guard",
+      "rssKiB": 250932,
+      "playerPixels": 7882,
+      "dummyPixels": 7871
+    },
+    {
+      "elapsedSeconds": 489.57,
+      "phase": "mixed",
+      "rssKiB": 251056,
+      "playerPixels": 7824,
+      "dummyPixels": 7781
+    },
+    {
+      "elapsedSeconds": 509.83,
+      "phase": "mixed",
+      "rssKiB": 250948,
+      "playerPixels": 7803,
+      "dummyPixels": 7788
+    },
+    {
+      "elapsedSeconds": 530.15,
+      "phase": "mixed",
+      "rssKiB": 250988,
+      "playerPixels": 8103,
+      "dummyPixels": 7971
+    },
+    {
+      "elapsedSeconds": 552.9,
+      "phase": "mixed",
+      "rssKiB": 250996,
+      "playerPixels": 7241,
+      "dummyPixels": 8017
+    },
+    {
+      "elapsedSeconds": 575.71,
+      "phase": "mixed",
+      "rssKiB": 251036,
+      "playerPixels": 7818,
+      "dummyPixels": 8105
+    },
+    {
+      "elapsedSeconds": 598.46,
+      "phase": "mixed",
+      "rssKiB": 250996,
+      "playerPixels": 7801,
+      "dummyPixels": 8037
+    }
+  ],
+  "actions": 689,
+  "transitions": [
+    {
+      "mode": 0,
+      "wallSeconds": 0.6616064609988825
+    },
+    {
+      "mode": 0,
+      "wallSeconds": 0.6612783130003663
+    },
+    {
+      "mode": 0,
+      "wallSeconds": 0.660959589000413
+    },
+    {
+      "mode": 2,
+      "wallSeconds": 1.3223274429983576
+    },
+    {
+      "mode": 3,
+      "wallSeconds": 0.9921626280010969
+    }
+  ],
+  "warmupCompleted": true,
+  "elapsedActiveWallSeconds": 600.12
+}
