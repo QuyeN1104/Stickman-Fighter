@@ -25,6 +25,8 @@ The palette and layout rules follow [DESIGN.md](../../output/ui-concepts/DESIGN.
 
 The authored design frame is 1600 × 900. A CanvasScaler and presentation-only safe-area component preserve its aspect and fit inside device safe areas. Actual device interaction and layout validation remain pending; these are not mobile-performance results.
 
+The two move editors now follow the user-provided StykAnimate reference: white artboard, floating tools, right-side Properties and a docked bottom timeline with the mode switch and playback. Eleven explicit illustrated joint handles use coral disks/navy outlines, a yellow root and a larger selected ring. Their native UI callbacks only preview selection/parent labels; they do not rotate, drag, solve IK, evaluate a move or update physics. Sample angles remain labeled as samples. Use **Tools > Stick Fighter > UI Review > Refresh editor screens** to re-author just these two prefabs.
+
 ## Approval boundary and checks
 
 Approval is pending. Follow [AGENTS.md](../../AGENTS.md): present these screens and wait for explicit approval before connecting feature logic.

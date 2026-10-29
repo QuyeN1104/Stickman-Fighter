@@ -116,9 +116,13 @@ The concept depicts all three modes as available. Shipping UI must reflect actua
 
 Carry the palette into a quieter workspace: mist canvas, navy fighter, subtle teal guides, white controls, yellow selection and coral impact/phase accents. Reserve the saturated gym scene for menus and gameplay, not behind joint handles or track labels.
 
-Keep selection, Rotate and Hand/Foot tools visually consistent in both modes. Highlight the selected limb chain and show an unmistakable endpoint target. Fixed-length bones and joint limits remain visible design constraints.
+Use the StykAnimate reference's workspace arrangement: a document bar at the top, a large white artboard within the mist stage, a compact floating tool rail on the left, Properties on the right, and a full-width timeline docked below. Keep the Simple/Advanced switch beside timeline actions and playback. The bottom-left area shows frame/track properties; thumbnails or tracks occupy the remaining bottom area. Preserve touch-sized controls instead of copying desktop density.
 
-Simple mode uses large pose thumbnails. Advanced mode uses readable joint tracks and key diamonds on a navy timeline. Both retain the same top bar, mode switch, Undo/Redo, Test and Save. Add a yellow selection marker on the current key; do not recolor each track randomly.
+Show explicit handle disks at the illustrated head/neck, elbows, wrists, root, knees and ankles. Regular handles are coral with navy outlines; the root has a yellow center; the selected joint has a larger yellow ring. Keep all markers visually separate from decorative physical joint shading. The current preview illustrates 11 handles; final runtime rig mapping remains separate. Selecting a marker may update mock Properties, but must not imply working joint manipulation before UI approval.
+
+Keep Select, Rotate, Hand/Foot IK and Pan tools consistent in both modes. Fixed-length bones and joint limits remain visible design constraints. Simple mode uses large pose thumbnails. Advanced mode uses readable joint tracks and key diamonds on a navy timeline. Both retain document title, Undo/Redo, Test and Save in the document bar. Add a yellow selection marker on the current key; do not recolor each track randomly.
+
+Reference: [StykAnimate handle selection source](https://github.com/filippocalippo/StykAnimate-App/blob/def97214c2b491fbce82647f625a73f78416c6d8/src/canvas-interactions.mjs) and the user-provided editor screenshot. These guide presentation and interaction conventions; no reference source code is incorporated.
 
 ### My Moves and loadout
 

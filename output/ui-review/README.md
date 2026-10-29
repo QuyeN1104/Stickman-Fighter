@@ -11,8 +11,8 @@ These are stills rendered from the native Unity uGUI screens, not image-only moc
 | Home | [Open full screen](Home.png) | Fight / Create / My Moves / Training / Settings |
 | Fight modes | [Open full screen](FightModes.png) | Vs Computer review; local/online coming later |
 | Create a move | [Open full screen](Templates.png) | Punch/kick template or blank Advanced view |
-| Simple editor | [Open full screen](SimpleEditor.png) | Mock pose tools, thumbnails, Test and Save |
-| Advanced editor | [Open full screen](AdvancedEditor.png) | Mock joint tracks and key selection |
+| Simple editor | [Open full screen](SimpleEditor.png) | StykAnimate-style artboard, explicit joints, Properties and pose strip |
+| Advanced editor | [Open full screen](AdvancedEditor.png) | Same joint workspace with bottom track timeline |
 | My Moves | [Open full screen](Library.png) | Sample cards, filters, details and A/B loadout |
 | Training | [Open full screen](Training.png) | Static dummy scene, pressed-state controls and Edit |
 | Battle | [Open full screen](Battle.png) | Sample HUD, timer, fighters and result previews |
@@ -45,6 +45,8 @@ These are stills rendered from the native Unity uGUI screens, not image-only moc
 ## Review notes
 
 The style follows the [vibrant design system](../ui-concepts/DESIGN.md), using aqua/teal environments, navy characters/text, yellow primary actions, coral opponents and quiet white/mist editor surfaces. The current concept images remain the art-direction references; these are native UI implementations for layout approval.
+
+The editor revision follows the attached StykAnimate screenshot and [reference joint-selection source](https://github.com/filippocalippo/StykAnimate-App/blob/def97214c2b491fbce82647f625a73f78416c6d8/src/canvas-interactions.mjs). All 11 illustrated handles are visible, with distinct root and selected states. Selecting a handle or thumbnail updates mock UI selection only. Pose manipulation, timeline evaluation and playback remain unconnected pending approval.
 
 Screen capture was performed in Edit Mode without starting Play Mode or running Unity tests. Compilation and static asset checks are recorded separately from functional testing. Interactive navigation, touch-device behavior and performance remain untested.
 
