@@ -1,0 +1,32 @@
+# Stick Fighter UI review
+
+This is an isolated presentation layer for approval. It contains native uGUI prefabs, a review scene and Edit Mode authoring tools. It does not connect to the current prototype or implement combat, AI, networking, move evaluation, persistence, audio playback or real settings.
+
+## Review the screens
+
+- Open [the screenshot gallery](../../output/ui-review/README.md) for all 18 rendered screens/states.
+- Open `Assets/UIReview/Scenes/UIReview.unity` in Unity 6000.3.16f1 to inspect the native hierarchy.
+- Screen prefabs live in `Assets/UIReview/Prefabs/`. The scene starts with Home visible; other screens remain available under `UI Review Canvas / Safe Area / Design Frame`.
+- The scene is not added to the project's build profiles. Existing gameplay scenes and scripts are untouched by this UI change.
+
+Buttons are wired for presentation-only navigation. Library filtering/card selection, name entry, settings sliders/toggles and pressed states are UI demonstrations. Save/equip show mock navigation or confirmation only. Pose controls, playback, movement and attacks have no underlying feature behavior. Values are sample data. Local 1v1 and Online lead to a coming-later dialog.
+
+The UI controller uses in-memory view history. Settings changes last only for the current scene instance and have no audio/camera/game effect. Back returns through review history; Home clears it. Modals block clicks to the screen beneath them.
+
+## Regenerate assets
+
+Use **Tools > Stick Fighter > UI Review > Build review assets** in Edit Mode. Save/discard any edits to the existing UIReview scene first. This regenerates only this review's prefabs/scene and keeps other open scenes intact. Do not rebuild after manually editing a generated prefab unless replacing those edits is intended.
+
+Use **Tools > Stick Fighter > UI Review > Capture stills in Edit Mode** to render the native UI to `output/ui-review/`. This authoring operation renders stills without entering Play Mode or simulating gameplay. It overwrites this review's screenshots.
+
+## Visual assets
+
+The palette and layout rules follow [DESIGN.md](../../output/ui-concepts/DESIGN.md). A shared gym backdrop, rounded UI sprites, native stickman illustrations, Lilita One display lettering and the existing Liberation Sans TMP font are reused throughout. See [art credits](Art/CREDITS.md).
+
+The authored design frame is 1600 × 900. A CanvasScaler and presentation-only safe-area component preserve its aspect and fit inside device safe areas. Actual device interaction and layout validation remain pending; these are not mobile-performance results.
+
+## Approval boundary and checks
+
+Approval is pending. Follow [AGENTS.md](../../AGENTS.md): present these screens and wait for explicit approval before connecting feature logic.
+
+The code was compiled in the existing Editor and screenshots were rendered/reviewed in Edit Mode. No Unity tests, scripted playtests or new Play Mode session were run. The pre-existing prototype Play Mode session was stopped to permit safe Edit Mode authoring. Interactive behavior and device performance have not been executed or measured.

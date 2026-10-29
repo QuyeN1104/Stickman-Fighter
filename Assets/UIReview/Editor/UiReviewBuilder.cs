@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+
+namespace StickFighter.UIReview.Editor
+{
+    public static class UiReviewBuilder
+    {
+        public const string ScenePath = "Assets/UIReview/Scenes/UIReview.unity";
+        private const string PrefabPath = "Assets/UIReview/Prefabs";
+        private const string CapturePath = "output/ui-review";
+        public static readonly string[] ScreenIds =
+        {
+            "Home", "FightModes", "Templates", "SimpleEditor", "AdvancedEditor", "Library",
+            "Training", "Battle", "Settings", "Pause", "Results", "SaveDialog", "UnsavedDialog", "Unavailable",
+            "Ready", "Defeat", "SaveError", "EmptyLibrary"
+        };
+
+        [MenuItem("Tools/Stick Fighter/UI Review/Build review assets")]
+        public static void Build()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("UI assets are authored in Edit Mode only.");
+            var previousScene = SceneManager.GetActiveScene();
+            var existing = SceneManager.GetSceneByPath(ScenePath);
+            if (existing.IsValid() && existing.isLoaded)
+            {
+                if (existing.isDirty)
+                    throw new InvalidOperationException("Save or discard your UIReview scene edits before rebuilding its assets.");
+                EditorSceneManager.CloseScene(existing, true);
+            }
+            Directory.CreateDirectory(PrefabPath);
+            Directory.CreateDirectory("Assets/UIReview/Scenes");
+            Ui.PrepareAssets();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            try
+            {
+                var cameraObject = new GameObject("UI Review Camera", typeof(Camera));
+                var camera = cameraObject.GetComponent<Camera>();
+                camera.orthographic = true;
+                camera.orthographicSize = 5;
+                camera.transform.position = new Vector3(0, 0, -10);
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Ui.Aqua;
+                camera.cullingMask = 1 << 5;
+                camera.depth = 100;
+                var canvasObject = new GameObject("UI Review Canvas", typeof(RectTransform), typeof(Canvas),
+                    typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster));
+                canvasObject.layer = 5;
+                var canvas = canvasObject.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1;
+                canvas.sortingOrder = 100;
+                var scaler = canvasObject.GetComponent<UnityEngine.UI.CanvasScaler>();
+                scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1600, 900);
+                scaler.matchWidthOrHeight = 0.5f;
+                var safe = new GameObject("Safe Area", typeof(RectTransform)).GetComponent<RectTransform>();
+                safe.SetParent(canvas.transform, false);
+                safe.anchorMin = Vector2.zero;
+                safe.anchorMax = Vector2.one;
+                safe.offsetMin = safe.offsetMax = Vector2.zero;
+                var design = new GameObject("Design Frame", typeof(RectTransform)).GetComponent<RectTransform>();
+                design.SetParent(safe, false);
+                design.anchorMin = design.anchorMax = Vector2.one * 0.5f;
+                design.sizeDelta = new Vector2(1600, 900);
+                safe.gameObject.AddComponent<UiReviewSafeArea>().Configure(design);
+
+                Func<RectTransform>[] builders =
+                {
+                    HomeScreen.Build, FightModesScreen.Build, TemplateScreen.Build, SimpleEditorScreen.Build,
+                    AdvancedEditorScreen.Build, LibraryScreen.Build, TrainingScreen.Build, BattleScreen.Build,
+                    SettingsScreen.Build, OverlayScreens.BuildPause, OverlayScreens.BuildResults,
+                    OverlayScreens.BuildSaveDialog, OverlayScreens.BuildUnsavedDialog, OverlayScreens.BuildUnavailable,
+                    AdditionalStates.BuildReady, AdditionalStates.BuildDefeat, AdditionalStates.BuildSaveError, AdditionalStates.BuildEmptyLibrary
+                };
+                var screens = new List<GameObject>();
+                foreach (var make in builders)
+                {
+                    var authored = make();
+                    var prefab = PrefabUtility.SaveAsPrefabAsset(authored.gameObject, PrefabPath + "/" + authored.name + ".prefab");
+                    UnityEngine.Object.DestroyImmediate(authored.gameObject);
+                    var screen = (GameObject)PrefabUtility.InstantiatePrefab(prefab, design);
+                    screen.name = prefab.name;
+                    screen.SetActive(screen.name == "Home");
+                    screens.Add(screen);
+                }
+                var toastPanel = Ui.Panel(design, "Preview Toast", 350, 790, 900, 72, Ui.Navy);
+                var toast = Ui.Text(toastPanel, "Presentation preview", 16, 0, 868, 72, 24, Ui.White, true, TextAlignmentOptions.Center);
+                toastPanel.gameObject.SetActive(false);
+                canvasObject.AddComponent<UiReviewController>().Configure(screens.ToArray(), toast);
+                new GameObject("UI Review EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule))
+                    .GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+                if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                    throw new IOException("Could not save UI review scene.");
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+            finally
+            {
+                if (previousScene.IsValid()) SceneManager.SetActiveScene(previousScene);
+            }
+        }
+
+        [MenuItem("Tools/Stick Fighter/UI Review/Capture stills in Edit Mode")]
+        public static void CaptureStills()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Capture authoring stills in Edit Mode, not Play Mode.");
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.IsValid() || !scene.isLoaded)
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            var camera = Find<Camera>(scene, "UI Review Camera");
+            var canvas = Find<Canvas>(scene, "UI Review Canvas");
+            var design = canvas.transform.Find("Safe Area/Design Frame");
+            var states = new Dictionary<GameObject, bool>();
+            foreach (Transform child in design) states[child.gameObject] = child.gameObject.activeSelf;
+            var target = new RenderTexture(1600, 900, 24);
+            var previousTarget = camera.targetTexture;
+            var previousActive = RenderTexture.active;
+            Directory.CreateDirectory(CapturePath);
+            camera.targetTexture = target;
+            try
+            {
+                foreach (string id in ScreenIds)
+                {
+                    string background = id == "Pause" || id == "Results" || id == "Defeat" ? "Battle"
+                        : id == "Unavailable" || id == "Ready" ? "FightModes" : "SimpleEditor";
+                    bool overlay = id == "Pause" || id == "Results" || id == "SaveDialog" || id == "UnsavedDialog" || id == "Unavailable"
+                        || id == "Ready" || id == "Defeat" || id == "SaveError";
+                    foreach (Transform child in design)
+                        child.gameObject.SetActive(child.name == id || overlay && child.name == background);
+                    var current = design.Find(id);
+                    current.SetAsLastSibling();
+                    Canvas.ForceUpdateCanvases();
+                    foreach (var label in canvas.GetComponentsInChildren<TextMeshProUGUI>()) label.ForceMeshUpdate(true, true);
+                    Canvas.ForceUpdateCanvases();
+                    camera.Render();
+                    RenderTexture.active = target;
+                    var image = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                    image.Apply();
+                    File.WriteAllBytes(CapturePath + "/" + id + ".png", image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                }
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                RenderTexture.active = previousActive;
+                target.Release();
+                UnityEngine.Object.DestroyImmediate(target);
+                foreach (var state in states) state.Key.SetActive(state.Value);
+                var home = design.Find("Home");
+                home.SetAsLastSibling();
+                EditorSceneManager.SaveScene(scene);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        private static T Find<T>(Scene scene, string name) where T : Component
+        {
+            foreach (var root in scene.GetRootGameObjects())
+                if (root.name == name) return root.GetComponent<T>();
+            throw new InvalidOperationException("Missing authored UI object: " + name);
+        }
+    }
+}
