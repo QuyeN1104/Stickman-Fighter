@@ -111,19 +111,43 @@ namespace StickFighter.UIReview.Editor
             }
         }
 
+        [MenuItem("Tools/Stick Fighter/UI Review/Refresh editor screens")]
+        public static void RefreshEditors()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("UI assets are authored in Edit Mode only.");
+            var previousScene = SceneManager.GetActiveScene();
+            Ui.PrepareAssets();
+            var scratch = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scratch);
+            try
+            {
+                foreach (var build in new Func<RectTransform>[] { SimpleEditorScreen.Build, AdvancedEditorScreen.Build })
+                {
+                    var screen = build();
+                    PrefabUtility.SaveAsPrefabAsset(screen.gameObject, PrefabPath + "/" + screen.name + ".prefab");
+                    UnityEngine.Object.DestroyImmediate(screen.gameObject);
+                }
+                AssetDatabase.SaveAssets();
+            }
+            finally
+            {
+                if (previousScene.IsValid()) SceneManager.SetActiveScene(previousScene);
+                EditorSceneManager.CloseScene(scratch, true);
+            }
+        }
+
         [MenuItem("Tools/Stick Fighter/UI Review/Capture stills in Edit Mode")]
         public static void CaptureStills()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Capture authoring stills in Edit Mode, not Play Mode.");
-            var scene = SceneManager.GetSceneByPath(ScenePath);
-            if (!scene.IsValid() || !scene.isLoaded)
-                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            // Render an isolated copy so unsaved work in the open review scene stays untouched.
+            var scene = EditorSceneManager.OpenPreviewScene(ScenePath);
             var camera = Find<Camera>(scene, "UI Review Camera");
+            camera.scene = scene;
             var canvas = Find<Canvas>(scene, "UI Review Canvas");
             var design = canvas.transform.Find("Safe Area/Design Frame");
-            var states = new Dictionary<GameObject, bool>();
-            foreach (Transform child in design) states[child.gameObject] = child.gameObject.activeSelf;
             var target = new RenderTexture(1600, 900, 24);
             var previousTarget = camera.targetTexture;
             var previousActive = RenderTexture.active;
@@ -159,10 +183,7 @@ namespace StickFighter.UIReview.Editor
                 RenderTexture.active = previousActive;
                 target.Release();
                 UnityEngine.Object.DestroyImmediate(target);
-                foreach (var state in states) state.Key.SetActive(state.Value);
-                var home = design.Find("Home");
-                home.SetAsLastSibling();
-                EditorSceneManager.SaveScene(scene);
+                EditorSceneManager.ClosePreviewScene(scene);
                 AssetDatabase.SaveAssets();
             }
         }
