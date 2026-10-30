@@ -1,6 +1,7 @@
 # Stick Fighter — two-week checkpoint and complete playable schedule
 
 Status: revised planning estimate, not a delivery guarantee or completed-work report.
+Implementation update (2026-10-30): offline UI approved; M1–M8 code candidates are now connected in a separate scene. Acceptance gates remain unrun. See [implementation ledger](OFFLINE_IMPLEMENTATION.md) and [validation evidence](OFFLINE_VALIDATION.md); these statuses supersede the original source-inspection baseline below.
 Requested target: a complete playable version with polished audio and visual feedback.
 Recommended target: four calendar weeks for a bounded offline version; two weeks is an interim checkpoint.
 Start: Week 1 begins with the next agreed five-day work block. No calendar dates are assumed.

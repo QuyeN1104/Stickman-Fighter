@@ -30,15 +30,24 @@ Damage and active windows come from trusted attack profiles, never editable JSON
 
 G1 (60-second stand, movement, 10 punches/kicks/contacts/resets), G2 (edit/save/reload/equip/Test round trip), G3 (complete audio/VFX), device input/performance and APK install/update evidence are **not run**. Written tests and compilation do not satisfy them. M9/M10 cannot be marked complete without execution evidence.
 
-Physics API references consulted: Unity 6000.3 `HingeJoint2D`, `Rigidbody2D.AddForce` and `Rigidbody2D.AddTorque` scripting references. Actuation values remain provisional until the user authorizes playtesting.
+Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/HingeJoint2D.html), [Rigidbody2D.AddForce](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D.AddForce.html) and [Rigidbody2D.AddTorque](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D.AddTorque.html). Actuation values remain provisional until the user authorizes playtesting.
 
 ## Milestone ledger
 
 | Milestone | Implementation / evidence |
 | --- | --- |
-| M0 | Contract and UI approval recorded; target device and baseline APK pending |
-| M1–M8 | Development in progress; status updated with delivered code |
-| M9 | Not run: explicit Unity execution request and target device required |
-| M10 | Pending validation, APK toolchain and install/update evidence |
+| M0 | Contract, approval and asset manifest recorded; responsive Android scope clarified. Baseline APK blocked: Android Build Support absent; representative device unspecified |
+| M1 | Isolated 13-body/12-hinge assisted rig, gait/jump, torque/force bounds and explicit invalid-motion fault recovery implemented; G1 not run |
+| M2 | Versioned validated move data, shared interpolation, immutable attack snapshot, trusted profiles, limb/range/window filters, per-attack contact dedup and HP/KO implemented; contact integration not run |
+| M3 | Real Simple selection/rotation/IK, previous pose/reach marker, up to 16 poses, timing/interpolation, playback/scrub and cloned Training Test implemented; G2 not run |
+| M4 | Bounded undo/redo, atomic save/backup recovery, rename-as-copy, paged/filterable actual local library and A/B equip implemented; Android storage/restart evidence pending |
+| M5 | Shared-command computer opponent, match HP/KO, victory/loss, rematch and cleanup implemented; five-match gate not run |
+| M6 | Approved navigation, unsaved prompts, multipointer movement, keyboard, focus/pause, landscape/safe-area fit and settings connected; actual device interactions pending |
+| M7 | 16 original short cues plus two loops, explicit reuse aliases, event wiring and persisted mix/mute implemented; candidate audio, listening/mix checks pending |
+| M8 | Bounded impact/puff/arc/tint, previous-pose/reach/selection feedback, reduced motion and default-off shake implemented; readability/pause/device gate pending |
+| M9 | Compilation, scene authoring, standalone C# rule assertions and source audio checks passed. Unity tests/playtests, G1–G3, usability and device evidence not run |
+| M10 | Guide and credits prepared. APK blocked by missing Android module; install/update, video and validated handover pending |
 
 The schedule remains approximately four weeks for the complete bounded offline version; two weeks remains the editor/physics checkpoint. See [schedule](TWO_WEEK_SCHEDULE.md).
+
+Delivered code is an unvalidated candidate, not completed acceptance. See [validation ledger](OFFLINE_VALIDATION.md), [asset manifest](ASSET_MANIFEST.md) and [operating guide](../../Assets/StickFighter/README.md). Existing API 25/ARM64 settings exclude older/32-bit Android devices; responsive layout does not imply universal device compatibility.
