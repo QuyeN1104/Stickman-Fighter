@@ -4,6 +4,7 @@ using UnityEngine;
 namespace StickFighter.UIReview
 {
     [RequireComponent(typeof(RectTransform))]
+    [ExecuteAlways]
     [DefaultExecutionOrder(-100)]
     public sealed class UiReviewSafeArea : MonoBehaviour
     {
@@ -13,6 +14,99 @@ namespace StickFighter.UIReview
         private readonly List<UnityEngine.UI.Image> atmospheres = new List<UnityEngine.UI.Image>();
         private UnityEngine.UI.Image viewportBackground, viewportAtmosphere;
         private bool initialized;
+#if UNITY_EDITOR
+        private readonly HashSet<Object> previewObjects = new HashSet<Object>();
+        private readonly List<System.Action> previewRestores = new List<System.Action>();
+        private readonly List<GameObject> previewGraphics = new List<GameObject>();
+        private DrivenRectTransformTracker previewTracker;
+        private bool restoringPreview;
+
+        private void OnEnable()
+        {
+            UnityEditor.EditorApplication.update += RefreshPreview;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaving += BeforeSave;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaved += AfterSave;
+            UnityEditor.EditorApplication.playModeStateChanged += OnPlayStateChanged;
+        }
+
+        private void OnDisable()
+        {
+            UnityEditor.EditorApplication.update -= RefreshPreview;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaving -= BeforeSave;
+            UnityEditor.SceneManagement.EditorSceneManager.sceneSaved -= AfterSave;
+            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayStateChanged;
+            RestorePreview();
+        }
+
+        private void RefreshPreview()
+        {
+            if (this == null || !isActiveAndEnabled || restoringPreview || Application.IsPlaying(gameObject)
+                || UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode
+                || UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(gameObject.scene)) return;
+            ApplyLayout(Screen.safeArea, new Vector2(Screen.width, Screen.height));
+        }
+
+        private void BeforeSave(UnityEngine.SceneManagement.Scene scene, string path)
+        {
+            if (scene == gameObject.scene) RestorePreview();
+        }
+
+        private void AfterSave(UnityEngine.SceneManagement.Scene scene)
+        {
+            if (scene == gameObject.scene) UnityEditor.EditorApplication.delayCall += RefreshPreview;
+        }
+
+        private void OnPlayStateChanged(UnityEditor.PlayModeStateChange state)
+        {
+            if (state == UnityEditor.PlayModeStateChange.ExitingEditMode) RestorePreview();
+        }
+
+        private void RestorePreview()
+        {
+            if (previewObjects.Count == 0 && previewGraphics.Count == 0) return;
+            restoringPreview = true;
+            previewTracker.Clear();
+            for (int i = previewRestores.Count - 1; i >= 0; i--) previewRestores[i]();
+            foreach (var graphic in previewGraphics) if (graphic != null) DestroyImmediate(graphic);
+            previewObjects.Clear(); previewRestores.Clear(); previewGraphics.Clear();
+            backgrounds.Clear(); atmospheres.Clear(); initialized = false;
+            restoringPreview = false;
+        }
+#endif
+
+        private void Track(RectTransform rect)
+        {
+#if UNITY_EDITOR
+            if (Application.IsPlaying(gameObject) || !previewObjects.Add(rect)) return;
+            var min = rect.anchorMin; var max = rect.anchorMax; var pivot = rect.pivot;
+            var position = rect.anchoredPosition; var size = rect.sizeDelta; var scale = rect.localScale;
+            previewTracker.Add(this, rect, DrivenTransformProperties.All);
+            previewRestores.Add(() =>
+            {
+                if (rect == null) return;
+                rect.anchorMin = min; rect.anchorMax = max; rect.pivot = pivot;
+                rect.anchoredPosition = position; rect.sizeDelta = size; rect.localScale = scale;
+            });
+#endif
+        }
+
+        private void Track(UnityEngine.UI.Image image)
+        {
+#if UNITY_EDITOR
+            if (Application.IsPlaying(gameObject) || !previewObjects.Add(image)) return;
+            var enabled = image.enabled; var color = image.color; var sprite = image.sprite;
+            previewRestores.Add(() => { if (image != null) { image.enabled = enabled; image.color = color; image.sprite = sprite; } });
+#endif
+        }
+
+        private void TrackCreated(GameObject graphic)
+        {
+#if UNITY_EDITOR
+            if (Application.IsPlaying(gameObject)) return;
+            graphic.hideFlags = HideFlags.HideAndDontSave;
+            previewGraphics.Add(graphic);
+#endif
+        }
 
         public void Configure(RectTransform designContent)
         {
@@ -26,13 +120,14 @@ namespace StickFighter.UIReview
 
         private void LateUpdate()
         {
-            ApplyLayout(Screen.safeArea, new Vector2(Screen.width, Screen.height));
+            if (Application.IsPlaying(gameObject)) ApplyLayout(Screen.safeArea, new Vector2(Screen.width, Screen.height));
         }
 
         public void ApplyLayout(Rect bounds, Vector2 viewport)
         {
             if (content == null || viewport.x <= 0 || viewport.y <= 0) return;
             if (safeArea == null) safeArea = GetComponent<RectTransform>();
+            Track(safeArea); Track(content);
             safeArea.anchorMin = new Vector2(bounds.xMin / viewport.x, bounds.yMin / viewport.y);
             safeArea.anchorMax = new Vector2(bounds.xMax / viewport.x, bounds.yMax / viewport.y);
             safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
@@ -64,14 +159,18 @@ namespace StickFighter.UIReview
                 backdrop = new GameObject("Viewport Background", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<RectTransform>();
                 backdrop.SetParent(canvas.transform, false);
                 backdrop.SetAsFirstSibling();
+                TrackCreated(backdrop.gameObject);
             }
+            Track(backdrop);
             backdrop.anchorMin = Vector2.zero; backdrop.anchorMax = Vector2.one;
             backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
             viewportBackground = backdrop.GetComponent<UnityEngine.UI.Image>();
+            Track(viewportBackground);
             backdrop.gameObject.layer = canvas.gameObject.layer;
             viewportBackground.raycastTarget = false;
             var atmosphere = new GameObject("Viewport Atmosphere", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<RectTransform>();
             atmosphere.SetParent(backdrop, false);
+            TrackCreated(atmosphere.gameObject);
             atmosphere.gameObject.layer = canvas.gameObject.layer;
             atmosphere.anchorMin = Vector2.zero; atmosphere.anchorMax = Vector2.one;
             atmosphere.offsetMin = atmosphere.offsetMax = Vector2.zero;
@@ -80,10 +179,12 @@ namespace StickFighter.UIReview
             foreach (RectTransform screen in content)
             {
                 if (screen.sizeDelta != new Vector2(1600, 900)) continue;
+                Track(screen);
                 RectTransform line = null;
                 int endpoints = 0;
                 foreach (RectTransform region in screen)
                 {
+                    Track(region);
                     AnchorRegion(region);
                     if (region.name == "Line") { line = region; endpoints = 2; }
                     else if (region.name == "Circle" && endpoints > 0)
@@ -101,8 +202,9 @@ namespace StickFighter.UIReview
                 var tint = screen.Find("Atmosphere");
                 var image = tint != null ? tint.GetComponent<UnityEngine.UI.Image>() : null;
                 backgrounds.Add(background); atmospheres.Add(image);
+                Track(background);
                 background.enabled = false;
-                if (image != null) image.enabled = false;
+                if (image != null) { Track(image); image.enabled = false; }
             }
         }
 
