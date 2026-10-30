@@ -1,0 +1,6 @@
+{
+    "name": "StickFighter.Tests",
+    "references": ["StickFighter.Runtime"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
