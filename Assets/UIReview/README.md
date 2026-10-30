@@ -29,6 +29,6 @@ The two move editors now follow the user-provided StykAnimate reference: white a
 
 ## Approval boundary and checks
 
-Approval is pending. Follow [AGENTS.md](../../AGENTS.md): present these screens and wait for explicit approval before connecting feature logic.
+The user explicitly approved these offline UI screens on 2026-10-30 and authorized their underlying logic. Production implementation lives separately under `Assets/StickFighter`; this scene remains the presentation reference. Full Advanced editing, local 1v1 and online are outside the approved offline milestone scope. See [implementation status](../../Docs/Design-v2/OFFLINE_IMPLEMENTATION.md).
 
 The code was compiled in the existing Editor and screenshots were rendered/reviewed in Edit Mode. No Unity tests, scripted playtests or new Play Mode session were run. The pre-existing prototype Play Mode session was stopped to permit safe Edit Mode authoring. Interactive behavior and device performance have not been executed or measured.
