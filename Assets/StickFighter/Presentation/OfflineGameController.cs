@@ -392,7 +392,7 @@ namespace StickFighter
 
         private void OnKnockout(PrototypeFighter victim)
         {
-            player.CancelInput(); opponent.CancelInput();
+            player.ControlsEnabled = opponent.ControlsEnabled = false;
             ReleaseControls();
             RefreshHealth();
             if (training)
