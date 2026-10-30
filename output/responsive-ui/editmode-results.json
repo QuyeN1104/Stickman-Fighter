@@ -1,0 +1,330 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "test run",
+    "parameters": {
+      "mode": "editor",
+      "filter": "StickFighter.Tests",
+      "timeout": "90"
+    },
+    "result": {
+      "Summary": {
+        "Total": 42,
+        "Passed": 42,
+        "Failed": 0,
+        "Skipped": 0,
+        "Inconclusive": 0
+      },
+      "Results": [
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Reset_NewAttackCanHitPreviousVictimAgain",
+          "Status": "Passed",
+          "Duration": 0.0322812,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_DeadAttackerOrVictim_DoesNotDamage(False,True)",
+          "Status": "Passed",
+          "Duration": 0.0015758,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_DeadAttackerOrVictim_DoesNotDamage(True,False)",
+          "Status": "Passed",
+          "Duration": 0.0001565,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_DeadAttackerOrVictim_DoesNotDamage(False,False)",
+          "Status": "Passed",
+          "Duration": 0.0001309,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_InvalidDistanceOrRange_IsRejected",
+          "Status": "Passed",
+          "Duration": 0.0011732,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_OutsideActiveWindow_DoesNotConsumeEligibleHit",
+          "Status": "Passed",
+          "Duration": 0.0006566,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_RangeBoundaryIsInclusive_OutsideRangeCannotConsumeHit",
+          "Status": "Passed",
+          "Duration": 0.0006137,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_RepeatedContact_DamagesEachVictimOncePerAttack",
+          "Status": "Passed",
+          "Duration": 0.0008099,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.CombatRulesTests.Resolve_WrongLimb_DoesNotConsumeEligibleHit",
+          "Status": "Passed",
+          "Duration": 0.0006851,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveEditorDragTests.CancelThenDisable_ReleasesOnce",
+          "Status": "Passed",
+          "Duration": 0.0266666,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveEditorDragTests.SecondPointerOnAnotherHandle_CancelsFirstAndCannotContinueDragging",
+          "Status": "Passed",
+          "Duration": 0.001711,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveEditorDragTests.SecondPointerOnSameHandle_CancelsOnceAndAllowsFreshGesture",
+          "Status": "Passed",
+          "Duration": 0.0014481,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MovePoseMathTests.Evaluate_PositiveRightHipRotation_KicksTowardRight",
+          "Status": "Passed",
+          "Duration": 0.0090317,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MovePoseMathTests.Evaluate_RotatedArm_PreservesBothBoneLengths",
+          "Status": "Passed",
+          "Duration": 0.0017264,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MovePoseMathTests.SolveTwoBone_ReachableWristTarget_PlacesEndpointAtTarget",
+          "Status": "Passed",
+          "Duration": 0.0026375,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MovePoseMathTests.SolveTwoBone_UnreachableTarget_StaysFiniteAndWithinLimits",
+          "Status": "Passed",
+          "Duration": 0.0014294,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.AttackProfiles_KeepDamageIndependentOfAuthoredPose",
+          "Status": "Passed",
+          "Duration": 0.000975,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Clone_EditingDraft_DoesNotChangeExecutionSnapshot",
+          "Status": "Passed",
+          "Duration": 0.0025168,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Evaluate_BetweenAngles_DoesNotWrapAcross180(Hold,-160.0f)",
+          "Status": "Passed",
+          "Duration": 0.0026007,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Evaluate_BetweenAngles_DoesNotWrapAcross180(Linear,0.0f)",
+          "Status": "Passed",
+          "Duration": 0.0003739,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Evaluate_BetweenAngles_DoesNotWrapAcross180(Smooth,0.0f)",
+          "Status": "Passed",
+          "Duration": 0.0001682,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Evaluate_MissingTrack_ReturnsFallback",
+          "Status": "Passed",
+          "Duration": 0.0004877,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.NativeTemplateDetection_IgnoresNamesButHonorsPoseAndTimingChanges",
+          "Status": "Passed",
+          "Duration": 0.0074019,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Templates_HaveFiveSynchronizedPosesAndValidLimits",
+          "Status": "Passed",
+          "Duration": 0.0019897,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Validate_RejectsDuplicateTimeOutOfRangeAndNonFiniteAngles",
+          "Status": "Passed",
+          "Duration": 0.0038226,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveRuntimeTests.Validate_RejectsMissingOpeningPoseDuplicateTracksAndUnsafeIds",
+          "Status": "Passed",
+          "Duration": 0.0007605,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveStoreTests.CorruptPrimary_RecoversBackupAndRefusesDestructiveOverwrite",
+          "Status": "Passed",
+          "Duration": 0.0206282,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveStoreTests.FailedWrite_PreservesPreviousValidMove",
+          "Status": "Passed",
+          "Duration": 0.0051442,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveStoreTests.MissingMove_DisablesOnlyItsBinding",
+          "Status": "Passed",
+          "Duration": 0.0142323,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveStoreTests.OversizedOrInvalidFile_IsPreservedAndExcludedFromLibrary",
+          "Status": "Passed",
+          "Duration": 0.0078234,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.MoveStoreTests.SaveReload_PreservesBothCustomMovesAndLoadout",
+          "Status": "Passed",
+          "Duration": 0.0099296,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.OfflinePrefabTests.ExistingUiScene_OwnsOneOverlayCanvasAndOpaqueViewport",
+          "Status": "Passed",
+          "Duration": 0.4760352,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.OfflinePrefabTests.OfflineFighter_ReusesSingleBodyPrototypeWithoutStandaloneHud",
+          "Status": "Passed",
+          "Duration": 0.0038506,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.PhysicalFighterTests.Construct_ArticulatesThirteenBodiesWithTwelveHinges",
+          "Status": "Passed",
+          "Duration": 0.0380303,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.PhysicalFighterTests.Construct_OppositeFacingMirrorsTheInitialForearm",
+          "Status": "Passed",
+          "Duration": 0.032835,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.PhysicalFighterTests.RecoverIfInvalid_EscapedBodyCancelsAttackAndReportsFiniteReset",
+          "Status": "Passed",
+          "Duration": 0.0278643,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.PhysicalFighterTests.ResetFighter_ClearsAttackAndVelocityWithoutEnablingPausedControls",
+          "Status": "Passed",
+          "Duration": 0.0188179,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.ResponsiveLayoutTests.Arena_FillsSpaceBetweenHeaderAndControls",
+          "Status": "Passed",
+          "Duration": 0.0072703,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.ResponsiveLayoutTests.BottomSettings_StaysInsideBothInsetsOnTablet",
+          "Status": "Passed",
+          "Duration": 0.0011435,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.ResponsiveLayoutTests.FullWidthFloor_ExpandsWithoutScalingItsHeight",
+          "Status": "Passed",
+          "Duration": 0.0011355,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.ResponsiveLayoutTests.HomeMenu_KeepsRelatedButtonsTogetherOnTablet",
+          "Status": "Passed",
+          "Duration": 0.0011567,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.ResponsiveLayoutTests.RightMenu_PreservesReferenceLayoutAndRightInsetOnWidePhone",
+          "Status": "Passed",
+          "Duration": 0.0010711,
+          "Message": null,
+          "StackTrace": null
+        }
+      ],
+      "Duration": 5.08,
+      "StatusPath": null,
+      "Mode": "EditMode",
+      "FilterApplied": "testname: StickFighter.Tests",
+      "success": true,
+      "result": null
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

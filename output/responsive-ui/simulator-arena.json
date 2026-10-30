@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "script eval",
+    "parameters": {
+      "code": "var g=UnityEngine.Object.FindFirstObjectByType<StickFighter.OfflineGameController>();var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;var rect=(RectTransform)g.GetType().GetField(\"arenaViewport\",flags).GetValue(g);var texture=(RenderTexture)g.GetType().GetField(\"arenaTexture\",flags).GetValue(g);float expected=rect.rect.width/rect.rect.height;float actual=texture.width/(float)texture.height;if(Mathf.Abs(expected-actual)>.005f)throw new Exception(\"Arena texture stretches fighters: \"+expected+\" vs \"+actual);ScreenCapture.CaptureScreenshot(\"output/responsive-ui/simulator-training.png\");return new{viewport=rect.rect.size.ToString(),texture=new Vector2(texture.width,texture.height).ToString(),expectedAspect=expected,renderAspect=actual};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "viewport": "(1850.00, 432.00)",
+        "texture": "(1850.00, 432.00)",
+        "expectedAspect": 4.28240728,
+        "renderAspect": 4.28240728
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

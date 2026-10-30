@@ -86,7 +86,9 @@ return true;
 ''', .6)
     evaluate('Stop after release', '''
 var p = (StickFighter.PrototypeFighter)Read(g, "player");
-Require(Mathf.Abs(p.GetComponent<Rigidbody2D>().linearVelocity.x) < .1f, "Released movement did not stop");
+Require(Mathf.Abs(p.GetComponent<Rigidbody2D>().linearVelocity.x) < .1f,
+    "Released movement did not stop: velocity=" + p.GetComponent<Rigidbody2D>().linearVelocity.x
+    + ", leftHeld=" + Read(g, "leftHeld") + ", rightHeld=" + Read(g, "rightHeld"));
 return true;
 ''')
     evaluate('Reset and jump control', '''

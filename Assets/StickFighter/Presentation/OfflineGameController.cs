@@ -30,6 +30,7 @@ namespace StickFighter
         private bool matchActive, training, paused, ended, leftHeld, rightHeld, jumpHeld, physicsFaulted;
         private float aiDelay, matchTime, noticeUntil;
         private RenderTexture arenaTexture;
+        private RectTransform arenaViewport;
         private Vector2 playerHealthSize, enemyHealthSize, dummyHealthSize;
         private RectTransform playerHealthFill, enemyHealthFill, dummyHealthFill;
         private TextMeshProUGUI clockLabel;
@@ -207,6 +208,7 @@ namespace StickFighter
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
             rect.anchoredPosition = new Vector2(0, -210);
             rect.sizeDelta = new Vector2(1600, 432);
+            arenaViewport = rect;
             var image = imageObject.GetComponent<RawImage>();
             image.texture = arenaTexture;
             image.raycastTarget = false;
@@ -443,6 +445,20 @@ namespace StickFighter
                 displayedSecond = (int)matchTime;
                 clockLabel.text = (displayedSecond / 60).ToString("00") + ":" + (displayedSecond % 60).ToString("00");
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (arenaTexture == null || arenaViewport == null) return;
+            Vector2 size = arenaViewport.rect.size;
+            float scale = Mathf.Min(1, 2048f / Mathf.Max(size.x, size.y));
+            int width = Mathf.Max(1, Mathf.RoundToInt(size.x * scale));
+            int height = Mathf.Max(1, Mathf.RoundToInt(size.y * scale));
+            if (arenaTexture.width == width && arenaTexture.height == height) return;
+            arenaTexture.Release();
+            arenaTexture.width = width; arenaTexture.height = height;
+            arenaTexture.Create();
+            arenaCamera.aspect = width / (float)height;
         }
 
         private void RunComputer()

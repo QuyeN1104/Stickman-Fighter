@@ -2,7 +2,7 @@
 
 Use the existing `Assets/UIReview/Scenes/UIReview.unity` scene for the game. Press **Play** with that scene open; `StickmanPrototype` may remain open as a reference. Play uses your open scene setup, with no automatic redirect to a separate scene. **Tools > Stick Fighter > Offline > Use open scenes for Play** clears any explicit start override.
 
-Gameplay is attached to the original UI Canvas, preserving its existing screen prefab instances and edits. One overlay Canvas uses a 1600×900 reference, Expand scaling and safe-area fitting. An opaque viewport background fills margins on wider/taller displays, so another UI cannot show through. The old mock controller is disabled; existing links route through the gameplay controller. The prototype scene's standalone cameras/HUD/input are suspended while the UI scene owns the game. Original prototype controls are still reused through its fighter prefab.
+Gameplay is attached to the original UI Canvas, preserving its existing screen prefab instances and edits. One overlay Canvas uses a 1600×900 reference, Expand scaling and safe-area fitting. The active screen background fills the complete viewport, including cutout insets. Screen roots fill the safe area; edge/center anchors place controls while preserving text and character proportions. The old mock controller is disabled; existing links route through the gameplay controller. The prototype scene's standalone cameras/HUD/input are suspended while the UI scene owns the game. Original prototype controls are still reused through its fighter prefab.
 
 The UI scene is first in Build Settings; other existing entries are preserved. **Tools > Stick Fighter > Offline > Connect gameplay to existing UI scene** updates integration in place, without recreating the UI hierarchy. `Assets/StickFighter/Scenes/OfflineGame.unity` remains an archived candidate; it is not launched or included in the build list. The old mockup-rebuild command refuses to replace the integrated game scene.
 
@@ -33,7 +33,7 @@ Writes use flushed temporary files and atomic replacement with a previous-versio
 
 Invalid/escaped physical motion resets the affected fighter without healing it, disables controls and pauses with a visible warning. **Reset Round** deliberately resets both fighters before continuing. Such a fault is a validation failure, not successful stability evidence.
 
-Android layouts fit the 1600×900 design inside safe areas, letterboxing other aspect ratios; mobile orientation supports both landscape directions. This does not establish support for every Android device. Existing project settings currently require API 25 and ARM64; they were not changed. Older/32-bit devices and actual performance need a separate compatibility decision.
+The 1600×900 reference now expands to the actual safe-area aspect ratio rather than letterboxing a fixed frame. Full-width panels and the combat render texture resize with it; mobile orientation supports both landscape directions. This does not establish support for every Android device. Existing project settings currently require API 25 and ARM64; they were not changed. Older/32-bit devices and actual performance need a separate compatibility decision.
 
 ## Validation status
 
@@ -44,3 +44,5 @@ The user explicitly authorized Unity tests and offline gameplay checks on 2026-1
 Second-finger input cancels an active editor drag; a fresh gesture can start afterwards. KO disables both fighters until reset/rematch. Device input/performance, subjective audio quality, usability and install/update acceptance remain separate requirements. Android packaging is deferred at the user's request; no APK release is claimed.
 
 See [milestone ledger](../../Docs/Design-v2/OFFLINE_IMPLEMENTATION.md), [validation checklist](../../Docs/Design-v2/OFFLINE_VALIDATION.md), [audio provenance](Audio/README.md) and [asset manifest](../../Docs/Design-v2/ASSET_MANIFEST.md).
+
+Responsive-layout evidence: [simulator captures and checks](../../output/responsive-ui/README.md). The current phone simulator fills its 2960×1440 safe area; all six Home buttons are inside it, and the arena render texture matches its viewport aspect ratio. Wide-phone cutout and tablet authoring captures are included.

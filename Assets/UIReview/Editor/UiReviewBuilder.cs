@@ -154,7 +154,7 @@ namespace StickFighter.UIReview.Editor
             CaptureStills(1600, 900, CapturePath, ScreenIds);
         }
 
-        public static void CaptureStills(int width, int height, string directory, string[] ids)
+        public static void CaptureStills(int width, int height, string directory, string[] ids, Rect? safeBounds = null)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Capture authoring stills in Edit Mode, not Play Mode.");
@@ -192,7 +192,7 @@ namespace StickFighter.UIReview.Editor
                     camera.Render();
                     Canvas.ForceUpdateCanvases();
                     var safe = (RectTransform)design.parent;
-                    design.localScale = Vector3.one * Mathf.Min(safe.rect.width / 1600f, safe.rect.height / 900f);
+                    safe.GetComponent<UiReviewSafeArea>().ApplyLayout(safeBounds ?? new Rect(0, 0, width, height), new Vector2(width, height));
                     foreach (var label in canvas.GetComponentsInChildren<TextMeshProUGUI>()) label.ForceMeshUpdate(true, true);
                     Canvas.ForceUpdateCanvases();
                     camera.Render();

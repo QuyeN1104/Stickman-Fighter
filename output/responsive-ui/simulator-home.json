@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "script eval",
+    "parameters": {
+      "code": "var safe=UnityEngine.Object.FindFirstObjectByType<StickFighter.UIReview.UiReviewSafeArea>(); var design=(RectTransform)safe.transform.Find(\"Design Frame\");var bounds=Screen.safeArea;var corners=new Vector3[4];design.GetWorldCorners(corners);var actual=new Rect(corners[0],corners[2]-corners[0]);if(Mathf.Abs(actual.width-bounds.width)>2 || Mathf.Abs(actual.height-bounds.height)>2)throw new Exception(\"Content still letterboxes instead of filling the safe area: \"+actual+\" vs \"+bounds);var buttons=design.GetComponentsInChildren<UnityEngine.UI.Button>();foreach(var b in buttons){var r=b.GetComponent<RectTransform>();r.GetWorldCorners(corners);if(corners[0].x<bounds.xMin-2 || corners[2].x>bounds.xMax+2 || corners[0].y<bounds.yMin-2 || corners[2].y>bounds.yMax+2)throw new Exception(\"Control outside safe area: \"+b.name);} ScreenCapture.CaptureScreenshot(\"output/responsive-ui/simulator-home.png\");return new { viewport=new Vector2(Screen.width,Screen.height).ToString(), safeArea=bounds.ToString(), content=actual.ToString(), buttonsChecked=buttons.Length, canvases=UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Length };"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "safeArea": "(x:0.00, y:0.00, width:2960.00, height:1440.00)",
+        "content": "(x:0.00, y:0.00, width:2960.00, height:1440.00)",
+        "buttonsChecked": 6,
+        "canvases": 1,
+        "reportedEditorViewport": "(1103.00, 748.00)",
+        "capturedViewport": "2960 x 1440"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

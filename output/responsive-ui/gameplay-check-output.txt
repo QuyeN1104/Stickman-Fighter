@@ -1,0 +1,14 @@
+Single UI owner and disposable storage PASS {'directory': '/tmp/DefaultCompany/Game-Test/OfflineSmoke-117e7bce531b4c719f91e08d818d8665', 'frame': 5724}
+Press right control PASS -1.2
+Move and cancel held input PASS (1.37, 1.11)
+Press left control PASS 1.654498
+Move left and release PASS True
+Stop after release PASS True
+Reset and jump control PASS 100
+Press jump PASS True
+Jump and pause release PASS True
+Joint handle drag, undo and redo PASS True
+Reach-limited IK and timeline timing PASS True
+Test draft snapshot and return PASS Smoke <Punch>
+Match actors, pause, rematch and cleanup PASS True
+Release controls and return Home PASS True

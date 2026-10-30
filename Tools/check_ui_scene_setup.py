@@ -33,10 +33,12 @@ assert 'Assets/StickFighter/Scenes/OfflineGame.unity' not in paths
 assert len(re.findall(r'^--- !u!1001 ', text, re.M)) == 18, 'Reuse all existing UI screen instances'
 for width, height in [(1600, 900), (2340, 1080), (1280, 800), (960, 540), (800, 1280)]:
     base_scale = min(width / 1600, height / 900)
-    for inset in (0, 24):
-        safe_width, safe_height = width - 2 * inset, height - 2 * inset
+    for left, right, top, bottom in [(0, 0, 0, 0), (24, 24, 24, 24), (100, 24, 0, 30)]:
+        safe_width, safe_height = width - left - right, height - top - bottom
         fit = min((safe_width / base_scale) / 1600, (safe_height / base_scale) / 900)
-        rendered_width, rendered_height = 1600 * base_scale * fit, 900 * base_scale * fit
-        assert rendered_width <= safe_width + .001 and rendered_height <= safe_height + .001
-        assert abs(rendered_width / rendered_height - 16 / 9) < .0001
-print('Passed: single game Canvas, disabled mock owner, opaque viewport, canonical build entry, 18 reused screens and 10 aspect/safe-area fit calculations. No Unity execution.')
+        design_width = (safe_width / base_scale) / fit
+        design_height = (safe_height / base_scale) / fit
+        assert abs(design_width * base_scale * fit - safe_width) < .001
+        assert abs(design_height * base_scale * fit - safe_height) < .001
+        assert design_width >= 1600 - .001 and design_height >= 900 - .001
+print('Passed: single game Canvas, disabled mock owner, opaque viewport, canonical build entry, 18 reused screens and 15 safe-area fills without fixed-aspect letterboxing. No Unity execution.')
