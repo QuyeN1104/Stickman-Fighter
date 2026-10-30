@@ -1,6 +1,18 @@
 # Offline candidate validation ledger
 
-Date: 2026-10-30. Editor: 6000.3.16f1. Scene: `Assets/StickFighter/Scenes/OfflineGame.unity`.
+Date: 2026-10-30. Editor: 6000.3.16f1. Current game scene: `Assets/UIReview/Scenes/UIReview.unity`. The separate OfflineGame scene and earlier entry-point choices below are historical, superseded by the consolidation described next.
+
+## Current scene consolidation
+
+The separate OfflineGame scene was initially introduced to isolate runtime implementation from the UI mockup. Its forced Play entry and duplicated Canvas setup made the project workflow confusing. Different Canvas render/scaling settings and unfilled margins exposed the previous UI image underneath. The old menu also had no always-active background-clearing camera, so a stale previous frame was a further risk in those unfilled areas.
+
+Gameplay is now configured directly on the existing UI Canvas. All 18 screen prefab instances and existing Home overrides are retained. The mock review controller is disabled; review links defer to the gameplay controller, including screens activated after startup. The one Canvas uses Screen Space Overlay, Expand scaling at 1600×900, safe-area fitting and an opaque stretched viewport backdrop. The original UI camera clears only background, while the arena camera renders to the gameplay viewport texture.
+
+The forced Play start scene is cleared; Play uses the open scene setup. UIReview is first in the persisted build scene list, existing prototype/Sample entries are retained, and OfflineGame is excluded. The old candidate file is retained as an archive; no new scene or duplicate Canvas is generated. Reconnecting gameplay edits the existing hierarchy in place. The destructive mockup-regeneration command is guarded.
+
+Compilation and non-Unity serialized/prefab checks are recorded below. Edit Mode layout stills at 1600×900 and 2340×1080 are under `output/ui-consolidation/`; they are authoring renders, not gameplay or performance evidence. Unity tests and assistant-driven Play Mode checks remain **not run**. User-started Play sessions were stopped only to permit safe authoring.
+
+Current static results: one game Canvas with disabled mock navigation, opaque stretched viewport, UI scene first in Build Settings, all 18 existing screen instances, ten aspect/safe-area fit calculations, seventy prefab binding paths and ten unchanged original prototype motion methods passed. Existing Home overrides and the user's extra prototype build-list row were retained in the working tree and excluded from the fix commit. Unrelated font changes remain unstaged.
 
 ## Checks executed
 

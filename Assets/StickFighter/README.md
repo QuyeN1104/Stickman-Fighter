@@ -1,10 +1,10 @@
 # Offline game candidate
 
-Press Unity's **Play** button to start the offline game. The Editor defaults its Play entry to `Scenes/OfflineGame.unity` when no other entry is configured. `OfflineSceneIsolation` temporarily suspends legacy prototype/review scene roots when they are loaded alongside the game, including their duplicate UI, cameras and input. It restores them when the offline scene unloads; your Edit Mode scene files are not changed. **Tools > Stick Fighter > Offline > Use offline game for Play** restores this entry explicitly; **Use active scene for Play** opts into reviewing the active scene instead.
+Use the existing `Assets/UIReview/Scenes/UIReview.unity` scene for the game. Press **Play** with that scene open; `StickmanPrototype` may remain open as a reference. Play uses your open scene setup, with no automatic redirect to a separate scene. **Tools > Stick Fighter > Offline > Use open scenes for Play** clears any explicit start override.
 
-The old `Assets/UIReview/Scenes/UIReview.unity` is a static presentation reference: its Training fighters and pose controls intentionally have no gameplay/posing logic. Do not use that scene as the game entry. You can also open `Scenes/OfflineGame.unity` by itself to inspect the actual game hierarchy.
+Gameplay is attached to the original UI Canvas, preserving its existing screen prefab instances and edits. One overlay Canvas uses a 1600×900 reference, Expand scaling and safe-area fitting. An opaque viewport background fills margins on wider/taller displays, so another UI cannot show through. The old mock controller is disabled; existing links route through the gameplay controller. The prototype scene's standalone cameras/HUD/input are suspended while the UI scene owns the game. Original prototype controls are still reused through its fighter prefab.
 
-The scene is not added to the user's build profiles. Re-author it in Edit Mode through **Tools > Stick Fighter > Offline > Build game scene**. Save/discard any changes to OfflineGame first; regeneration replaces that generated scene. The builder uses the approved native prefabs without rebuilding or saving UIReview.
+The UI scene is first in Build Settings; other existing entries are preserved. **Tools > Stick Fighter > Offline > Connect gameplay to existing UI scene** updates integration in place, without recreating the UI hierarchy. `Assets/StickFighter/Scenes/OfflineGame.unity` remains an archived candidate; it is not launched or included in the build list. The old mockup-rebuild command refuses to replace the integrated game scene.
 
 ## Existing prototype controller
 

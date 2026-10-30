@@ -1,36 +1,27 @@
-# Stick Fighter UI review
+# Game UI scene
 
-This is an isolated presentation layer for approval. It contains native uGUI prefabs, a review scene and Edit Mode authoring tools. It does not connect to the current prototype or implement combat, AI, networking, move evaluation, persistence, audio playback or real settings.
+`Scenes/UIReview.unity` is now the game's existing UI and gameplay entry. The historical name remains so references and your screen edits stay intact. Runtime code and the reused prototype fighter prefab live under `Assets/StickFighter`.
 
-For the approved game's player controls and real pose editing, use `Assets/StickFighter/Scenes/OfflineGame.unity`. The Editor now defaults Play to that scene; **Tools > Stick Fighter > Offline > Use offline game for Play** restores it. **Use active scene for Play** deliberately runs this mockup instead when visual review is needed.
+Open this UI scene and press **Play**. `StickmanPrototype` can remain open for editing/reference; its standalone roots are suspended while the UI scene owns gameplay. There is no automatic switch to `OfflineGame.unity`. **Tools > Stick Fighter > Offline > Use open scenes for Play** clears a manually selected start scene.
 
-## Review the screens
+The UI scene is first in Build Settings. The old separate OfflineGame scene remains an unused archive and is excluded from that list. To run the original prototype alone, close the UI scene and use the open-scene Play setup.
 
-- Open [the screenshot gallery](../../output/ui-review/README.md) for all 18 rendered screens/states.
-- Open `Assets/UIReview/Scenes/UIReview.unity` in Unity 6000.3.16f1 to inspect the native hierarchy.
-- Screen prefabs live in `Assets/UIReview/Prefabs/`. The scene starts with Home visible; other screens remain available under `UI Review Canvas / Safe Area / Design Frame`.
-- The scene is not added to the project's build profiles. Existing gameplay scenes and scripts are untouched by this UI change.
+## One UI owner and sizing
 
-Buttons are wired for presentation-only navigation. Library filtering/card selection, name entry, settings sliders/toggles and pressed states are UI demonstrations. Save/equip show mock navigation or confirmation only. Pose controls, playback, movement and attacks have no underlying feature behavior. Values are sample data. Local 1v1 and Online lead to a coming-later dialog.
+The original Canvas and all 18 screen prefab instances are reused. `OfflineGameController` owns navigation, editor/library bindings and gameplay HUDs. The old presentation controller is disabled; `UiReviewLink` exposes its destination to the gameplay controller and does not register a second mock navigation callback.
 
-The UI controller uses in-memory view history. Settings changes last only for the current scene instance and have no audio/camera/game effect. Back returns through review history; Home clears it. Modals block clicks to the screen beneath them.
+The Canvas is Screen Space Overlay, with a 1600×900 reference and Expand scaling. A fixed-aspect design frame fits device safe areas. A stretched, opaque background fills the full viewport outside the frame; those margins never reveal another UI. The original UI camera clears the background only. The arena camera renders its world into the Training/Battle texture, rather than drawing another UI over the screen.
 
-## Regenerate assets
+Gameplay behavior, controls and save/feedback limitations are documented in the [operating guide](../StickFighter/README.md). Advanced editing, local 1v1 and online remain deferred.
 
-Use **Tools > Stick Fighter > UI Review > Build review assets** in Edit Mode. Save/discard any edits to the existing UIReview scene first. This regenerates only this review's prefabs/scene and keeps other open scenes intact. Do not rebuild after manually editing a generated prefab unless replacing those edits is intended.
+## Authoring
 
-Use **Tools > Stick Fighter > UI Review > Capture stills in Edit Mode** to render the native UI to `output/ui-review/`. This authoring operation renders stills without entering Play Mode or simulating gameplay. It overwrites this review's screenshots.
+- **Tools > Stick Fighter > Offline > Connect gameplay to existing UI scene** updates integration in place, preserving the existing screen hierarchy and overrides.
+- **Refresh fighter from StickmanPrototype** updates the reused fighter prefab from your source scene.
+- **UI Review > Refresh editor screens** updates the Simple/Advanced screen prefabs only.
+- The old **Build review assets** command refuses to overwrite the integrated game scene with the earlier mockup.
+- **Capture stills in Edit Mode** renders an isolated scene copy without Play Mode or physics. Historical screen concepts are in [the gallery](../../output/ui-review/README.md); the consolidation layout stills are in [the current layout review](../../output/ui-consolidation/README.md).
 
-## Visual assets
+Visual rules remain in [DESIGN.md](../../output/ui-concepts/DESIGN.md); see [art credits](Art/CREDITS.md). StykAnimate remains the joint-handle and editor-layout reference; no reference source code was incorporated.
 
-The palette and layout rules follow [DESIGN.md](../../output/ui-concepts/DESIGN.md). A shared gym backdrop, rounded UI sprites, native stickman illustrations, Lilita One display lettering and the existing Liberation Sans TMP font are reused throughout. See [art credits](Art/CREDITS.md).
-
-The authored design frame is 1600 × 900. A CanvasScaler and presentation-only safe-area component preserve its aspect and fit inside device safe areas. Actual device interaction and layout validation remain pending; these are not mobile-performance results.
-
-The two move editors now follow the user-provided StykAnimate reference: white artboard, floating tools, right-side Properties and a docked bottom timeline with the mode switch and playback. Eleven explicit illustrated joint handles use coral disks/navy outlines, a yellow root and a larger selected ring. Their native UI callbacks only preview selection/parent labels; they do not rotate, drag, solve IK, evaluate a move or update physics. Sample angles remain labeled as samples. Use **Tools > Stick Fighter > UI Review > Refresh editor screens** to re-author just these two prefabs.
-
-## Approval boundary and checks
-
-The user explicitly approved these offline UI screens on 2026-10-30 and authorized their underlying logic. Production implementation lives separately under `Assets/StickFighter`; this scene remains the presentation reference. Full Advanced editing, local 1v1 and online are outside the approved offline milestone scope. See [implementation status](../../Docs/Design-v2/OFFLINE_IMPLEMENTATION.md).
-
-The code was compiled in the existing Editor and screenshots were rendered/reviewed in Edit Mode. No Unity tests, scripted playtests or new Play Mode session were run. The pre-existing prototype Play Mode session was stopped to permit safe Edit Mode authoring. Interactive behavior and device performance have not been executed or measured.
+Compilation and static checks do not establish interactive correctness. No Unity tests or assistant-driven Play Mode session were run for this consolidation; device layout/input and gameplay validation remain pending.

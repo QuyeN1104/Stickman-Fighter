@@ -1,6 +1,6 @@
 # Offline implementation contract
 
-UI approval: the user explicitly approved the reviewed offline screens and continuing their underlying milestones on 2026-10-30. Advanced editing, local 1v1 and online remain deferred. The review scene remains a presentation reference; production work lives under `Assets/StickFighter`.
+UI approval: the user explicitly approved the reviewed offline screens and continuing their underlying milestones on 2026-10-30. Advanced editing, local 1v1 and online remain deferred. Runtime code lives under `Assets/StickFighter`, and gameplay now runs on the existing `Assets/UIReview/Scenes/UIReview.unity` Canvas. There is no automatic Play redirect; the separate OfflineGame scene is archived and excluded from build entries.
 
 ## Boundaries
 
@@ -42,7 +42,7 @@ Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity
 | M3 | Real Simple selection/rotation/IK, previous pose/reach marker, up to 16 poses, timing/interpolation, playback/scrub and cloned Training Test implemented; G2 not run |
 | M4 | Bounded undo/redo, atomic save/backup recovery, rename-as-copy, paged/filterable actual local library and A/B equip implemented; Android storage/restart evidence pending |
 | M5 | Shared-command computer opponent, match HP/KO, victory/loss, rematch and cleanup implemented; five-match gate not run |
-| M6 | Approved navigation, unsaved prompts, multipointer movement, keyboard, focus/pause, landscape/safe-area fit and settings connected; actual device interactions pending |
+| M6 | Approved navigation and gameplay connected to the original UI Canvas, with one input owner, full-viewport backdrop, Expand/safe-area scaling, no forced Play scene, and the UI scene first in Build Settings; actual device interactions pending |
 | M7 | 16 original short cues plus two loops, explicit reuse aliases, event wiring and persisted mix/mute implemented; candidate audio, listening/mix checks pending |
 | M8 | Bounded impact/puff/arc/tint, previous-pose/reach/selection feedback, reduced motion and default-off shake implemented; readability/pause/device gate pending |
 | M9 | Compilation, scene authoring, standalone C# rule assertions and source audio checks passed. Unity tests/playtests, G1–G3, usability and device evidence not run |
