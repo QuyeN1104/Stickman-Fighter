@@ -35,6 +35,7 @@ namespace StickFighter.Editor
             try
             {
                 var root = new GameObject("Offline Game");
+                root.AddComponent<OfflineSceneIsolation>();
                 var game = root.AddComponent<OfflineGameController>();
                 var canvasObject = new GameObject("Offline Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
                 var canvas = canvasObject.GetComponent<Canvas>();
