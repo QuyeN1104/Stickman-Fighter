@@ -1,0 +1,13 @@
+status=Completed
+folder=/home/quyen/My project/Temp/OfflineDemo-e3aac4bc30d14f639b8ef7ceb4956d5b
+frames=127
+fps=5
+sampleRate=48000
+channels=2
+saved=True
+equipped=True
+trainingHit=True
+matchResult=Results
+resultAtFrame=105
+rematchReset=True
+error=

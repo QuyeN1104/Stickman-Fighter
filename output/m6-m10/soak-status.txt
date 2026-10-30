@@ -1,0 +1,6 @@
+status=Completed
+elapsedSeconds=600.242022979
+frames=594
+audits=593
+saveDirectory=/tmp/DefaultCompany/Game-Test/OfflineSoak-6f7c1239fa9e4dcf8ee384d3212d7b0b
+error=

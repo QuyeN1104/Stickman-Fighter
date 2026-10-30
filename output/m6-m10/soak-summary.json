@@ -1,0 +1,19 @@
+{
+  "environment": "Unity 6000.3.16f1 Linux Editor; instrumentation included",
+  "durationSeconds": 600.242022979,
+  "framesRecorded": 594,
+  "ownershipAudits": 593,
+  "warmupSeconds": 30,
+  "activeFramesMeasured": 141,
+  "p95FrameIntervalMs": 1016.1856,
+  "p99FrameIntervalMs": 1018.0271,
+  "maxFrameIntervalMs": 1298.6016,
+  "stallsOver100Ms": 141,
+  "managedMemoryFirstBytes": 1351204864,
+  "managedMemoryLastBytes": 1174511616,
+  "managedMemoryPeakBytes": 1501245440,
+  "savedLoadoutReloadPassed": true,
+  "mobilePerformanceValidated": false,
+  "provisionalTargetsMetInEditor": false,
+  "limits": "Editor throttling, import work and instrumentation affect these intervals. No physical Android device or user usability session was measured."
+}

@@ -1,0 +1,17 @@
+{
+  "state": "Completed",
+  "editorCaptureFps": 5,
+  "frames": 127,
+  "durationSeconds": 25.4,
+  "audioPeak": 0.0870361328125,
+  "openingAudioPeak": 0.029876708984375,
+  "audioSource": "Unity AudioRenderer only; no desktop microphone/system capture",
+  "captureConditions": "Owned Editor run with headless focus simulated; preferences restored. Not a performance measurement.",
+  "saved": true,
+  "equipped": true,
+  "authoredTrainingContact": true,
+  "matchResult": "Results",
+  "resultAtSeconds": 21.0,
+  "rematchReset": true,
+  "sha256": "c6c84a294a7fee791f52ada64c96dafbd6d30820b309d17235d9feb40b6898da"
+}

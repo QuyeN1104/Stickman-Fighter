@@ -1,0 +1,50 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "test run",
+    "parameters": {
+      "mode": "editor",
+      "filter": "StickFighter.Tests.UiPreviewTests",
+      "timeout": "90"
+    },
+    "result": {
+      "Summary": {
+        "Total": 2,
+        "Passed": 2,
+        "Failed": 0,
+        "Skipped": 0,
+        "Inconclusive": 0
+      },
+      "Results": [
+        {
+          "FullName": "StickFighter.Tests.UiPreviewTests.DisablePreview_RestoresAuthoredRectsAndBackgrounds",
+          "Status": "Passed",
+          "Duration": 0.5386536,
+          "Message": null,
+          "StackTrace": null
+        },
+        {
+          "FullName": "StickFighter.Tests.UiPreviewTests.RepeatedPreview_UsesOneTemporaryAtmosphereAndDoesNotStartGameplay",
+          "Status": "Passed",
+          "Duration": 0.2806958,
+          "Message": null,
+          "StackTrace": null
+        }
+      ],
+      "Duration": 5.25,
+      "StatusPath": null,
+      "Mode": "EditMode",
+      "FilterApplied": "testname: StickFighter.Tests.UiPreviewTests",
+      "success": true,
+      "result": null
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

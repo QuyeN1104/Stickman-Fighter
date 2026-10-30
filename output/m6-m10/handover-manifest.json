@@ -1,0 +1,167 @@
+{
+  "sourceRevision": "afa7a5987efdb58b728e4611f5a6fe9cfe1a71a9",
+  "baselineForPatch": "5e4ee2c",
+  "workingTreeDirty": true,
+  "artifactType": "Editor candidate review pack, not an installable Android game",
+  "androidPackaging": "Deferred by user request",
+  "allMilestonesAccepted": false,
+  "remainingGates": [
+    "Physical-device input/storage/performance",
+    "Listening approval",
+    "Three unfamiliar-user playtests"
+  ],
+  "files": [
+    {
+      "path": "Assets/StickFighter/README.md",
+      "sha256": "90e0806c5cbeed6bf2ce120cf34bf8b0febf5355efe7e5a337531e384051c843"
+    },
+    {
+      "path": "Docs/Design-v2/PLAY_GUIDE.md",
+      "sha256": "23212bb2698105a6288f8989c91808ac54b21d0e63ec2124d2410d6ea57887d9"
+    },
+    {
+      "path": "Docs/Design-v2/ACCEPTANCE_CHECKLIST.md",
+      "sha256": "50262019103b0ec371d79b5ef2bac30c81ec0601228a83a845efb55e76b57188"
+    },
+    {
+      "path": "Docs/Design-v2/USER_PLAYTEST.md",
+      "sha256": "ff8653e11230767c202f1b6b428b38485f76ff2af0ad9dbf4a17797faa137275"
+    },
+    {
+      "path": "Docs/Design-v2/TWO_WEEK_SCHEDULE.md",
+      "sha256": "afa2c9aa65fa7bfeff96ddf6550b1da7f850c5018384b5f7468ff437ff995fcf"
+    },
+    {
+      "path": "Docs/Design-v2/OFFLINE_IMPLEMENTATION.md",
+      "sha256": "6f6d5f61d9c4729a0a3777021c3a9c7a2231dcf8c0cf78ea6781d3496506eeb2"
+    },
+    {
+      "path": "Docs/Design-v2/OFFLINE_VALIDATION.md",
+      "sha256": "a65b3eb6f2ab8da16349fcdfcd07ef0b9a3c8d18a4b8de42f0f6e96b35f63d12"
+    },
+    {
+      "path": "Docs/Design-v2/ASSET_MANIFEST.md",
+      "sha256": "ec1766a3ca09b0475410066d6977222137839671e4667cf07bfda8d17c982b5d"
+    },
+    {
+      "path": "Docs/Design-v2/examples/power-punch.json",
+      "sha256": "7c11dce4d7728019d4771518dd54f7a99451e440f99a02d59976782522e8ade2"
+    },
+    {
+      "path": "Docs/Design-v2/examples/rocket-kick.json",
+      "sha256": "7b2add68ab315d795d6746867f3e825203cabe54a7aa25ce7f431301807b0de2"
+    },
+    {
+      "path": "output/m6-m10/README.md",
+      "sha256": "4b02e76e070c362acfc6342c7bfca42171c42fe6751de3898feda58c903bd8ac"
+    },
+    {
+      "path": "output/m6-m10/offline-demonstration.mp4",
+      "sha256": "c6c84a294a7fee791f52ada64c96dafbd6d30820b309d17235d9feb40b6898da"
+    },
+    {
+      "path": "output/m6-m10/demo-review.json",
+      "sha256": "b69af049b4b22955af0078cbc39489224ac1e57bb474482f1c6bf0fc6153ea4d"
+    },
+    {
+      "path": "output/m6-m10/editmode-results.json",
+      "sha256": "896dc871038c77e930e696863156a3d468e669dec2174125cbe5a0889cff7897"
+    },
+    {
+      "path": "output/m6-m10/preview-tests.json",
+      "sha256": "09da2feea0044725d9cc9e7591d9c64531c5baa32fb700e9a5e9536810c3cd89"
+    },
+    {
+      "path": "output/m6-m10/preview-save-copy.json",
+      "sha256": "8f2960bf628599576eb8508941fefe006af676ded9be7be1047a203bade65678"
+    },
+    {
+      "path": "output/m6-m10/gameplay-results.json",
+      "sha256": "302d353ea130aac30501c14242935cbed68671c2d3be8dec7360575a872bd4f1"
+    },
+    {
+      "path": "output/m6-m10/control-release.jsonl",
+      "sha256": "e2703ce8134c4f0476ec80eea5e3071e0257544afce1889b7ed1411e94a0de25"
+    },
+    {
+      "path": "output/m6-m10/feedback-lifecycle.jsonl",
+      "sha256": "64f51df6c975960026c329bd59cc00c47d3ddca179aeda56d831ec5c1a90c96f"
+    },
+    {
+      "path": "output/m6-m10/soak-summary.json",
+      "sha256": "c5a39cfd2e88999ecc580ca5483c66692b66b5763c1920785edb03c274a73e67"
+    },
+    {
+      "path": "output/m6-m10/soak-status.txt",
+      "sha256": "c92a55657367f48607e22e4491dcd8d3c731daa3c654592938e8e447503920f9"
+    },
+    {
+      "path": "output/m6-m10/soak-frames.csv",
+      "sha256": "c6e2b137b15e235701178a216b70fca4c36d7ea1045a3d4be44b694c9d03ea7f"
+    },
+    {
+      "path": "output/m6-m10/audio/README.md",
+      "sha256": "2540bd29b4656e2532e72aa35483f9d370472d5a9e61999163239f4765bdb27a"
+    },
+    {
+      "path": "output/m6-m10/audio/listening-sequence.wav",
+      "sha256": "439c9318edd47e133f3f1cba4a1a4a87a2edc3e130e3647a982fd127088eb9a1"
+    },
+    {
+      "path": "output/m6-m10/audio/source-audio-review.json",
+      "sha256": "bd2064589c8857f1a8d2de71ab33b092c3e96fb1c8e9cb0f0d64ec45b6e4c62d"
+    },
+    {
+      "path": "Assets/UIReview/Art/OFL.txt",
+      "sha256": "9c14147639ea90cfa41b0645c77b4fa642494d11696e2a9f5cd2d9b5843c1a6e"
+    },
+    {
+      "path": "Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt",
+      "sha256": "37f8552e9a874ec10710dc0ede6a9adf168e6609fbd02a507f35629373b85a48"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/README.md",
+      "sha256": "dc0dcccd6d4933d2ba68d81c3e99a81d31a62b45728849c2f44bf5714319322c"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/generate_audio.py",
+      "sha256": "ed8d4b578229cc942be9b15ccfc45175dee1604805392e08731d2cadfe5d3c8b"
+    },
+    {
+      "path": "Tools/verify_offline_gameplay.py",
+      "sha256": "162cdcdc8851030db03c1cdd49e1b6783122195ad9d4cfdc8cc45168d7e0fe0e"
+    },
+    {
+      "path": "Tools/verify_control_release.cs",
+      "sha256": "71cca8a45b1c2b6256ef248a8b27e29010bce667c30e75f650d7487593e2b236"
+    },
+    {
+      "path": "Tools/verify_feedback_lifecycle.cs",
+      "sha256": "0a89f484a7b198279c606b3caad9829395b8a649af478d922b8133b9b3372c2a"
+    },
+    {
+      "path": "Tools/verify_offline_feedback.cs",
+      "sha256": "9fad48e690304068e9ee3d97334ca89e3c0544a67e07c0390555b42d9d70f82e"
+    },
+    {
+      "path": "Tools/soak_offline_candidate.cs",
+      "sha256": "69badd020f56b252c06a43a6ee8b159d079b1175486aa5939d0f7d076bb20909"
+    },
+    {
+      "path": "Tools/summarize_offline_soak.py",
+      "sha256": "31d84225413a1fa16894b88c45498a4c5442824fb33941b94fc56e71312ee09c"
+    },
+    {
+      "path": "Tools/review_feedback_audio.py",
+      "sha256": "7141de890a892d34e59827c83380f230516de448d458545d23d392f0ed5a17d6"
+    },
+    {
+      "path": "Tools/capture_offline_demo.cs",
+      "sha256": "35761fdd58330d4f9d2f7e3c23e1e7568604c57750710400b4f0482e17e97e70"
+    },
+    {
+      "path": "Tools/encode_offline_demo.py",
+      "sha256": "63bbdb35488e3212f8a24ebcb163ae0bcecd94828431e0cb0b9a101279986170"
+    }
+  ]
+}

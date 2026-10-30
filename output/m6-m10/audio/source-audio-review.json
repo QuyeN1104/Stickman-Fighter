@@ -1,0 +1,151 @@
+{
+  "clips": [
+    {
+      "cue": "back",
+      "startSeconds": 0.0,
+      "durationSeconds": 0.22,
+      "peak": 0.319976806640625,
+      "rms": 0.09996761925255561,
+      "sha256": "bf1be7b80e0399dc94dfc3caa99b2c0af6bb7ed49d43e2c535b3914dcc7e5d62"
+    },
+    {
+      "cue": "battle_loop",
+      "startSeconds": 0.72,
+      "durationSeconds": 8.0,
+      "peak": 0.122100830078125,
+      "rms": 0.0264448242026475,
+      "sha256": "6d705d5ed2bc5c9b0e85017fd7be8d9e1910564cc25385bca7720c3843d54054"
+    },
+    {
+      "cue": "confirm",
+      "startSeconds": 9.22,
+      "durationSeconds": 0.32,
+      "peak": 0.319976806640625,
+      "rms": 0.0844635149514991,
+      "sha256": "7236d4a6e005e957168664a13e9c7aa0c6431cdc627098783bbcb853fdd28a88"
+    },
+    {
+      "cue": "defeat",
+      "startSeconds": 10.04,
+      "durationSeconds": 0.6,
+      "peak": 0.319976806640625,
+      "rms": 0.06927354518630714,
+      "sha256": "9954d9f3209f79d7d3c7cde9fc9d6ee8e8456ef45fede64afc66791d8c8dc25a"
+    },
+    {
+      "cue": "dummy",
+      "startSeconds": 11.14,
+      "durationSeconds": 0.23002267573696145,
+      "peak": 0.319976806640625,
+      "rms": 0.07412725424258806,
+      "sha256": "70894c606b95ddaf04f461ff40af17d4849d35f23f6b3c2d1620abaacda0a3e3"
+    },
+    {
+      "cue": "equip",
+      "startSeconds": 11.870022675736962,
+      "durationSeconds": 0.28,
+      "peak": 0.319976806640625,
+      "rms": 0.0900270819848213,
+      "sha256": "86548346cf77667a52cd5de5014c263cb91a970aab8e106f3c7ca1c102eb1362"
+    },
+    {
+      "cue": "error",
+      "startSeconds": 12.650022675736961,
+      "durationSeconds": 0.3,
+      "peak": 0.28656005859375,
+      "rms": 0.09477324256394358,
+      "sha256": "e32cd6568fde1850219f8786b42823f615c8e20bb21a91c80553c9378f0dd833"
+    },
+    {
+      "cue": "frame",
+      "startSeconds": 13.450022675736962,
+      "durationSeconds": 0.1,
+      "peak": 0.207733154296875,
+      "rms": 0.08067257890249264,
+      "sha256": "d289a05099fed1d48c930bf6241590eb619793d07a3eabf1749d985922ed8753"
+    },
+    {
+      "cue": "hit",
+      "startSeconds": 14.050022675736962,
+      "durationSeconds": 0.22,
+      "peak": 0.319976806640625,
+      "rms": 0.08626174510297757,
+      "sha256": "f3fb46144019d4628ca4fa212b58ed474ea66c93b3fd63c493ad4207c84f0d46"
+    },
+    {
+      "cue": "jump",
+      "startSeconds": 14.77002267573696,
+      "durationSeconds": 0.24,
+      "peak": 0.319976806640625,
+      "rms": 0.09931388033632976,
+      "sha256": "4114e47b610c0d892f537a94c34e1fc08e5987ef6e8567c344079da4bbf502c6"
+    },
+    {
+      "cue": "ko",
+      "startSeconds": 15.51002267573696,
+      "durationSeconds": 0.48,
+      "peak": 0.319976806640625,
+      "rms": 0.07000146185900917,
+      "sha256": "9130d2464cc5c608b7d38faa8e879ad79d7153e463f12d24ce7dd42dfb6ca3de"
+    },
+    {
+      "cue": "land",
+      "startSeconds": 16.490022675736963,
+      "durationSeconds": 0.18,
+      "peak": 0.319976806640625,
+      "rms": 0.07983925002830516,
+      "sha256": "37b43ffdc3aac9d1945db30897ff3f28bfa60631480265dfcee45ba8165ea014"
+    },
+    {
+      "cue": "menu_loop",
+      "startSeconds": 17.170022675736963,
+      "durationSeconds": 8.0,
+      "peak": 0.10205078125,
+      "rms": 0.0231898024121863,
+      "sha256": "ec7c56265d4b589975932293d10613015664a189f66357154ca2d5b2f342bdf3"
+    },
+    {
+      "cue": "play",
+      "startSeconds": 25.670022675736963,
+      "durationSeconds": 0.24,
+      "peak": 0.319976806640625,
+      "rms": 0.09902602442382738,
+      "sha256": "2b68e8eb383ad6f9b4ddfcac5662c37bb2e26cbc1f98c6ce2b9120fdfe84c4ba"
+    },
+    {
+      "cue": "save",
+      "startSeconds": 26.41002267573696,
+      "durationSeconds": 0.36,
+      "peak": 0.319976806640625,
+      "rms": 0.08158009578355162,
+      "sha256": "ac80b17e45ff62e03360849ef98bb510b1e19ff448a65d605026bc13b0258c17"
+    },
+    {
+      "cue": "select",
+      "startSeconds": 27.27002267573696,
+      "durationSeconds": 0.14,
+      "peak": 0.213836669921875,
+      "rms": 0.08276750300919904,
+      "sha256": "d661b301c3bd48a89c932003e7573f2fa46504256551b50d6795a4a922d3bd9e"
+    },
+    {
+      "cue": "swing",
+      "startSeconds": 27.91002267573696,
+      "durationSeconds": 0.15002267573696146,
+      "peak": 0.2904052734375,
+      "rms": 0.04549632601188401,
+      "sha256": "20f2eb8197cda1093fac69e302d5686e8e8eb4f1f8e438399ed6cd9c554afdbd"
+    },
+    {
+      "cue": "victory",
+      "startSeconds": 28.560045351473924,
+      "durationSeconds": 0.6499773242630386,
+      "peak": 0.319976806640625,
+      "rms": 0.06524695412587751,
+      "sha256": "d89d104fe361e5447c5b00b1cd0c25d21433b3924ce4b9b85dde55637e9d608c"
+    }
+  ],
+  "fullSliderPeakBound": 0.8479385375976562,
+  "assumptions": "Eight SFX voices at .25 and one music source at .65, every slider at 1. Source-peak bound, not a device listening verdict.",
+  "listeningApproved": false
+}

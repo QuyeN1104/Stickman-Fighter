@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "script eval",
+    "parameters": {
+      "code": "var safe=UnityEngine.Object.FindFirstObjectByType<StickFighter.UIReview.UiReviewSafeArea>();var scene=safe.gameObject.scene;var before=System.IO.File.ReadAllBytes(scene.path);System.IO.Directory.CreateDirectory(\"Temp/OfflineHandover\");if(!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene,\"Temp/OfflineHandover/UiPreview-save-copy.unity\",true))throw new Exception(\"Could not save a review copy\");var copy=System.IO.File.ReadAllText(\"Temp/OfflineHandover/UiPreview-save-copy.unity\");if(copy.Contains(\"m_Name: Viewport Atmosphere\"))throw new Exception(\"Temporary preview graphic leaked into saved scene\");if(!before.SequenceEqual(System.IO.File.ReadAllBytes(scene.path)))throw new Exception(\"The original scene file changed\");return new{savedCopy=true,temporaryGraphicsExcluded=true,originalSceneUnchanged=true,originalPath=scene.path,dirty=scene.isDirty};"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "savedCopy": true,
+        "temporaryGraphicsExcluded": true,
+        "originalSceneUnchanged": true,
+        "originalPath": "Assets/UIReview/Scenes/UIReview.unity",
+        "dirty": false,
+        "authoredDesignSizeSerialized": "1600 x 900"
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

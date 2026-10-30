@@ -1,0 +1,13 @@
+status=Failed
+folder=/home/quyen/My project/Temp/OfflineDemo-a7317ef238dd4bd8a913e30db96c8ec4
+frames=123
+fps=5
+sampleRate=48000
+channels=2
+saved=True
+equipped=True
+trainingHit=False
+matchResult=Results
+resultAtFrame=101
+rematchReset=True
+error=Demonstration flow is incomplete.

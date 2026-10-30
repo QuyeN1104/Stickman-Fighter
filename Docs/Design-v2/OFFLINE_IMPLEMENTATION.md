@@ -28,7 +28,7 @@ Damage and active windows come from trusted attack profiles, never editable JSON
 
 ## Validation gates
 
-The user explicitly authorized Unity tests and offline gameplay checks. All 37 EditMode tests pass. Scripted Play Mode checks cover movement/jump/release, actual joint raycasts and dragging, IK/timing, undo/redo, save/equip/reload/Test, one UI owner, a 60-second stand, ten punches/kicks/resets, five AI matches, edited-kick contact damage, audio controls and feedback cleanup. See the [validation ledger](OFFLINE_VALIDATION.md) for exact evidence and limits. Android packaging is deferred by user request. Device performance, physical touch routing, listening review and usability evidence are still required before claiming a validated release.
+The user explicitly authorized Unity tests and offline gameplay checks. All 44 EditMode tests pass, including responsive-layout and reversible Edit Mode preview coverage. Scripted Play Mode checks cover movement/jump/release, actual joint raycasts and dragging, IK/timing, undo/redo, save/equip/reload/Test, one UI owner, a 60-second stand, ten punches/kicks/resets, five AI matches, edited-kick contact damage, audio controls and feedback cleanup. See the [validation ledger](OFFLINE_VALIDATION.md) for exact evidence and limits. Android packaging is deferred by user request. Device performance, physical touch routing, listening review and usability evidence are still required before claiming a validated release.
 
 Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/HingeJoint2D.html), [Rigidbody2D.AddForce](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D.AddForce.html) and [Rigidbody2D.AddTorque](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D.AddTorque.html). Actuation values remain provisional until the user authorizes playtesting.
 
@@ -42,12 +42,14 @@ Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity
 | M3 | Simple selection/rotation/IK/timing/history/Test implemented; actual handle raycast, tap/drag, unreachable IK, timing validation and snapshot-return checks pass; tool highlighting corrected |
 | M4 | Persistence/library/loadout implemented; EditMode backup/write-failure/reload rules and runtime save/equip/reload pass using disposable storage; Android restart/update pending |
 | M5 | Five actual AI matches pass (three wins, two losses), including KO attack rejection, results and rematch; navigation cleanup passes |
-| M6 | One active UI Canvas verified with both original scenes open; runtime navigation, held controls, cancellation and pause/resume pass; physical-device routing/safe areas pending |
-| M7 | All 16 cues and two loops load; bounded voices, actual cue-source playback, volume sanitation/storage, mute and pause suppression pass; listening/mix and device persistence pending |
-| M8 | Effect pools, muted visual feedback, paused-hit suppression, shake-off and cleanup pass; actual Home/editor/Training frames captured; wider display/readability review pending |
-| M9 | 37 EditMode tests, expanded gameplay smoke checks and extended standing/combat checks pass; device performance, physical touch and unfamiliar-user usability still open |
-| M10 | Player guide, examples, acceptance checklist and credits prepared. SDK/APK/install/update/video work deferred at the user's request; no validated release claimed |
+| M6 | Implemented. Responsive layout now previews in Edit Mode; disable/save/Play restore authored state and temporary graphics are excluded from saves. One Canvas, 15 runtime checks and 20 acknowledged press/release cycles pass. Physical-device routing/safe areas remain unverified |
+| M7 | Implemented. All 16 cues/two loops load; settings, mute, pause and real-event playback checks pass. Source audio review covers all 18 WAVs; conservative all-slider source peak bound is 0.848. Actual gameplay audio/video and a labeled listening sequence are prepared; subjective/device approval remains open |
+| M8 | Implemented. Real misses/hits emit the correct events; pause/reset/focus cleanup passes. Notifications occupy the footer clear of combat buttons. Pooled effects, muted visual feedback and comfort controls are verified; physical-display/human readability review remains open |
+| M9 | 44 EditMode tests, 15 smoke checks, 20 release cycles and real feedback lifecycle checks pass. Ten-minute Editor mixed-session run completed with 593 ownership/pool audits and successful final data reload; Editor timing targets were not met in the throttled session; device performance, physical touch and three unfamiliar-user playtests remain open |
+| M10 | Editor review handover includes guide, examples, credits, actual edit/save/equip/Training/AI win/rematch video with Unity audio, and listening material. Review archive includes integrity checks and per-file hashes. SDK/APK/install/update remain deferred at the user's explicit request; this is not an Android release |
 
 The schedule remains approximately four weeks for the complete bounded offline version; two weeks remains the editor/physics checkpoint. See [schedule](TWO_WEEK_SCHEDULE.md).
 
 Delivered code is an unvalidated candidate, not completed acceptance. See [validation ledger](OFFLINE_VALIDATION.md), [asset manifest](ASSET_MANIFEST.md) and [operating guide](../../Assets/StickFighter/README.md). Existing API 25/ARM64 settings exclude older/32-bit Android devices; responsive layout does not imply universal device compatibility.
+
+Latest M6–M10 evidence and downloadable review artifacts: [review index](../../output/m6-m10/README.md). Remaining human review uses [USER_PLAYTEST.md](USER_PLAYTEST.md).

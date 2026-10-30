@@ -1,0 +1,5 @@
+{"check":"Whiff has one swing and no contact damage/effect event","passed":true}
+{"check":"Authored contact deals damage once and emits one impact cue","passed":true}
+{"check":"Pause stops gameplay audio and contact damage","passed":true}
+{"check":"Reset restores health and clears transient effects","passed":true}
+{"check":"Focus return requires deliberate resume without held input","passed":true}
