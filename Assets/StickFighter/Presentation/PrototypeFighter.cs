@@ -107,7 +107,7 @@ namespace StickFighter
             {
                 if (!wasGrounded && airborne) Feedback?.Invoke("land", capsule.bounds.min);
                 airborne = false;
-                if (Mathf.Abs(axis) > .1f)
+                if (Mathf.Abs(body.linearVelocity.x) > .15f)
                 {
                     stepTime += Time.deltaTime;
                     if (stepTime > .3f) { stepTime = 0; Feedback?.Invoke("step", capsule.bounds.min); }
