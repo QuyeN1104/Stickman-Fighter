@@ -1,6 +1,8 @@
 # Offline game candidate
 
-Open `Scenes/OfflineGame.unity` **by itself** in Unity 6000.3.16f1 when you choose to review gameplay. It is separate from the existing prototype and the UI review scene. Do not open both game scenes together: each owns input, audio and match time.
+Press Unity's **Play** button to start the offline game. The Editor defaults its Play entry to `Scenes/OfflineGame.unity` when no other entry is configured, so the prototype and presentation-only UIReview scene do not run alongside it. This does not replace or save the scenes you are editing. **Tools > Stick Fighter > Offline > Use offline game for Play** restores this entry explicitly; **Use active scene for Play** opts into reviewing the active scene instead.
+
+The old `Assets/UIReview/Scenes/UIReview.unity` is a static presentation reference: its Training fighters and pose controls intentionally have no gameplay/posing logic. Do not use that scene as the game entry. You can also open `Scenes/OfflineGame.unity` by itself to inspect the actual game hierarchy.
 
 The scene is not added to the user's build profiles. Re-author it in Edit Mode through **Tools > Stick Fighter > Offline > Build game scene**. Save/discard any changes to OfflineGame first; regeneration replaces that generated scene. The builder uses the approved native prefabs without rebuilding or saving UIReview.
 

@@ -2,6 +2,8 @@
 
 This is an isolated presentation layer for approval. It contains native uGUI prefabs, a review scene and Edit Mode authoring tools. It does not connect to the current prototype or implement combat, AI, networking, move evaluation, persistence, audio playback or real settings.
 
+For the approved game's player controls and real pose editing, use `Assets/StickFighter/Scenes/OfflineGame.unity`. The Editor now defaults Play to that scene; **Tools > Stick Fighter > Offline > Use offline game for Play** restores it. **Use active scene for Play** deliberately runs this mockup instead when visual review is needed.
+
 ## Review the screens
 
 - Open [the screenshot gallery](../../output/ui-review/README.md) for all 18 rendered screens/states.

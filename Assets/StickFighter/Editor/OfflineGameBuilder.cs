@@ -109,6 +109,7 @@ namespace StickFighter.Editor
                 game.Configure(screens.ToArray(), world.transform, camera, shape, circle, text);
                 if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save offline scene.");
                 AssetDatabase.SaveAssets();
+                OfflinePlayEntry.UseOfflineGame();
             }
             finally
             {

@@ -15,6 +15,16 @@ Date: 2026-10-30. Editor: 6000.3.16f1. Scene: `Assets/StickFighter/Scenes/Offlin
 
 The Editor was already in Play Mode when work resumed. That existing session was stopped for Edit Mode authoring; it was not started or used as a test by this work.
 
+## Player/pose control entry-point fix
+
+After the user reported nonresponsive player and pose controls, inspection found `StickmanPrototype` and the presentation-only `UIReview` loaded together, with no Play start-scene configured. That setup runs the static review callbacks rather than the offline controller. The new game had been left disconnected from the normal Play workflow.
+
+`OfflinePlayEntry` now defaults an unset Play entry to `OfflineGame`, and the scene builder restores that entry after generation. Explicit menus switch between the offline game and the active scene. The existing open/unsaved scenes and build profiles were preserved. The current Editor was configured in Edit Mode; gameplay was not started.
+
+Compilation passed with zero reported errors/warnings. `python3 Tools/check_offline_bindings.py` passed 70 checks against actual serialized scene button, handle, slider and hierarchy paths outside Unity. These static checks do not establish that physical controls or dragging work at runtime; Unity interactive validation remains not run under the project rule.
+
+API reference consulted: [Unity 6000.3 EditorSceneManager.playModeStartScene](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/SceneManagement.EditorSceneManager-playModeStartScene.html).
+
 ## Tests written, not run
 
 - MoveRuntimeTests: five synchronized template poses, interpolation boundaries, no angular wrap, missing-track fallback, invalid values/IDs and trusted profiles.
