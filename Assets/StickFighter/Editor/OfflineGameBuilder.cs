@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using StickFighter.UIReview;
 using TMPro;
@@ -15,7 +16,8 @@ namespace StickFighter.Editor
 {
     public static class OfflineGameBuilder
     {
-        public const string ScenePath = "Assets/StickFighter/Scenes/OfflineGame.unity";
+        public const string ScenePath = "Assets/UIReview/Scenes/UIReview.unity";
+        public const string LegacyScenePath = "Assets/StickFighter/Scenes/OfflineGame.unity";
         private const string PrototypePath = "Assets/StickFighter/Content/PrototypeFighter.prefab";
 
         [MenuItem("Tools/Stick Fighter/Offline/Refresh fighter from StickmanPrototype")]
@@ -55,107 +57,99 @@ namespace StickFighter.Editor
             finally { EditorSceneManager.ClosePreviewScene(source); }
         }
 
-        [MenuItem("Tools/Stick Fighter/Offline/Build game scene")]
+        [MenuItem("Tools/Stick Fighter/Offline/Connect gameplay to existing UI scene")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
-                throw new InvalidOperationException("Author the offline scene in Edit Mode.");
-            var existing = SceneManager.GetSceneByPath(ScenePath);
-            if (existing.IsValid())
-            {
-                if (existing.isDirty) throw new InvalidOperationException("Save or discard edits to OfflineGame first.");
-                EditorSceneManager.CloseScene(existing, true);
-            }
-            Directory.CreateDirectory("Assets/StickFighter/Scenes");
+                throw new InvalidOperationException("Configure scenes in Edit Mode.");
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath) == null) RefreshPrototype();
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.IsValid() || !scene.isLoaded) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+            var canvas = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Canvas>(true)).Single();
+            var design = canvas.transform.Find("Safe Area/Design Frame") as RectTransform;
+            if (design == null) throw new InvalidOperationException("The existing UI Design Frame is missing.");
             var previous = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
             {
-                var root = new GameObject("Offline Game");
-                root.AddComponent<OfflineSceneIsolation>();
-                var game = root.AddComponent<OfflineGameController>();
-                var canvasObject = new GameObject("Offline Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-                var canvas = canvasObject.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                var scaler = canvasObject.GetComponent<CanvasScaler>();
+                canvas.worldCamera = null;
+                canvas.transform.localScale = Vector3.one;
+                var scaler = canvas.GetComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1600, 900);
-                scaler.matchWidthOrHeight = .5f;
-                var safe = Rect(canvasObject.transform, "Safe Area", Vector2.zero, Vector2.zero);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+                var safe = (RectTransform)design.parent;
                 safe.anchorMin = Vector2.zero; safe.anchorMax = Vector2.one;
-                safe.offsetMin = safe.offsetMax = Vector2.zero;
-                var design = Rect(safe, "Design Frame", new Vector2(1600, 900), Vector2.zero);
-                design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
-                safe.gameObject.AddComponent<UiReviewSafeArea>().Configure(design);
-                string[] ids = { "Home", "FightModes", "Templates", "SimpleEditor", "Library", "Training", "Battle", "Settings",
-                    "Pause", "Results", "SaveDialog", "UnsavedDialog", "Unavailable", "Ready", "Defeat", "SaveError", "EmptyLibrary" };
+                safe.offsetMin = safe.offsetMax = Vector2.zero; safe.localScale = Vector3.one;
+                design.anchorMin = design.anchorMax = design.pivot = Vector2.one * .5f;
+                design.sizeDelta = new Vector2(1600, 900); design.anchoredPosition = Vector2.zero;
+                design.localScale = Vector3.one;
+                safe.GetComponent<UiReviewSafeArea>().Configure(design);
+                var backdrop = canvas.transform.Find("Viewport Background") as RectTransform;
+                if (backdrop == null) backdrop = Rect(canvas.transform, "Viewport Background", Vector2.zero, Vector2.zero);
+                backdrop.anchorMin = Vector2.zero; backdrop.anchorMax = Vector2.one;
+                backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
+                backdrop.SetAsFirstSibling();
+                var fill = backdrop.GetComponent<Image>() ?? backdrop.gameObject.AddComponent<Image>();
+                fill.color = new Color(0.106f, .831f, .890f, 1f); fill.raycastTarget = false;
+                var review = canvas.GetComponent<UiReviewController>();
+                if (review != null) review.enabled = false;
+                var game = canvas.GetComponent<OfflineGameController>() ?? canvas.gameObject.AddComponent<OfflineGameController>();
+                game.enabled = true;
+                if (canvas.GetComponent<OfflineSceneIsolation>() == null) canvas.gameObject.AddComponent<OfflineSceneIsolation>();
+                if (canvas.GetComponent<AudioListener>() == null) canvas.gameObject.AddComponent<AudioListener>();
                 var screens = new List<GameObject>();
-                foreach (string id in ids)
+                foreach (string id in StickFighter.UIReview.Editor.UiReviewBuilder.ScreenIds)
                 {
-                    string path = "Assets/UIReview/Prefabs/" + id + ".prefab";
-                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                    if (prefab == null) throw new FileNotFoundException("Approved screen is missing.", path);
-                    var screen = (GameObject)PrefabUtility.InstantiatePrefab(prefab, design);
-                    PrefabUtility.UnpackPrefabInstance(screen, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-                    screen.name = id;
-                    foreach (var link in screen.GetComponentsInChildren<UiReviewLink>(true))
-                    {
-                        string destination = new SerializedObject(link).FindProperty("destination").stringValue;
-                        link.gameObject.AddComponent<OfflineRoute>().Configure(destination);
-                        UnityEngine.Object.DestroyImmediate(link);
-                    }
-                    foreach (var button in screen.GetComponentsInChildren<Button>(true))
-                        button.onClick = new Button.ButtonClickedEvent();
-                    foreach (var label in screen.GetComponentsInChildren<TextMeshProUGUI>(true)) label.richText = false;
-                    screen.SetActive(id == "Home");
-                    screens.Add(screen);
+                    var screen = design.Find(id);
+                    if (screen == null) throw new InvalidOperationException("Existing UI screen is missing: " + id);
+                    screens.Add(screen.gameObject);
+                    screen.gameObject.SetActive(id == "Home");
                 }
-                var notice = Rect(design, "Status Notice", new Vector2(1000, 84), new Vector2(300, -12));
-                var noticeImage = notice.gameObject.AddComponent<Image>();
-                noticeImage.color = new Color(.024f, .114f, .286f, .96f);
-                noticeImage.raycastTarget = false;
-                var textRect = Rect(notice, "Status Text", new Vector2(956, 76), new Vector2(22, -4));
-                var text = textRect.gameObject.AddComponent<TextMeshProUGUI>();
-                text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
-                text.fontSize = 25;
-                text.alignment = TextAlignmentOptions.Center;
-                text.color = Color.white;
-                text.richText = false;
-                text.raycastTarget = false;
-                notice.gameObject.SetActive(false);
-                var world = new GameObject("Offline Arena");
+                var toast = design.Find("Preview Toast");
+                if (toast == null) throw new InvalidOperationException("Existing status label is missing.");
+                var label = toast.GetComponentInChildren<TextMeshProUGUI>(true);
+                toast.gameObject.SetActive(false); label.richText = false;
+                var world = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "Offline Arena");
                 var shape = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UIReview/Art/Rounded.png");
-                Floor(world.transform, "Ground", new Vector2(0, -.18f), new Vector2(20, .36f), shape);
-                Floor(world.transform, "Left Boundary", new Vector2(-7.3f, 2), new Vector2(.4f, 5), shape);
-                Floor(world.transform, "Right Boundary", new Vector2(7.3f, 2), new Vector2(.4f, 5), shape);
-                var cameraObject = new GameObject("Arena Camera", typeof(Camera), typeof(AudioListener));
-                cameraObject.transform.SetParent(world.transform, false);
-                cameraObject.transform.position = new Vector3(0, 1.9f, -10);
-                var camera = cameraObject.GetComponent<Camera>();
-                camera.orthographic = true;
-                camera.orthographicSize = 1.95f;
-                camera.clearFlags = CameraClearFlags.SolidColor;
-                camera.backgroundColor = new Color(.69f, .96f, .96f);
-                camera.cullingMask = (1 << 0) | (1 << 8);
+                if (world == null)
+                {
+                    world = new GameObject("Offline Arena");
+                    Floor(world.transform, "Ground", new Vector2(0, -.18f), new Vector2(20, .36f), shape);
+                    Floor(world.transform, "Left Boundary", new Vector2(-7.3f, 2), new Vector2(.4f, 5), shape);
+                    Floor(world.transform, "Right Boundary", new Vector2(7.3f, 2), new Vector2(.4f, 5), shape);
+                    var cameraObject = new GameObject("Arena Camera", typeof(Camera));
+                    cameraObject.transform.SetParent(world.transform, false);
+                    cameraObject.transform.position = new Vector3(0, 1.9f, -10);
+                    var camera = cameraObject.GetComponent<Camera>();
+                    camera.orthographic = true; camera.orthographicSize = 1.95f;
+                    camera.clearFlags = CameraClearFlags.SolidColor;
+                    camera.backgroundColor = new Color(.69f, .96f, .96f);
+                    camera.cullingMask = (1 << 0) | (1 << 8);
+                }
+                var arenaCamera = world.GetComponentInChildren<Camera>(true);
+                foreach (var camera in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Camera>(true)))
+                {
+                    if (camera == arenaCamera) continue;
+                    camera.enabled = true;
+                    camera.clearFlags = CameraClearFlags.SolidColor;
+                    camera.backgroundColor = fill.color;
+                    camera.cullingMask = 0;
+                    camera.depth = -100;
+                }
                 world.SetActive(false);
-                // A menu still needs an enabled listener while the arena is inactive.
-                UnityEngine.Object.DestroyImmediate(cameraObject.GetComponent<AudioListener>());
-                root.AddComponent<AudioListener>();
-                new GameObject("Offline EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule))
-                    .GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
                 var circle = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UIReview/Art/Circle.png");
-                game.Configure(screens.ToArray(), world.transform, camera, shape, circle,
-                    AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath), text);
-                if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save offline scene.");
-                AssetDatabase.SaveAssets();
-                OfflinePlayEntry.UseOfflineGame();
+                game.Configure(screens.ToArray(), world.transform, arenaCamera, shape, circle,
+                    AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath), label);
+                if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save UI scene integration.");
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) }
+                    .Concat(EditorBuildSettings.scenes.Where(item => item.path != ScenePath && item.path != LegacyScenePath)).ToArray();
+                OfflinePlayEntry.UseOpenScenes();
             }
             finally
             {
                 if (previous.IsValid()) SceneManager.SetActiveScene(previous);
-                EditorSceneManager.CloseScene(scene, true);
             }
         }
 

@@ -12,6 +12,8 @@ namespace StickFighter
 
         private void Awake()
         {
+            // Only the existing UI scene owns the running game; the old OfflineGame scene is archived.
+            if (gameObject.scene.path != "Assets/UIReview/Scenes/UIReview.unity") return;
             for (int i = 0; i < SceneManager.sceneCount; i++) Suspend(SceneManager.GetSceneAt(i));
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -23,7 +25,8 @@ namespace StickFighter
             if (scene == gameObject.scene || !scene.isLoaded) return;
             var roots = scene.GetRootGameObjects();
             bool legacy = scene.path == "Assets/UIReview/Scenes/UIReview.unity"
-                || scene.path == "Assets/Scenes/StickmanPrototype.unity";
+                || scene.path == "Assets/Scenes/StickmanPrototype.unity"
+                || scene.path == "Assets/StickFighter/Scenes/OfflineGame.unity";
             foreach (var root in roots)
                 legacy |= root.GetComponentInChildren<UIReview.UiReviewController>(true) != null
                     || root.GetComponentInChildren<StickmanController>(true) != null;

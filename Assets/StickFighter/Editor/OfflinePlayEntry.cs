@@ -7,20 +7,21 @@ namespace StickFighter.Editor
     public static class OfflinePlayEntry
     {
         [InitializeOnLoadMethod]
-        private static void ConfigureDefault()
+        private static void ClearLegacyOverride()
         {
             EditorApplication.delayCall += () =>
             {
-                if (!EditorApplication.isPlayingOrWillChangePlaymode && EditorSceneManager.playModeStartScene == null)
-                    UseOfflineGame();
+                var scene = EditorSceneManager.playModeStartScene;
+                if (!EditorApplication.isPlayingOrWillChangePlaymode && scene != null
+                    && AssetDatabase.GetAssetPath(scene) == OfflineGameBuilder.LegacyScenePath)
+                    EditorSceneManager.playModeStartScene = null;
             };
         }
 
-        [MenuItem("Tools/Stick Fighter/Offline/Use offline game for Play")]
-        public static void UseOfflineGame()
+        [MenuItem("Tools/Stick Fighter/Offline/Use open scenes for Play")]
+        public static void UseOpenScenes()
         {
-            var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(OfflineGameBuilder.ScenePath);
-            if (scene != null) EditorSceneManager.playModeStartScene = scene;
+            EditorSceneManager.playModeStartScene = null;
         }
 
         [MenuItem("Tools/Stick Fighter/Offline/Use active scene for Play")]

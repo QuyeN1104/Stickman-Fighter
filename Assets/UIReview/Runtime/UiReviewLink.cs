@@ -7,6 +7,7 @@ namespace StickFighter.UIReview
     {
         [SerializeField] private string destination;
         private UnityEngine.UI.Button button;
+        public string Destination => destination;
 
         public void Configure(string target)
         {
@@ -15,6 +16,7 @@ namespace StickFighter.UIReview
 
         private void Awake()
         {
+            if (GetComponentInParent<OfflineGameController>(true) != null) return;
             button = GetComponent<UnityEngine.UI.Button>();
             button.onClick.AddListener(Open);
         }

@@ -68,9 +68,11 @@ namespace StickFighter
                 {
                     button.onClick = new Button.ButtonClickedEvent();
                     var route = button.GetComponent<OfflineRoute>();
-                    if (route != null)
+                    var reviewLink = button.GetComponent<UIReview.UiReviewLink>();
+                    string destination = route != null ? route.Destination : reviewLink != null ? reviewLink.Destination : null;
+                    if (destination != null)
                     {
-                        string target = route.Destination;
+                        string target = destination;
                         button.onClick.AddListener(() => Navigate(target));
                     }
                 }

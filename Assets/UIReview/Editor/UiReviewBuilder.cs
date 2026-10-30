@@ -28,6 +28,17 @@ namespace StickFighter.UIReview.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("UI assets are authored in Edit Mode only.");
+            if (File.Exists(ScenePath))
+            {
+                var inspection = EditorSceneManager.OpenPreviewScene(ScenePath);
+                try
+                {
+                    foreach (var root in inspection.GetRootGameObjects())
+                        if (root.GetComponentInChildren<OfflineGameController>(true) != null)
+                            throw new InvalidOperationException("UIReview is now the game scene. Update its existing prefabs or use Connect gameplay to existing UI scene; rebuilding the mockup would replace the game integration.");
+                }
+                finally { EditorSceneManager.ClosePreviewScene(inspection); }
+            }
             var previousScene = SceneManager.GetActiveScene();
             var existing = SceneManager.GetSceneByPath(ScenePath);
             if (existing.IsValid() && existing.isLoaded)
@@ -140,6 +151,11 @@ namespace StickFighter.UIReview.Editor
         [MenuItem("Tools/Stick Fighter/UI Review/Capture stills in Edit Mode")]
         public static void CaptureStills()
         {
+            CaptureStills(1600, 900, CapturePath, ScreenIds);
+        }
+
+        public static void CaptureStills(int width, int height, string directory, string[] ids)
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Capture authoring stills in Edit Mode, not Play Mode.");
             // Render an isolated copy so unsaved work in the open review scene stays untouched.
@@ -147,15 +163,21 @@ namespace StickFighter.UIReview.Editor
             var camera = Find<Camera>(scene, "UI Review Camera");
             camera.scene = scene;
             var canvas = Find<Canvas>(scene, "UI Review Canvas");
+            camera.enabled = true;
+            camera.cullingMask = 1 << 5;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.GetComponent<UnityEngine.UI.CanvasScaler>().enabled = false;
+            canvas.scaleFactor = Mathf.Min(width / 1600f, height / 900f);
             var design = canvas.transform.Find("Safe Area/Design Frame");
-            var target = new RenderTexture(1600, 900, 24);
+            var target = new RenderTexture(width, height, 24);
             var previousTarget = camera.targetTexture;
             var previousActive = RenderTexture.active;
-            Directory.CreateDirectory(CapturePath);
+            Directory.CreateDirectory(directory);
             camera.targetTexture = target;
             try
             {
-                foreach (string id in ScreenIds)
+                foreach (string id in ids)
                 {
                     string background = id == "Pause" || id == "Results" || id == "Defeat" ? "Battle"
                         : id == "Unavailable" || id == "Ready" ? "FightModes" : "SimpleEditor";
@@ -166,14 +188,19 @@ namespace StickFighter.UIReview.Editor
                     var current = design.Find(id);
                     current.SetAsLastSibling();
                     Canvas.ForceUpdateCanvases();
+                    // Switching an isolated overlay Canvas to the capture camera needs its first render to resolve camera-space bounds.
+                    camera.Render();
+                    Canvas.ForceUpdateCanvases();
+                    var safe = (RectTransform)design.parent;
+                    design.localScale = Vector3.one * Mathf.Min(safe.rect.width / 1600f, safe.rect.height / 900f);
                     foreach (var label in canvas.GetComponentsInChildren<TextMeshProUGUI>()) label.ForceMeshUpdate(true, true);
                     Canvas.ForceUpdateCanvases();
                     camera.Render();
                     RenderTexture.active = target;
-                    var image = new Texture2D(1600, 900, TextureFormat.RGB24, false);
-                    image.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                    var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                     image.Apply();
-                    File.WriteAllBytes(CapturePath + "/" + id + ".png", image.EncodeToPNG());
+                    File.WriteAllBytes(directory + "/" + id + ".png", image.EncodeToPNG());
                     UnityEngine.Object.DestroyImmediate(image);
                 }
             }
@@ -184,7 +211,6 @@ namespace StickFighter.UIReview.Editor
                 target.Release();
                 UnityEngine.Object.DestroyImmediate(target);
                 EditorSceneManager.ClosePreviewScene(scene);
-                AssetDatabase.SaveAssets();
             }
         }
 

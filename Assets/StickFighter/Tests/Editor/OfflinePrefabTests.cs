@@ -24,20 +24,35 @@ namespace StickFighter.Tests
         }
 
         [Test]
-        public void OfflineScene_HasSingleCanvasAndLegacySceneIsolation()
+        public void ExistingUiScene_OwnsOneOverlayCanvasAndOpaqueViewport()
         {
-            var scene = EditorSceneManager.OpenPreviewScene("Assets/StickFighter/Scenes/OfflineGame.unity");
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/UIReview/Scenes/UIReview.unity");
             try
             {
                 int canvases = 0;
                 bool isolated = false;
+                Canvas canvas = null;
                 foreach (var root in scene.GetRootGameObjects())
                 {
                     canvases += root.GetComponentsInChildren<Canvas>(true).Length;
                     isolated |= root.GetComponent("OfflineSceneIsolation") != null;
+                    if (root.GetComponent<Canvas>() != null) canvas = root.GetComponent<Canvas>();
                 }
                 Assert.That(canvases, Is.EqualTo(1));
                 Assert.That(isolated, Is.True);
+                Assert.That(canvas.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+                Assert.That(canvas.GetComponent("OfflineGameController"), Is.Not.Null);
+                var review = canvas.GetComponent("UiReviewController") as Behaviour;
+                Assert.That(review.enabled, Is.False);
+                var backdrop = canvas.transform.Find("Viewport Background") as RectTransform;
+                Assert.That(backdrop, Is.Not.Null);
+                Assert.That(backdrop.anchorMin, Is.EqualTo(Vector2.zero));
+                Assert.That(backdrop.anchorMax, Is.EqualTo(Vector2.one));
+                var image = new SerializedObject(backdrop.GetComponent("Image"));
+                Assert.That(image.FindProperty("m_Color").colorValue.a, Is.EqualTo(1f));
+                var scaler = new SerializedObject(canvas.GetComponent("CanvasScaler"));
+                var mode = scaler.FindProperty("m_ScreenMatchMode");
+                Assert.That(mode.enumDisplayNames[mode.enumValueIndex], Is.EqualTo("Expand"));
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }

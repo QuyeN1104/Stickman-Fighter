@@ -28,7 +28,7 @@ for field in ['moveSpeed', 'jumpSpeed', 'm_GravityScale', 'm_Constraints']:
 assert '  externalControl: 1' in prefab
 controller_guid = re.search(r'guid: (\w+)', Path(str(source) + '.meta').read_text()).group(1)
 assert 'guid: ' + controller_guid in prefab
-scene = (root / 'Assets/StickFighter/Scenes/OfflineGame.unity').read_text()
+scene = (root / 'Assets/UIReview/Scenes/UIReview.unity').read_text()
 for name in ['OfflineSceneIsolation', 'PrototypeFighter']:
     meta = (root / ('Assets/StickFighter/Presentation/' + name + '.cs.meta')).read_text()
     guid = re.search(r'guid: (\w+)', meta).group(1)
