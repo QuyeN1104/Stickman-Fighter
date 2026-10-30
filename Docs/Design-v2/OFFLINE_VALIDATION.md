@@ -25,13 +25,26 @@ Compilation passed with zero reported errors/warnings. `python3 Tools/check_offl
 
 API reference consulted: [Unity 6000.3 EditorSceneManager.playModeStartScene](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/SceneManagement.EditorSceneManager-playModeStartScene.html).
 
+## Prototype reuse and overlapping-UI correction
+
+The user subsequently requested retaining the existing StickmanPrototype controller. Offline gameplay now uses an owned prefab extracted from that scene, with one Rigidbody2D/capsule and the existing speed/jump settings. `StickmanController` retains its original physics, turning, foot-placement and procedural animation methods; hosted input and optional authored-angle playback are integration additions. Its standalone HUD is suppressed only on the offline prefab. Source scene layout, tuning and controls are preserved; the previously untracked source scene/material are now versioned for reproducible prefab refreshes.
+
+`OfflineSceneIsolation` is wired onto the offline root. It temporarily disables roots in foreign prototype/review scenes (recognized by path or controller components), suppressing their duplicate canvases, event systems, cameras and input. Newly loaded additive legacy scenes are handled too; runtime unload restores original active roots, while application shutdown leaves restoration to Unity. This addresses actual overlapping scene ownership beyond merely selecting a Play start scene. Background artwork was inspected and contains no embedded UI.
+
+Static evidence: `Tools/check_prototype_reuse.py` passed ten unchanged original motion-method comparisons, original prefab tuning, single-body controller reuse and isolation wiring. The offline scene has one serialized Canvas; the fighter prefab has one Rigidbody2D and no hinges. Seventy serialized UI binding checks passed outside Unity. NUnit tests for native-template detection and prefab/scene ownership were written but not run. Interactive movement, custom retargeting, hit sensing and absence of overlap in Play Mode remain **not run**.
+
+New kick templates match the prototype's 0.70-second duration. Existing 0.80-second saved moves remain valid authored data. Editor reference proportions and runtime prototype proportions differ; authored angles are retargeted, not a promise of pixel-identical silhouettes. The StykAnimate handle-selection/rotation/IK reference remains in use: [reference source](https://github.com/filippocalippo/StykAnimate-App/blob/def97214c2b491fbce82647f625a73f78416c6d8/src/canvas-interactions.mjs). No reference implementation was copied.
+
+Automatic approval review rejected deleting the previous articulated rig and its tests as potentially breaking existing code beyond the requested scope. Those files remain untouched and unused by offline gameplay; no deletion workaround was attempted.
+
 ## Tests written, not run
 
 - MoveRuntimeTests: five synchronized template poses, interpolation boundaries, no angular wrap, missing-track fallback, invalid values/IDs and trusted profiles.
 - MoveStoreTests: round trip, equipped IDs, corrupt-primary backup recovery, failed writes, missing bindings and oversized JSON.
 - MovePoseMathTests: fixed lengths, reachable/unreachable two-bone IK and forward kick direction.
 - CombatRulesTests: active windows, correct limb, living actors, range, finite inputs, one hit per victim and per-attack reset.
-- PhysicalFighterTests: 13 bodies/12 hinges, mirrored rest pose, invalid-motion recovery, cancellation and reset velocities.
+- PhysicalFighterTests: retained tests for the unused articulated experiment; these do not validate the currently selected prototype-based offline actor.
+- OfflinePrefabTests: original single-body controller, hosted input/no standalone Canvas, native tuning and one Canvas plus isolation in the offline scene.
 
 Run these only after an explicit user request, as required by AGENTS.md. Their existence and compilation do not establish a pass.
 

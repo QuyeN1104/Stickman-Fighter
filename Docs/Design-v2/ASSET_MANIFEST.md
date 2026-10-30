@@ -3,7 +3,8 @@
 | Asset | Origin / usage | Rights / attribution | Evidence status |
 | --- | --- | --- | --- |
 | Aqua gym backdrop | Existing UIReview/Art/Gym.png; image generated for this project | Project-generated; source prompt recorded in UIReview art credits | Used by approved UI; device readability pending |
-| Rounded/Circle shapes | Existing UI authoring helper; UI, physical body and head shapes | Project-native procedural geometry | No third-party artwork copied |
+| Rounded/Circle shapes | Existing UI authoring helper; UI and arena surfaces. The reused prototype retains its original sprite references | Project-native procedural geometry | No third-party artwork copied |
+| Offline fighter prefab/material | Extracted from the user's existing StickmanPrototype scene; original controller and installed Unity package shape sprites reused | Existing project source/art configuration; no external character implementation copied | Single-body prefab/tuning statically checked; gameplay not run |
 | Joint handles and editor arrangement | User screenshot and StykAnimate interaction reference | No source/art copied; reference repository https://github.com/filippocalippo/StykAnimate-App | Approved adaptation; runtime interaction pending |
 | Lilita One display type | Existing UIReview/Art/LilitaOne-Regular.ttf | SIL OFL 1.1; bundled OFL.txt; https://github.com/google/fonts/tree/main/ofl/lilitaone | License bundled; retain with distribution |
 | Liberation Sans body type | Existing TextMesh Pro resources | Retain bundled font/license notices with distribution | Existing asset reused; no dependency upgrade |

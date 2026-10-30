@@ -2,6 +2,7 @@
 
 Status: revised planning estimate, not a delivery guarantee or completed-work report.
 Implementation update (2026-10-30): offline UI approved; M1–M8 code candidates are now connected in a separate scene. Acceptance gates remain unrun. See [implementation ledger](OFFLINE_IMPLEMENTATION.md) and [validation evidence](OFFLINE_VALIDATION.md); these statuses supersede the original source-inspection baseline below.
+Controller decision update: the user requested retaining StickmanPrototype's existing control system. Offline M1 now reuses that single-body controller instead of the articulated replacement proposed below. Editor angles are retargeted to its visual rig; the saved move format remains compatible. Physical/input/feedback acceptance still requires execution evidence.
 Requested target: a complete playable version with polished audio and visual feedback.
 Recommended target: four calendar weeks for a bounded offline version; two weeks is an interim checkpoint.
 Start: Week 1 begins with the next agreed five-day work block. No calendar dates are assumed.

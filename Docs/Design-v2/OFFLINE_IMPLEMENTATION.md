@@ -4,14 +4,14 @@ UI approval: the user explicitly approved the reviewed offline screens and conti
 
 ## Boundaries
 
-- Unity 6000.3.16f1; legacy Rigidbody2D/HingeJoint2D. No package upgrades. Existing prototype and unrelated local deletions remain untouched.
-- Runtime data, physical actuation, contact resolution and presentation are separate. Active articulated bodies receive bounded forces/torques. Position/rotation writes are reserved for creation/reset.
+- Unity 6000.3.16f1; offline gameplay now reuses the existing StickmanPrototype single Rigidbody2D/capsule and procedural visual controller at the user's explicit request. No package upgrades or source-scene replacements.
+- The original controller owns movement/jump/turning/foot placement. A small offline adapter owns move snapshots, hit sensing, HP and feedback. Visual transform posing is retained from the user's controller; the earlier articulated force/torque experiment is unused.
 - One gym, assisted physical fighters, two move slots, Training and Vs Computer. No accounts, network, progression, monetization or Advanced editor execution.
 - A compiled candidate is not a validated release. Unity tests and scripted playtests require a separate explicit request. Device model, Android version, build-tool availability and measured performance remain pending.
 
 ## Rig and move format
 
-`fighter-v1` has pelvis, torso, head, upper/lower arms, thighs/shins and feet. Twelve parent-relative angle channels: Spine, Neck, Left/Right Shoulder, Elbow, Hip, Knee and Ankle. World +Y is up, +X is right. Positive angles rotate counterclockwise; rest offsets are zero. Facing mirrors pose targets, not active body transforms.
+`fighter-v1` remains the editor/save reference skeleton, with twelve parent-relative angle channels: Spine, Neck, Left/Right Shoulder, Elbow, Hip, Knee and Ankle. World +Y is up, +X is right. Positive angles rotate counterclockwise; rest offsets are zero. At runtime these angles are retargeted to the existing prototype visual joints; its original controller owns facing and root physics. This supersedes the prior 13-body gameplay-rig choice.
 
 At spawn relative to pelvis: shoulder (0,1.1), neck (0,1.22), head centre (0,1.55); right elbow (.22,.55), wrist (.34,.05), knee (.15,-.65), ankle (.20,-1.30). Left points mirror X. Feet extend .22 to the right in the right-facing rest pose. Lengths stay fixed.
 
@@ -37,8 +37,8 @@ Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity
 | Milestone | Implementation / evidence |
 | --- | --- |
 | M0 | Contract, approval and asset manifest recorded; responsive Android scope clarified. Baseline APK blocked: Android Build Support absent; representative device unspecified |
-| M1 | Isolated 13-body/12-hinge assisted rig, gait/jump, torque/force bounds and explicit invalid-motion fault recovery implemented; G1 not run |
-| M2 | Versioned validated move data, shared interpolation, immutable attack snapshot, trusted profiles, limb/range/window filters, per-attack contact dedup and HP/KO implemented; contact integration not run |
+| M1 | User-selected StickmanPrototype controller reused via owned prefab; original locomotion/animation methods and tuning retained, no replacement articulated rig instantiated; G1 not run |
+| M2 | Versioned validated move data, shared interpolation, immutable attack snapshot, trusted profiles, active hand/foot-to-capsule sensing, range/window filters, per-attack dedup and HP/KO connected to prototype controller; integration not run |
 | M3 | Real Simple selection/rotation/IK, previous pose/reach marker, up to 16 poses, timing/interpolation, playback/scrub and cloned Training Test implemented; G2 not run |
 | M4 | Bounded undo/redo, atomic save/backup recovery, rename-as-copy, paged/filterable actual local library and A/B equip implemented; Android storage/restart evidence pending |
 | M5 | Shared-command computer opponent, match HP/KO, victory/loss, rematch and cleanup implemented; five-match gate not run |
