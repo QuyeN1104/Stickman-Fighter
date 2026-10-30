@@ -5,6 +5,22 @@ namespace StickFighter.Tests
     public sealed class MoveRuntimeTests
     {
         [Test]
+        public void NativeTemplateDetection_IgnoresNamesButHonorsPoseAndTimingChanges()
+        {
+            var move = MoveFactory.Kick();
+            Assert.That(move.duration, Is.EqualTo(.70f));
+            move.name = "My kick";
+            Assert.That(MoveFactory.IsUnmodifiedTemplate(move), Is.True);
+            var edited = MoveFactory.Clone(move);
+            edited.tracks[0].keys[1].angle += 1f;
+            Assert.That(MoveFactory.IsUnmodifiedTemplate(edited), Is.False);
+            edited = MoveFactory.Clone(move);
+            edited.duration = .8f;
+            Assert.That(MoveFactory.IsUnmodifiedTemplate(edited), Is.False);
+            Assert.That(MoveFactory.IsUnmodifiedTemplate(null), Is.False);
+        }
+
+        [Test]
         public void Templates_HaveFiveSynchronizedPosesAndValidLimits()
         {
             foreach (var move in new[] { MoveFactory.Punch(), MoveFactory.Kick() })

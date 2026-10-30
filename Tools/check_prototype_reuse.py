@@ -1,0 +1,36 @@
+"""Static regression checks; does not load Unity or execute gameplay."""
+from pathlib import Path
+import re
+import subprocess
+
+root = Path(__file__).resolve().parents[1]
+source = root / 'Assets/Scripts/StickmanController.cs'
+original = subprocess.check_output(
+    ['git', 'show', '4bdc348:Assets/Scripts/StickmanController.cs'], cwd=root, text=True)
+current = source.read_text()
+
+def method(text, name):
+    pattern = r'^    private [^\n]*\b' + name + r'\(.*?^    \}'
+    result = re.search(pattern, text, re.M | re.S)
+    assert result is not None, name
+    return result.group(0)
+
+methods = ['FixedUpdate', 'LaunchJump', 'AnimatePose', 'AnimateKick', 'ChangeFacing',
+           'SolveLimb', 'ConfigureSkin', 'ConfigureChest', 'ConfigureHands', 'SampleContact']
+for name in methods:
+    assert method(original, name) == method(current, name), 'Original behavior changed: ' + name
+
+prefab = (root / 'Assets/StickFighter/Content/PrototypeFighter.prefab').read_text()
+prototype = (root / 'Assets/Scenes/StickmanPrototype.unity').read_text()
+for field in ['moveSpeed', 'jumpSpeed', 'm_GravityScale', 'm_Constraints']:
+    pattern = r'^  ' + field + r': (.*)$'
+    assert re.search(pattern, prefab, re.M).group(1) == re.search(pattern, prototype, re.M).group(1), field
+assert '  externalControl: 1' in prefab
+controller_guid = re.search(r'guid: (\w+)', Path(str(source) + '.meta').read_text()).group(1)
+assert 'guid: ' + controller_guid in prefab
+scene = (root / 'Assets/StickFighter/Scenes/OfflineGame.unity').read_text()
+for name in ['OfflineSceneIsolation', 'PrototypeFighter']:
+    meta = (root / ('Assets/StickFighter/Presentation/' + name + '.cs.meta')).read_text()
+    guid = re.search(r'guid: (\w+)', meta).group(1)
+    assert 'guid: ' + guid in (scene if name == 'OfflineSceneIsolation' else prefab), name
+print('Passed: 10 original movement/animation methods unchanged; prefab settings, controller reuse and UI-isolation wiring checked. No Unity execution.')

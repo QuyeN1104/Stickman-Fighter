@@ -16,6 +16,44 @@ namespace StickFighter.Editor
     public static class OfflineGameBuilder
     {
         public const string ScenePath = "Assets/StickFighter/Scenes/OfflineGame.unity";
+        private const string PrototypePath = "Assets/StickFighter/Content/PrototypeFighter.prefab";
+
+        [MenuItem("Tools/Stick Fighter/Offline/Refresh fighter from StickmanPrototype")]
+        public static void RefreshPrototype()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Edit Mode required.");
+            Directory.CreateDirectory("Assets/StickFighter/Content");
+            var source = EditorSceneManager.OpenPreviewScene("Assets/Scenes/StickmanPrototype.unity");
+            try
+            {
+                StickmanController original = null;
+                foreach (var root in source.GetRootGameObjects())
+                    if (root.GetComponentInChildren<StickmanController>(true) != null)
+                        original = root.GetComponentInChildren<StickmanController>(true);
+                if (original == null) throw new InvalidOperationException("StickmanPrototype has no existing controller to reuse.");
+                var copy = UnityEngine.Object.Instantiate(original.gameObject);
+                SceneManager.MoveGameObjectToScene(copy, source);
+                copy.name = "PrototypeFighter";
+                var settings = new SerializedObject(copy.GetComponent<StickmanController>());
+                settings.FindProperty("externalControl").boolValue = true;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                copy.AddComponent<PrototypeFighter>();
+                const string materialPath = "Assets/StickFighter/Content/PrototypeNoFriction.physicsMaterial2D";
+                var material = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(materialPath);
+                if (material == null)
+                {
+                    var originalMaterial = copy.GetComponent<CapsuleCollider2D>().sharedMaterial;
+                    material = originalMaterial != null ? UnityEngine.Object.Instantiate(originalMaterial) : new PhysicsMaterial2D();
+                    material.name = "Prototype No Friction";
+                    AssetDatabase.CreateAsset(material, materialPath);
+                }
+                copy.GetComponent<CapsuleCollider2D>().sharedMaterial = material;
+                PrefabUtility.SaveAsPrefabAsset(copy, PrototypePath);
+                UnityEngine.Object.DestroyImmediate(copy);
+                AssetDatabase.SaveAssets();
+            }
+            finally { EditorSceneManager.ClosePreviewScene(source); }
+        }
 
         [MenuItem("Tools/Stick Fighter/Offline/Build game scene")]
         public static void Build()
@@ -29,6 +67,7 @@ namespace StickFighter.Editor
                 EditorSceneManager.CloseScene(existing, true);
             }
             Directory.CreateDirectory("Assets/StickFighter/Scenes");
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath) == null) RefreshPrototype();
             var previous = SceneManager.GetActiveScene();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
@@ -107,7 +146,8 @@ namespace StickFighter.Editor
                 new GameObject("Offline EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule))
                     .GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
                 var circle = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UIReview/Art/Circle.png");
-                game.Configure(screens.ToArray(), world.transform, camera, shape, circle, text);
+                game.Configure(screens.ToArray(), world.transform, camera, shape, circle,
+                    AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath), text);
                 if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Could not save offline scene.");
                 AssetDatabase.SaveAssets();
                 OfflinePlayEntry.UseOfflineGame();

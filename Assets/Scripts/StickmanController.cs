@@ -14,6 +14,7 @@ public sealed class StickmanController : MonoBehaviour
     private const float JumpPushDuration = 0.06f;
 
     [SerializeField] private InputActionAsset controls;
+    [SerializeField] private bool externalControl;
     [SerializeField, Min(0.1f)] private float moveSpeed = 6f;
     [SerializeField, Min(0.1f)] private float jumpSpeed = 11f;
     [SerializeField] private Transform visual;
@@ -58,7 +59,15 @@ public sealed class StickmanController : MonoBehaviour
     private Vector3[] actionFromPositions;
     private Vector3 actionFromVisual;
     private bool Kicking => actionTime > 0f && activeSkill == CombatSkill.Kick;
-    private float ActionDuration => activeSkill == CombatSkill.Kick ? KickDuration : PunchDuration;
+    private float hostedDuration, queuedHostedDuration;
+    private Transform[] poseChannels;
+    private Quaternion[] restRotations;
+    public event System.Action<bool> SkillStarted;
+    public float AttackRemaining => actionTime;
+    public bool IsGrounded => grounded;
+    public float Facing => visual.localScale.x;
+    private float ActionDuration => externalControl && hostedDuration > 0f ? hostedDuration
+        : activeSkill == CombatSkill.Kick ? KickDuration : PunchDuration;
     private float jumpWindup, takeoffTime, airborneTime, jumpProgress, launchVelocity;
     private float fallSpeed, landingStrength, landingDuration = 0.22f, recoveryGuard, jumpBlend;
     private bool landingPending, jumpGuard;
@@ -86,6 +95,10 @@ public sealed class StickmanController : MonoBehaviour
         leftShoulderRest = leftArm.localPosition;
         rightShoulderRest = rightArm.localPosition;
         ConfigureHands();
+        poseChannels = new[] { waist, neck, leftArm, leftElbow, rightArm, rightElbow,
+            leftLeg, leftKnee, leftSole, rightLeg, rightKnee, rightSole };
+        restRotations = new Quaternion[poseChannels.Length];
+        for (int i = 0; i < poseChannels.Length; i++) restRotations[i] = poseChannels[i].localRotation;
     }
 
     private void OnEnable()
@@ -100,7 +113,8 @@ public sealed class StickmanController : MonoBehaviour
 
     private void OnDisable()
     {
-        inputs.Disable();
+        if (inputs != null) inputs.Disable();
+        hostedDuration = queuedHostedDuration = 0f;
         actionTime = landingTime = 0f;
         wasGrounded = feetReady = stepping = actionQueued = running = leftContact = rightContact = false;
         inputHold = inputDirection = actionTransition = 0f;
@@ -115,7 +129,71 @@ public sealed class StickmanController : MonoBehaviour
         lastGrounded = lastJumpPressed = float.NegativeInfinity;
     }
 
-    private void Start() => CreateCombatButtons();
+    private void Start()
+    {
+        if (!externalControl) CreateCombatButtons();
+    }
+
+    public void Drive(float axis, bool heldJump, bool pressedJump, bool readDevices = false)
+    {
+        if (!externalControl || !isActiveAndEnabled) return;
+        if (readDevices)
+        {
+            axis += moveAction.ReadValue<Vector2>().x;
+            heldJump |= jumpAction.IsPressed();
+            pressedJump |= jumpAction.WasPressedThisFrame();
+        }
+        move = float.IsNaN(axis) || float.IsInfinity(axis) ? 0f : Mathf.Clamp(axis, -1f, 1f);
+        jumpHeld = heldJump;
+        if (pressedJump) lastJumpPressed = Time.time;
+    }
+
+    public bool RequestHostedAttack(bool kick, float duration)
+    {
+        if (!externalControl || !isActiveAndEnabled || actionTime > .18f
+            || float.IsNaN(duration) || float.IsInfinity(duration) || duration < .2f || duration > 2f) return false;
+        queuedHostedDuration = duration;
+        RequestSkill(kick ? CombatSkill.Kick : CombatSkill.Punch);
+        return true;
+    }
+
+    public void FaceHosted(float worldX)
+    {
+        if (externalControl && actionTime <= 0f && Mathf.Abs(worldX - transform.position.x) > .1f)
+        {
+            float direction = Mathf.Sign(worldX - transform.position.x);
+            if (direction != Mathf.Sign(visual.localScale.x)) ChangeFacing(direction);
+        }
+    }
+
+    public Vector2 StrikePoint(bool kick, bool authored = false)
+    {
+        if (authored) return kick ? rightSole.position : rightWrist.position;
+        if (kick) return (kickLeft ? leftSole : rightSole).position;
+        return (leftPunch ? leftWrist : rightWrist).position;
+    }
+
+    public void ApplyHostedPose(float[] angles, float weight)
+    {
+        if (!externalControl || angles == null || angles.Length != poseChannels.Length) return;
+        for (int i = 0; i < poseChannels.Length; i++)
+            poseChannels[i].localRotation = Quaternion.Slerp(poseChannels[i].localRotation,
+                restRotations[i] * Quaternion.Euler(0, 0, angles[i]), Mathf.Clamp01(weight));
+        chest.localRotation = Quaternion.Slerp(chest.localRotation, Quaternion.identity, Mathf.Clamp01(weight));
+        // Authored feet follow the prototype shins; normal gait continues to own planted feet outside attacks.
+        leftSole.position = Vector3.Lerp(leftSole.position, leftKnee.Find("Tip").position, Mathf.Clamp01(weight));
+        rightSole.position = Vector3.Lerp(rightSole.position, rightKnee.Find("Tip").position, Mathf.Clamp01(weight));
+    }
+
+    public void CancelHostedInput()
+    {
+        if (!externalControl) return;
+        move = 0f; jumpHeld = false;
+        lastJumpPressed = float.NegativeInfinity;
+        actionTime = hostedDuration = queuedHostedDuration = 0f;
+        jumpWindup = 0f;
+        actionQueued = false;
+    }
 
     private void OnDestroy()
     {
@@ -154,6 +232,7 @@ public sealed class StickmanController : MonoBehaviour
     {
         CaptureActionPose();
         activeSkill = skill;
+        hostedDuration = queuedHostedDuration;
         actionTime = ActionDuration;
         actionQueued = false;
         actionTransition = 0f;
@@ -167,6 +246,7 @@ public sealed class StickmanController : MonoBehaviour
             kickStart = transform.InverseTransformPoint(sole.position);
             if (kickLeft) leftContact = false;
             else rightContact = false;
+            SkillStarted?.Invoke(true);
             return;
         }
         leftPunch = nextLeftPunch;
@@ -182,6 +262,7 @@ public sealed class StickmanController : MonoBehaviour
             + Quaternion.Euler(0f, 0f, 10f) * Vector3.right * reach;
         punchTarget = new Vector2(peak.x * visual.localScale.x,
             bodyCollider.bounds.min.y + 0.09f - transform.position.y + peak.y);
+        SkillStarted?.Invoke(false);
     }
 
     private void CaptureActionPose()
@@ -217,6 +298,7 @@ public sealed class StickmanController : MonoBehaviour
 
     private void Update()
     {
+        if (externalControl) return;
         move = moveAction.ReadValue<Vector2>().x;
         jumpHeld = jumpAction.IsPressed();
         if (jumpAction.WasPressedThisFrame())

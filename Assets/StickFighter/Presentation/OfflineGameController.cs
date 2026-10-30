@@ -15,6 +15,7 @@ namespace StickFighter
         [SerializeField] private Camera arenaCamera;
         [SerializeField] private Sprite bodySprite;
         [SerializeField] private Sprite headSprite;
+        [SerializeField] private GameObject prototypePrefab;
         [SerializeField] private TextMeshProUGUI notice;
         private readonly Stack<string> history = new Stack<string>();
         private readonly Dictionary<string, GameObject> views = new Dictionary<string, GameObject>();
@@ -23,10 +24,10 @@ namespace StickFighter
         private MoveEditorController editor;
         private MoveLibraryController libraryView;
         private GameFeedback feedback;
-        private PhysicalFighter player, opponent;
+        private PrototypeFighter player, opponent;
         private MoveDefinition slotA, slotB, testMove, pendingDraft;
         private string equippedA, equippedB, current = "Home", background = "Home", beforeSettings = "Home", settingsBackground = "Home";
-        private bool matchActive, training, paused, ended, leftHeld, rightHeld, physicsFaulted;
+        private bool matchActive, training, paused, ended, leftHeld, rightHeld, jumpHeld, physicsFaulted;
         private float aiDelay, matchTime, noticeUntil;
         private RenderTexture arenaTexture;
         private Vector2 playerHealthSize, enemyHealthSize, dummyHealthSize;
@@ -34,13 +35,14 @@ namespace StickFighter
         private TextMeshProUGUI clockLabel;
         private int displayedSecond = -1;
 
-        public void Configure(GameObject[] screenObjects, Transform world, Camera camera, Sprite shape, Sprite headShape, TextMeshProUGUI noticeLabel)
+        public void Configure(GameObject[] screenObjects, Transform world, Camera camera, Sprite shape, Sprite headShape, GameObject prototype, TextMeshProUGUI noticeLabel)
         {
             screens = screenObjects;
             arena = world;
             arenaCamera = camera;
             bodySprite = shape;
             headSprite = headShape;
+            prototypePrefab = prototype;
             notice = noticeLabel;
         }
 
@@ -216,7 +218,13 @@ namespace StickFighter
             var right = Find(root, "Button RIGHT").gameObject.AddComponent<HeldControl>();
             left.Changed += value => leftHeld = value;
             right.Changed += value => rightHeld = value;
-            Bind(id, "Button JUMP", () => { if (CanPlay) player.Jump(); });
+            var jump = Find(root, "Button JUMP").gameObject.AddComponent<HeldControl>();
+            jump.Changed += value =>
+            {
+                jumpHeld = value;
+                if (value && CanPlay) player.Jump();
+            };
+            Bind(id, "Button JUMP", () => { });
             Bind(id, "Button A  /  JAB", () => Attack(0));
             Bind(id, "Button B  /  KICK", () => Attack(1));
             if (id == "Training") Bind(id, "Button RESET", ResetMatch);
@@ -342,8 +350,11 @@ namespace StickFighter
             if (!practice) testMove = null;
             training = practice;
             arena.gameObject.SetActive(true);
-            player = CreateFighter("Player", new Vector2(-1.2f, 1.45f), 1, new Color(.024f, .114f, .286f));
-            opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.45f), -1, new Color(1f, .42f, .34f));
+            player = CreateFighter("Player", new Vector2(-1.2f, 1.15f), 1, new Color(.024f, .114f, .286f));
+            opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.15f), -1, new Color(1f, .42f, .34f));
+            player.Target = opponent;
+            player.PlayerInput = true;
+            opponent.Target = player;
             opponent.IsTrainingDummy = practice;
             player.KnockedOut += OnKnockout;
             opponent.KnockedOut += OnKnockout;
@@ -358,13 +369,14 @@ namespace StickFighter
             Notify(practice ? "Training — A uses " + (testMove ?? slotA).name : "Fight!");
         }
 
-        private PhysicalFighter CreateFighter(string label, Vector2 position, int facing, Color color)
+        private PrototypeFighter CreateFighter(string label, Vector2 position, int facing, Color color)
         {
-            var fighter = new GameObject(label).AddComponent<PhysicalFighter>();
-            fighter.transform.SetParent(arena, false);
-            fighter.Construct(position, facing, color, bodySprite, 1 << 8, headSprite);
+            var instance = Instantiate(prototypePrefab, arena, false);
+            instance.name = label;
+            var fighter = instance.GetComponent<PrototypeFighter>();
+            fighter.Configure(position, facing, color);
             fighter.Feedback += (cue, point) => feedback.Cue(cue, point);
-            fighter.Damaged += victim => feedback.Flash(victim);
+            fighter.Damaged += victim => feedback.Flash(victim.gameObject);
             fighter.Faulted += (victim, reason) =>
             {
                 physicsFaulted = true;
@@ -375,7 +387,7 @@ namespace StickFighter
             return fighter;
         }
 
-        private void OnKnockout(PhysicalFighter victim)
+        private void OnKnockout(PrototypeFighter victim)
         {
             player.CancelInput(); opponent.CancelInput();
             ReleaseControls();
@@ -412,14 +424,13 @@ namespace StickFighter
             if (!CanPlay) return;
             var keyboard = Keyboard.current;
             float axis = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0);
+            bool heldJump = jumpHeld;
             if (keyboard != null)
             {
-                axis += (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1 : 0)
-                    - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1 : 0);
-                if (keyboard.spaceKey.wasPressedThisFrame) player.Jump();
                 if (keyboard.jKey.wasPressedThisFrame) Attack(0);
                 if (keyboard.kKey.wasPressedThisFrame) Attack(1);
             }
+            player.SetJumpHeld(heldJump);
             player.Move(axis);
             matchTime += Time.deltaTime;
             if (!training) RunComputer();
@@ -496,7 +507,7 @@ namespace StickFighter
 
         private void ReleaseControls()
         {
-            leftHeld = rightHeld = false;
+            leftHeld = rightHeld = jumpHeld = false;
             foreach (var screen in screens)
                 foreach (var control in screen.GetComponentsInChildren<HeldControl>(true)) control.Release();
         }

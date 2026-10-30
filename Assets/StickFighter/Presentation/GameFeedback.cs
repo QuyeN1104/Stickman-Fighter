@@ -12,7 +12,7 @@ namespace StickFighter
         };
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> lastCue = new Dictionary<string, float>();
-        private readonly Dictionary<PhysicalFighter, Tint> tints = new Dictionary<PhysicalFighter, Tint>();
+        private readonly Dictionary<GameObject, Tint> tints = new Dictionary<GameObject, Tint>();
         private readonly AudioSource[] voices = new AudioSource[8];
         private readonly float[] voiceGains = new float[8];
         private readonly Effect[] effects = new Effect[8];
@@ -172,6 +172,11 @@ namespace StickFighter
         }
 
         public void Flash(PhysicalFighter victim)
+        {
+            if (victim != null) Flash(victim.gameObject);
+        }
+
+        public void Flash(GameObject victim)
         {
             if (!initialized || !gameplay || Suspended || victim == null) return;
             if (!tints.TryGetValue(victim, out var tint))

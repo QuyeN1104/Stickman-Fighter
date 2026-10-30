@@ -692,6 +692,7 @@ MonoBehaviour:
   arenaCamera: {fileID: 1243617247}
   bodySprite: {fileID: 21300000, guid: f6bfe5e5b3607e554a2eeec00605a57e, type: 3}
   headSprite: {fileID: 21300000, guid: 55c9119e442a981c8a0c1f6d85961f54, type: 3}
+  prototypePrefab: {fileID: 1747327074597386417, guid: d4be973022ca10bdbb7ec1c39905bf8e, type: 3}
   notice: {fileID: 2045170142}
 --- !u!4 &1174630817
 Transform:
