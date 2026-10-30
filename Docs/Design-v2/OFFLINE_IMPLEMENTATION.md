@@ -28,7 +28,7 @@ Damage and active windows come from trusted attack profiles, never editable JSON
 
 ## Validation gates
 
-G1 (60-second stand, movement, 10 punches/kicks/contacts/resets), G2 (edit/save/reload/equip/Test round trip), G3 (complete audio/VFX), device input/performance and APK install/update evidence are **not run**. Written tests and compilation do not satisfy them. M9/M10 cannot be marked complete without execution evidence.
+The user explicitly authorized Unity tests and offline gameplay checks. All 37 EditMode tests pass. Scripted Play Mode checks cover movement/jump/release, actual joint raycasts and dragging, IK/timing, undo/redo, save/equip/reload/Test, one UI owner, a 60-second stand, ten punches/kicks/resets, five AI matches, edited-kick contact damage, audio controls and feedback cleanup. See the [validation ledger](OFFLINE_VALIDATION.md) for exact evidence and limits. Android packaging is deferred by user request. Device performance, physical touch routing, listening review and usability evidence are still required before claiming a validated release.
 
 Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/HingeJoint2D.html), [Rigidbody2D.AddForce](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D.AddForce.html) and [Rigidbody2D.AddTorque](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rigidbody2D.AddTorque.html). Actuation values remain provisional until the user authorizes playtesting.
 
@@ -36,17 +36,17 @@ Physics API references consulted: Unity 6000.3 [HingeJoint2D](https://docs.unity
 
 | Milestone | Implementation / evidence |
 | --- | --- |
-| M0 | Contract, approval and asset manifest recorded; responsive Android scope clarified. Baseline APK blocked: Android Build Support absent; representative device unspecified |
-| M1 | User-selected StickmanPrototype controller reused via owned prefab; original locomotion/animation methods and tuning retained, no replacement articulated rig instantiated; G1 not run |
-| M2 | Versioned validated move data, shared interpolation, immutable attack snapshot, trusted profiles, active hand/foot-to-capsule sensing, range/window filters, per-attack dedup and HP/KO connected to prototype controller; integration not run |
-| M3 | Real Simple selection/rotation/IK, previous pose/reach marker, up to 16 poses, timing/interpolation, playback/scrub and cloned Training Test implemented; G2 not run |
-| M4 | Bounded undo/redo, atomic save/backup recovery, rename-as-copy, paged/filterable actual local library and A/B equip implemented; Android storage/restart evidence pending |
-| M5 | Shared-command computer opponent, match HP/KO, victory/loss, rematch and cleanup implemented; five-match gate not run |
-| M6 | Approved navigation and gameplay connected to the original UI Canvas, with one input owner, full-viewport backdrop, Expand/safe-area scaling, no forced Play scene, and the UI scene first in Build Settings; actual device interactions pending |
-| M7 | 16 original short cues plus two loops, explicit reuse aliases, event wiring and persisted mix/mute implemented; candidate audio, listening/mix checks pending |
-| M8 | Bounded impact/puff/arc/tint, previous-pose/reach/selection feedback, reduced motion and default-off shake implemented; readability/pause/device gate pending |
-| M9 | Compilation, scene authoring, standalone C# rule assertions and source audio checks passed. Unity tests/playtests, G1–G3, usability and device evidence not run |
-| M10 | Guide and credits prepared. APK blocked by missing Android module; install/update, video and validated handover pending |
+| M0 | Contract, approval, asset manifest and responsive Android scope recorded. Baseline APK deferred with SDK work; representative device unspecified |
+| M1 | Original controller/tuning retained; standing, both movement directions/stopping, jumping and repeated attacks/resets pass in Editor; physical-device edge cases pending |
+| M2 | Shared validated move runtime/contact rules implemented; rule tests and actual combat/edited-kick damage pass; KO disables both actors |
+| M3 | Simple selection/rotation/IK/timing/history/Test implemented; actual handle raycast, tap/drag, unreachable IK, timing validation and snapshot-return checks pass; tool highlighting corrected |
+| M4 | Persistence/library/loadout implemented; EditMode backup/write-failure/reload rules and runtime save/equip/reload pass using disposable storage; Android restart/update pending |
+| M5 | Five actual AI matches pass (three wins, two losses), including KO attack rejection, results and rematch; navigation cleanup passes |
+| M6 | One active UI Canvas verified with both original scenes open; runtime navigation, held controls, cancellation and pause/resume pass; physical-device routing/safe areas pending |
+| M7 | All 16 cues and two loops load; bounded voices, actual cue-source playback, volume sanitation/storage, mute and pause suppression pass; listening/mix and device persistence pending |
+| M8 | Effect pools, muted visual feedback, paused-hit suppression, shake-off and cleanup pass; actual Home/editor/Training frames captured; wider display/readability review pending |
+| M9 | 37 EditMode tests, expanded gameplay smoke checks and extended standing/combat checks pass; device performance, physical touch and unfamiliar-user usability still open |
+| M10 | Player guide, examples, acceptance checklist and credits prepared. SDK/APK/install/update/video work deferred at the user's request; no validated release claimed |
 
 The schedule remains approximately four weeks for the complete bounded offline version; two weeks remains the editor/physics checkpoint. See [schedule](TWO_WEEK_SCHEDULE.md).
 

@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "script eval_file",
+    "parameters": {
+      "file": "Tools/verify_offline_feedback.cs"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": "PASS: volume bounds/storage, mute with visible feedback, cue playback, paused-hit suppression, bounded pools, shake-off and cleanup. Listening quality not assessed."
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

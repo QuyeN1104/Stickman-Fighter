@@ -1,0 +1,31 @@
+{
+  "success": true,
+  "command": "command",
+  "data": {
+    "command": "script eval",
+    "parameters": {
+      "code": "var feedback=UnityEngine.Object.FindFirstObjectByType<StickFighter.GameFeedback>(); var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic; var clips=(System.Collections.Generic.Dictionary<string,AudioClip>)feedback.GetType().GetField(\"clips\",flags).GetValue(feedback); if(clips.Values.Any(c=>c==null)) throw new Exception(\"Missing sound clip\"); var sources=feedback.GetComponentsInChildren<AudioSource>(); if(sources.Length!=9) throw new Exception(\"Unexpected audio voice allocation\"); return new { loadedCues=clips.Count, sources=sources.Length, loops=new[]{Resources.Load<AudioClip>(\"StickFighterAudio/menu_loop\")!=null,Resources.Load<AudioClip>(\"StickFighterAudio/battle_loop\")!=null}, effects=feedback.GetComponentsInChildren<LineRenderer>().Length };"
+    },
+    "result": {
+      "output": null,
+      "diagnostics": [],
+      "success": true,
+      "result": {
+        "loadedCues": 16,
+        "sources": 9,
+        "loops": [
+          true,
+          true
+        ],
+        "effects": 8
+      }
+    },
+    "target": {
+      "host": "127.0.0.1",
+      "port": 7800,
+      "projectPath": "/home/quyen/My project"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

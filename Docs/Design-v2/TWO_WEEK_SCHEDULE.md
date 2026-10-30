@@ -1,7 +1,7 @@
 # Stick Fighter — two-week checkpoint and complete playable schedule
 
 Status: revised planning estimate, not a delivery guarantee or completed-work report.
-Implementation update (2026-10-30): offline UI approved; M1–M8 code candidates are now connected in a separate scene. Acceptance gates remain unrun. See [implementation ledger](OFFLINE_IMPLEMENTATION.md) and [validation evidence](OFFLINE_VALIDATION.md); these statuses supersede the original source-inspection baseline below.
+Implementation update (2026-10-30): offline UI approved; M1–M8 candidates run on the existing UI scene. The user explicitly authorized Unity tests and offline gameplay checks; executed results are tracked in [validation evidence](OFFLINE_VALIDATION.md). Android SDK work and APK packaging are deferred at the user's request. See [implementation ledger](OFFLINE_IMPLEMENTATION.md); current statuses supersede the original source-inspection baseline below.
 Controller decision update: the user requested retaining StickmanPrototype's existing control system. Offline M1 now reuses that single-body controller instead of the articulated replacement proposed below. Editor angles are retargeted to its visual rig; the saved move format remains compatible. Physical/input/feedback acceptance still requires execution evidence.
 Scene setup update: gameplay now uses the existing UIReview scene and its original Canvas. The separate OfflineGame candidate is archived, the forced Play redirect is removed, and the UI scene is the build entry. Current setup and checks are documented in the implementation/validation ledgers.
 Requested target: a complete playable version with polished audio and visual feedback.
@@ -109,13 +109,13 @@ If the two-week deadline is immovable, agree on a smaller product first: either 
 
 **Inputs:** prototype proportions/motion, bounded rig contract, arena and baseline.
 
-**Work:** create an isolated articulated rig with joint limits, bounded actuation, standing assistance, grounding and movement/jump behavior. Use the minimum articulated structure needed for arms/legs/body. Tune a punch and kick sequence. Preserve the current stickman's appearance as reference; do not animate active combat bodies by assigning Transforms.
+**Work:** reuse the user-selected StickmanPrototype controller and its existing single Rigidbody2D/capsule, movement/jump tuning, foot placement and procedural punch/kick visuals. Keep offline hit sensing, authored-angle retargeting and feedback in the adapter. The earlier articulated replacement is superseded by the user's explicit controller decision; do not rebuild locomotion.
 
 **Outputs:** physical fighter, passive contact target, tuning values and feasibility scene/video when executed.
 
-**Acceptance:** stands for 60 seconds, moves/stops in both directions, jumps/lands, performs ten punches and ten kicks, receives ten moderate contacts and resets ten times without NaNs, visibly separating joints or force explosions.
+**Acceptance:** stands for 60 seconds, moves/stops in both directions, jumps/lands, performs ten punches and ten kicks, receives ten moderate contacts and resets ten times without NaNs, stuck controls, invalid motion or fault recovery. The editor reference skeleton retains fixed bone lengths; runtime visuals retain the original controller's proportions.
 
-**Gate G1:** if unsuccessful at W1D4, allow one focused correction of at most four reserve hours. If still unsuccessful, document the cause and revise the deadline/scope; do not silently substitute an animation-only fighter.
+**Gate G1:** if unsuccessful at W1D4, allow one focused correction of at most four reserve hours. If still unsuccessful, document the cause and revise the deadline/scope. Preserve the explicitly selected prototype controller; do not silently replace it to pass a check.
 
 ### M2 — Shared move/combat runtime
 **Window:** W1D5–W2D1. **Budget:** 10 h. **Dependency:** M1.

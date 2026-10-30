@@ -1,0 +1,7 @@
+{"check":"60-second standing","passed":true}
+{"check":"10 punches, 10 kicks and 10 resets","passed":true}
+{"round":1,"passed":true,"result":"Results","playerHealth":40,"opponentHealth":0}
+{"round":2,"passed":true,"result":"Defeat","playerHealth":0,"opponentHealth":100}
+{"round":3,"passed":true,"result":"Results","playerHealth":16,"opponentHealth":0}
+{"round":4,"passed":true,"result":"Defeat","playerHealth":0,"opponentHealth":10}
+{"round":5,"passed":true,"result":"Results","playerHealth":22,"opponentHealth":0}

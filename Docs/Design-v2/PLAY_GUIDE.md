@@ -1,0 +1,40 @@
+# Stick Fighter — offline candidate guide
+
+This is a development candidate. Installation, gameplay, audio quality and device performance still require review; it is not a validated release.
+
+## Start and controls
+
+Open the app to reach Home. Choose Training to practice, or Fight → Vs Computer → Start Fight. Local 1v1, Online and Advanced editing are planned for later.
+
+- Hold Left/Right to move. Press and hold Jump for a higher jump; release for a shorter one.
+- Use A and B for equipped moves. Keyboard: the prototype's configured movement/jump bindings, plus J/K attacks and Escape for Back/Pause. The prototype's configured gamepad movement/jump bindings also remain available.
+- Pause stops the round. Returning from the background keeps the pause screen until you resume.
+- Reset restarts Training; after a match, choose Rematch, Edit Move or Home.
+
+## Create a move
+
+1. Choose Create a Move and a punch/kick template.
+2. Select a joint handle. Rotate changes its angle; IK lets you drag a wrist or ankle while preserving bone lengths. The root stays fixed.
+3. Select a frame to edit its pose/hold time. Add Frame duplicates a pose; Copy/Paste transfers it. Delete removes a middle frame. Undo/Redo reverses edits.
+4. Play previews the timeline; drag the time label to scrub. Test tries a cloned draft in Training slot A without saving or changing your equipped loadout.
+5. Save names the move. An unchanged existing name updates that move; renaming creates a copy. My Moves lists local saves and equips them to A or B.
+
+The existing prototype owns movement and native punch/kick animation. Edited moves retarget the reference skeleton's angles onto its visual rig, whose proportions differ slightly from the editor preview. Each attack can damage a target once in its active window.
+
+## Audio and comfort
+
+Settings stores Master/Music/SFX volume, Mute, Camera Shake and Reduced Motion locally. Shake starts off; Reduced Motion starts on. The synthetic music and sounds are candidates pending listening review.
+
+## Data and recovery
+
+Saved moves and loadouts stay on this device. Uninstalling the app or clearing its data can erase them; do not do either to troubleshoot without a backup. Each move update keeps a previous-version backup. Failed writes preserve existing data and show an error. A recovered move can be renamed to save a new copy if its primary file is damaged.
+
+If a binding is unavailable, a warning appears and the affected slot uses a built-in fallback. If a physics fault pauses the game, use Reset Round; report that event as a bug.
+
+## Review an APK candidate
+
+Install only a candidate you recognize. The APK is a development/debug build for currently configured Android targets; it is not a store release. Keep its `.build.json` report when reporting a problem. Include the phone model, Android version, steps, expected/actual result and whether the problem repeats.
+
+For update checks, use the same application ID/signing key and preserve app data. Do not uninstall between versions. Installation/update and data-preservation checks have not been run by the assistant.
+
+Example move JSON files are included for developers and backup inspection; there is no in-app import button in this version. Keep the accompanying font licenses and asset credits with redistributed candidates.

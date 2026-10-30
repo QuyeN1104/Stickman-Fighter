@@ -1,0 +1,370 @@
+{
+    "schemaVersion": 1,
+    "id": "ca7ccf03e2f94e82abf9eb5c3d2852b1",
+    "name": "Power Punch",
+    "rigId": "fighter-v1",
+    "duration": 0.6399999856948853,
+    "kind": 0,
+    "tracks": [
+        {
+            "joint": 0,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": -8.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 12.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 8.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 1,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 2,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 3,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 4,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": -25.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 85.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 55.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 5,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": -35.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 35.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 25.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 6,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 7,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 8,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 9,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 10,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        },
+        {
+            "joint": 11,
+            "keys": [
+                {
+                    "time": 0.0,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.1599999964237213,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.3199999928474426,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.47999998927116396,
+                    "angle": 0.0,
+                    "interpolation": 2
+                },
+                {
+                    "time": 0.6399999856948853,
+                    "angle": 0.0,
+                    "interpolation": 2
+                }
+            ]
+        }
+    ]
+}

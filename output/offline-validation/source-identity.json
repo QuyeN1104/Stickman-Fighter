@@ -1,0 +1,314 @@
+{
+  "recordedUtc": "2026-10-30T09:52:41.240902+00:00",
+  "sourceCommit": "c8748397f34590f1fb0caf75de3b916bf7f9146b",
+  "workingTreeDirty": true,
+  "editor": "6000.3.16f1",
+  "environment": "Linux Editor, not an Android device",
+  "androidPackaging": "Deferred by user request",
+  "sources": [
+    {
+      "path": "Assets/Scripts/StickmanController.cs",
+      "sha256": "9c94f697da209bc3aef9d83f75c013b57749eae8d1c7d9dc50d9865f98829fc0"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/README.md",
+      "sha256": "dc0dcccd6d4933d2ba68d81c3e99a81d31a62b45728849c2f44bf5714319322c"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/back.wav",
+      "sha256": "bf1be7b80e0399dc94dfc3caa99b2c0af6bb7ed49d43e2c535b3914dcc7e5d62"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/battle_loop.wav",
+      "sha256": "6d705d5ed2bc5c9b0e85017fd7be8d9e1910564cc25385bca7720c3843d54054"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/confirm.wav",
+      "sha256": "7236d4a6e005e957168664a13e9c7aa0c6431cdc627098783bbcb853fdd28a88"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/defeat.wav",
+      "sha256": "9954d9f3209f79d7d3c7cde9fc9d6ee8e8456ef45fede64afc66791d8c8dc25a"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/dummy.wav",
+      "sha256": "70894c606b95ddaf04f461ff40af17d4849d35f23f6b3c2d1620abaacda0a3e3"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/equip.wav",
+      "sha256": "86548346cf77667a52cd5de5014c263cb91a970aab8e106f3c7ca1c102eb1362"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/error.wav",
+      "sha256": "e32cd6568fde1850219f8786b42823f615c8e20bb21a91c80553c9378f0dd833"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/frame.wav",
+      "sha256": "d289a05099fed1d48c930bf6241590eb619793d07a3eabf1749d985922ed8753"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/hit.wav",
+      "sha256": "f3fb46144019d4628ca4fa212b58ed474ea66c93b3fd63c493ad4207c84f0d46"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/jump.wav",
+      "sha256": "4114e47b610c0d892f537a94c34e1fc08e5987ef6e8567c344079da4bbf502c6"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/ko.wav",
+      "sha256": "9130d2464cc5c608b7d38faa8e879ad79d7153e463f12d24ce7dd42dfb6ca3de"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/land.wav",
+      "sha256": "37b43ffdc3aac9d1945db30897ff3f28bfa60631480265dfcee45ba8165ea014"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/menu_loop.wav",
+      "sha256": "ec7c56265d4b589975932293d10613015664a189f66357154ca2d5b2f342bdf3"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/play.wav",
+      "sha256": "2b68e8eb383ad6f9b4ddfcac5662c37bb2e26cbc1f98c6ce2b9120fdfe84c4ba"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/save.wav",
+      "sha256": "ac80b17e45ff62e03360849ef98bb510b1e19ff448a65d605026bc13b0258c17"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/select.wav",
+      "sha256": "d661b301c3bd48a89c932003e7573f2fa46504256551b50d6795a4a922d3bd9e"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/swing.wav",
+      "sha256": "20f2eb8197cda1093fac69e302d5686e8e8eb4f1f8e438399ed6cd9c554afdbd"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/Resources/StickFighterAudio/victory.wav",
+      "sha256": "d89d104fe361e5447c5b00b1cd0c25d21433b3924ce4b9b85dde55637e9d608c"
+    },
+    {
+      "path": "Assets/StickFighter/Audio/generate_audio.py",
+      "sha256": "ed8d4b578229cc942be9b15ccfc45175dee1604805392e08731d2cadfe5d3c8b"
+    },
+    {
+      "path": "Assets/StickFighter/Content/PrototypeFighter.prefab",
+      "sha256": "99ac5f34bf5ef858e0a8910c092a6f372ce9be664f80f5daf79063e4fada83ba"
+    },
+    {
+      "path": "Assets/StickFighter/Content/PrototypeNoFriction.physicsMaterial2D",
+      "sha256": "43e49d205a4723a9737ee3a8f6527b72e4a4ad8a8957f2d34d0cc5c01330a261"
+    },
+    {
+      "path": "Assets/StickFighter/Editor/AndroidCandidateBuilder.cs",
+      "sha256": "c59cbcc7647bea435370c82217693843a7cb6e5dabd0f140ba6dcdd83036551c"
+    },
+    {
+      "path": "Assets/StickFighter/Editor/OfflineGameBuilder.cs",
+      "sha256": "e91388efca3ce7a0b8a830facc8521c13114bf5877710ac6f6ca115713b9d192"
+    },
+    {
+      "path": "Assets/StickFighter/Editor/OfflinePlayEntry.cs",
+      "sha256": "8474472f37845409f47851257b8904045919e0c5bb707536375ef3cf793e66bc"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/GameFeedback.cs",
+      "sha256": "18cf49e427c5bee6eca1fbdd17c7fad36cc43f380f8b254d532452ca7f7123fd"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/HeldControl.cs",
+      "sha256": "b16c7f5a19f3759e5eb586f19acae6f0971059f3ca52c09d90ae4e1db266d110"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/MoveEditorController.cs",
+      "sha256": "bb6e61e94fc6f347ad65b5858947238eae973d82c9639f2f1b68858d520614be"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/MoveEditorDrag.cs",
+      "sha256": "45205812666887242afbd01ca8780be1bd321f9ea13b7cc34b98b80bc8d211f3"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/MoveLibraryController.cs",
+      "sha256": "9cc9e44b65fc4410a862d2695a21affff8e3c15ae6a5e21f3cfdcfbcc695298b"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/OfflineGameController.cs",
+      "sha256": "51c4f4511db7e52b790860692c0ce962ce52bf18ba61747367ca3a8dbfbf5acc"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/OfflineRoute.cs",
+      "sha256": "9afc74711730ba6532c26887102e34fb6eefbce2bdcd587bdac1d06c6b848d86"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/OfflineSceneIsolation.cs",
+      "sha256": "54830cd8fcc1b002920847055023a3c301120182dacf4e0ae3366d80dd5365be"
+    },
+    {
+      "path": "Assets/StickFighter/Presentation/PrototypeFighter.cs",
+      "sha256": "7b486bed549a6ca35f11fb007e94523236348311dd5c0784bf1814dfb957523e"
+    },
+    {
+      "path": "Assets/StickFighter/README.md",
+      "sha256": "26f91217eea4d4b968238d1f6eb8b106c06f3dfb354bdeadc0ebaa864892e7b9"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/CombatContact.cs",
+      "sha256": "d1201811c22a08e1037eedd07b0deade957bb93b10fbf16a8c57ab9ab9626620"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/CombatRules.cs",
+      "sha256": "533af379eac0e3e28565c4daa5f3ddd2be6f18e1aa37694fbe5d317d2c60d912"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/AttackProfile.cs",
+      "sha256": "415a2a6f50661d98667862c152cec57bd4f87fd0f10540062594b80f4df26b48"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/MoveDefinition.cs",
+      "sha256": "f4c6b5d027a39bc591561907fc4b5ff4f5c9a2fee479eac6e037d26a051998df"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/MoveEvaluator.cs",
+      "sha256": "75bcb0cf2503cab7bd5ea89fc949a6c2f88c8ba5d875ac048075d05fc84b6f33"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/MoveFactory.cs",
+      "sha256": "280ab8bf497146ac760aa341de53468bed59d856e3337c6ebd2b83beb93b45ee"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/MovePoseMath.cs",
+      "sha256": "1116881ddcebb0e91d119aa32fff22f198d5cbde384a4b472ad7e09cb99e0f1e"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/MoveStore.cs",
+      "sha256": "908c2994bb3a6325b87456d2b378e1bcc41454a719bc48780373c63363ab229c"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/Moves/MoveValidator.cs",
+      "sha256": "ddf1d610152925b5a5882e93962bb9d35081ded8d21f2d37906b22cfbf3bdbde"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/PhysicalFighter.cs",
+      "sha256": "7703ca300f44832cbaa6178d57aacc82e50eec235bf3ee3f9cddbe2e1d0021a6"
+    },
+    {
+      "path": "Assets/StickFighter/Runtime/StickFighter.Runtime.asmdef",
+      "sha256": "63ae6afedfdf9cecb5035fe2959ae800a4c6ab5e1385077234d18ad251350fde"
+    },
+    {
+      "path": "Assets/StickFighter/Scenes/OfflineGame.unity",
+      "sha256": "8d91b2e6746dbf12bb2e6edeb036b5105e915f4cb610f2b29a423b430797b055"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/CombatRulesTests.cs",
+      "sha256": "99a33f79d6b7bc992027c64c013bb4f0ea96043110d25fe85d36d4a43001be62"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/MoveEditorDragTests.cs",
+      "sha256": "230c1237a49f76497f30fded442018d4b7d73d993ec5da21fc5522683a5a673a"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/MovePoseMathTests.cs",
+      "sha256": "7edbf0944b2cffb7b01dd9d3bd460ae5ce849adb766e0ab3f015c105b3be9f64"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/MoveRuntimeTests.cs",
+      "sha256": "b511173dd2b69b91d10fef8796bd775cff374d444f2f14e1c573c103d0ac1ab3"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/MoveStoreTests.cs",
+      "sha256": "033f0f2399b85fa9cd4cca3fa3d3095e965fee0c9461f071befef7b60fcc34e6"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/OfflinePrefabTests.cs",
+      "sha256": "41f8e991f0642fb5fe1a723b7a572e1e55697ee5dbe8c1dfd9b6d1cc4c4d8548"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/PhysicalFighterTests.cs",
+      "sha256": "ff3b3ef042d885fbd29934d6bf0d65718535df0ad3e309925919c73172199fee"
+    },
+    {
+      "path": "Assets/StickFighter/Tests/Editor/StickFighter.Tests.asmdef",
+      "sha256": "d4eb3e8c371ec0a03b9ceb1ba43680a83ae946e280b3527cf1d2b23076f2da8c"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/AdvancedEditor.prefab",
+      "sha256": "394dfd81616a82d701a3b8fd7eb8145a3320e11f99cb44c6089337dc0bfb897e"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Battle.prefab",
+      "sha256": "b6648864afe8a3646b29710f67d0c00336dad8e414834062f15ab5bc0961b692"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Defeat.prefab",
+      "sha256": "7d71c7bc7588dd9f7655388af152df0aea123b4661ff5f3cf9814eabb1ce9bad"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/EmptyLibrary.prefab",
+      "sha256": "a7433a1651dfd510b1dceff8b0eacd93dce0b8dd4943dc47d15a1ca2a3ffcbdc"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/FightModes.prefab",
+      "sha256": "ff014fc732c308e5c1eb1525eb539838a987269886f8a0c755b0a0969d98ac8f"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Home.prefab",
+      "sha256": "c697f326891b8964e54aa4923267672510efd81febf250064cb386323ca6b0de"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Library.prefab",
+      "sha256": "ef50f8b13bfbbefcce9bdf2643d7a1c47af4f5588030fd34569f7b330e36d20b"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Pause.prefab",
+      "sha256": "0a918b904618bb6115fcd6d8572494c6c0c8f627a9e57b5dfe3bff574966f270"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Ready.prefab",
+      "sha256": "37f4262381071d8e30bf3dc88094d3062e208f55de5f88de74e5fc262701153a"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Results.prefab",
+      "sha256": "66cb330e9493c696b741b241b995a334dbad6b123fc82963392c6a23780e8e6a"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/SaveDialog.prefab",
+      "sha256": "e2e4c9958e17d9335a14b5af81f3ae5824e0d986a4253be57e55d88e93e9a2df"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/SaveError.prefab",
+      "sha256": "c093944f1228608883e67692d28aba25467471299d686504450ccdbab0af4dfe"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Settings.prefab",
+      "sha256": "d6a1819d65b61c3ce9d4671a6b85a60baf806c94bd46803614db14608e57b6bb"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/SimpleEditor.prefab",
+      "sha256": "9d96524e9d5405b7de3c364c7b2b3cfd6dd554b95cce389c78850788344bb2fa"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Templates.prefab",
+      "sha256": "895c71aadfcc4bd218b0bf34795d31f68f4b13090ea58700cb2dd7440bad6cd7"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Training.prefab",
+      "sha256": "6a22b7ecc48f413391e72fd0c57590ff8ed8db7a8bf244a424ae2dd4f0b38262"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/Unavailable.prefab",
+      "sha256": "519989bd444caf5ce7cb39a70ff8e33a6fb78d89e5c52edafd3ce97e50ed8edb"
+    },
+    {
+      "path": "Assets/UIReview/Prefabs/UnsavedDialog.prefab",
+      "sha256": "64eb415d003645d47e604c391354625734f99f4e4185b6c81d10bba348781dc4"
+    },
+    {
+      "path": "Assets/UIReview/Scenes/UIReview.unity",
+      "sha256": "b81e53272ea529c527d823aa3c16a15769a82b1294537f06235306715dd01395"
+    },
+    {
+      "path": "ProjectSettings/ProjectVersion.txt",
+      "sha256": "52c7d54d92d2f5b2c1212e3afaf3854c3c8b993f875eed0b7f99df56e27b4940"
+    }
+  ]
+}
