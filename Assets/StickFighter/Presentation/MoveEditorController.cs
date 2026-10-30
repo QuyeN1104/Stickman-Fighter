@@ -154,6 +154,7 @@ namespace StickFighter
             savedJson = JsonUtility.ToJson(move);
             titleLabel.text = move.name;
             SelectFrame(0);
+            SetTool(tool);
         }
 
         public MoveDefinition Snapshot()
@@ -225,8 +226,15 @@ namespace StickFighter
 
         private void SetTool(int value)
         {
+            bool changed = tool != value;
+            EndEdit();
             tool = value;
-            Feedback?.Invoke("select");
+            string[] names = { "Select", "Rotate", "IK" };
+            var toolbar = screen.Find("Floating Pose Tools");
+            for (int i = 0; i < names.Length; i++)
+                toolbar.Find("Button " + names[i]).GetComponent<UnityEngine.UI.Image>().color = i == tool
+                    ? new Color32(255, 232, 59, 255) : new Color32(234, 251, 252, 255);
+            if (changed) Feedback?.Invoke("select");
             hintLabel.text = value == 0 ? "Select a handle to inspect its angle." : value == 1
                 ? "Rotate: drag around the parent joint. Bone lengths stay fixed."
                 : "IK: drag a wrist or ankle. Unreachable targets stop at reach and joint limits.";
