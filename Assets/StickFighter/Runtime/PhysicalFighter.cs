@@ -26,7 +26,7 @@ namespace StickFighter
         private bool grounded, wasGrounded, launched, swingSent;
         private Vector2 spawnPosition;
         private float totalMass;
-        private Sprite sprite;
+        private Sprite sprite, headSprite;
         private SpriteRenderer eye;
         private Color color;
         private LayerMask groundMask;
@@ -42,7 +42,7 @@ namespace StickFighter
         public event Action<PhysicalFighter> Damaged;
         public event Action<PhysicalFighter, string> Faulted;
 
-        public void Construct(Vector2 spawn, int direction, Color bodyColor, Sprite shape, LayerMask floorMask)
+        public void Construct(Vector2 spawn, int direction, Color bodyColor, Sprite shape, LayerMask floorMask, Sprite headShape = null)
         {
             if (pelvis != null) throw new InvalidOperationException("Fighter already constructed.");
             if (!Finite(spawn.x) || !Finite(spawn.y) || shape == null)
@@ -52,6 +52,7 @@ namespace StickFighter
             initialFacing = facing;
             color = bodyColor;
             sprite = shape;
+            headSprite = headShape != null ? headShape : shape;
             groundMask = floorMask;
             pelvis = Body("Pelvis", Vector2.zero, Vector2.zero, 0.3f, 1.5f, JointId.Spine, true);
             Rigidbody2D torso = Segment("Torso", Vector2.zero, new Vector2(0, 1.1f), pelvis, JointId.Spine, 0.21f, 2f);
@@ -93,7 +94,7 @@ namespace StickFighter
             part.transform.position = spawnPosition + center;
             part.transform.rotation = Quaternion.Euler(0, 0, angle);
             var renderer = part.GetComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
+            renderer.sprite = round ? headSprite : sprite;
             renderer.color = color;
             renderer.drawMode = SpriteDrawMode.Sliced;
             renderer.size = new Vector2(width, round ? width : length);
