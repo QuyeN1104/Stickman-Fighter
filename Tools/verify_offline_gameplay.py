@@ -6,9 +6,10 @@ physical Android input, audio quality, usability or device performance.
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'output/offline-validation'
+OUTPUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / 'output/offline-validation'
 CLI = str(Path.home() / '.local/bin/unity')
 RESULTS = []
 PREFIX = '''
@@ -39,10 +40,10 @@ def evaluate(name, code, wait=0):
     if not ok:
         raise RuntimeError(process.stdout + process.stderr)
     if wait:
-        clock = subprocess.run(command[:-1] + ['return UnityEngine.Time.time;'], cwd=ROOT,
+        clock = subprocess.run(command[:-1] + ['return UnityEngine.Time.fixedTime;'], cwd=ROOT,
                                capture_output=True, text=True, check=True, timeout=60)
         now = json.loads(clock.stdout)['data']['result']['result']
-        condition = json.dumps({'member': 'UnityEngine.Time.time', 'op': 'greaterThan', 'value': now + wait})
+        condition = json.dumps({'member': 'UnityEngine.Time.fixedTime', 'op': 'greaterThan', 'value': now + wait})
         waited = subprocess.run([CLI, 'command', 'job', 'wait', '--caller', 'plugin', '--skill',
                                  'unity-cli', '--project-path', str(ROOT), '--format', 'json', '--',
                                  '--condition', condition, '--timeout', '30'], cwd=ROOT,
@@ -61,6 +62,18 @@ Call(g, "ReloadLibrary");
 g.Navigate("Training");
 return new { directory, frame = Time.frameCount };
 ''', 1)
+    evaluate('Feedback notice stays clear of combat controls', '''
+var label = (TMPro.TextMeshProUGUI)Read(g, "notice");
+var panel = (RectTransform)label.transform.parent;
+Rect Bounds(RectTransform rect)
+{
+    var corners = new Vector3[4]; rect.GetWorldCorners(corners);
+    return new Rect(corners[0], corners[2] - corners[0]);
+}
+foreach (var button in views["Training"].GetComponentsInChildren<UnityEngine.UI.Button>())
+    Require(!Bounds(panel).Overlaps(Bounds(button.GetComponent<RectTransform>())), "Feedback covers " + button.name);
+return true;
+''')
     start = evaluate('Press right control', '''
 var p = (StickFighter.PrototypeFighter)Read(g, "player");
 Button("Training", "Button RIGHT").GetComponent<StickFighter.HeldControl>().OnPointerDown(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { pointerId = 7 });

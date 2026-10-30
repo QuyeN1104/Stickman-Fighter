@@ -103,6 +103,14 @@ namespace StickFighter
             dummyHealthFill = Find(views["Training"].transform, "DummyHealthFill").GetComponent<RectTransform>();
             clockLabel = Find(views["Battle"].transform, "Text 00:48").GetComponent<TextMeshProUGUI>();
             Relabel();
+            var noticePanel = (RectTransform)notice.transform.parent;
+            noticePanel.anchorMin = noticePanel.anchorMax = new Vector2(.5f, 0);
+            noticePanel.pivot = new Vector2(.5f, 0);
+            noticePanel.anchoredPosition = Vector2.zero;
+            noticePanel.sizeDelta = new Vector2(900, 56);
+            notice.rectTransform.anchorMin = Vector2.zero; notice.rectTransform.anchorMax = Vector2.one;
+            notice.rectTransform.offsetMin = new Vector2(12, 2); notice.rectTransform.offsetMax = new Vector2(-12, -2);
+            notice.enableAutoSizing = true; notice.fontSizeMin = 18; notice.fontSizeMax = 22;
             Show("Home");
         }
 
