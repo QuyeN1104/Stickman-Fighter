@@ -59,11 +59,10 @@ namespace StickFighter
             feedback = gameObject.AddComponent<GameFeedback>();
             feedback.Initialize(arenaCamera);
             store = new MoveStore(Path.Combine(Application.persistentDataPath, "moves-v1"));
-            slotA = MoveFactory.Punch();
-            slotB = MoveFactory.Kick();
             ReloadLibrary();
             foreach (var screen in screens)
             {
+                foreach (var label in screen.GetComponentsInChildren<TextMeshProUGUI>(true)) label.richText = false;
                 foreach (var button in screen.GetComponentsInChildren<Button>(true))
                 {
                     button.onClick = new Button.ButtonClickedEvent();
@@ -108,6 +107,8 @@ namespace StickFighter
 
         private void ReloadLibrary()
         {
+            slotA = MoveFactory.Punch();
+            slotB = MoveFactory.Kick();
             library.Clear();
             library.AddRange(store.LoadAll(out var warning));
             if (warning != null) Notify(warning, true);
