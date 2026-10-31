@@ -89,10 +89,12 @@ namespace StickFighter.Editor
                     var camera = cameraObject.GetComponent<Camera>();
                     camera.orthographic = true; camera.orthographicSize = 1.95f;
                     camera.clearFlags = CameraClearFlags.SolidColor;
-                    camera.backgroundColor = new Color(.69f, .96f, .96f);
+                    camera.backgroundColor = Color.clear;
                     camera.cullingMask = (1 << 0) | (1 << 8);
                 }
                 var arenaCamera = world.GetComponentInChildren<Camera>(true);
+                arenaCamera.clearFlags = CameraClearFlags.SolidColor;
+                arenaCamera.backgroundColor = Color.clear;
                 foreach (var camera in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Camera>(true)))
                 {
                     if (camera == arenaCamera) continue;

@@ -207,7 +207,9 @@ namespace StickFighter
                 if (child.name.StartsWith("Stickman ", StringComparison.Ordinal)) child.gameObject.SetActive(false);
             if (arenaTexture == null)
             {
-                arenaTexture = new RenderTexture(1600, 432, 16) { name = "Offline Arena" };
+                arenaCamera.clearFlags = CameraClearFlags.SolidColor;
+                arenaCamera.backgroundColor = Color.clear;
+                arenaTexture = new RenderTexture(1600, 432, 16, RenderTextureFormat.ARGB32) { name = "Offline Arena" };
                 arenaCamera.targetTexture = arenaTexture;
             }
             var imageObject = new GameObject("Physical Arena", typeof(RectTransform), typeof(RawImage));
