@@ -15,8 +15,8 @@ namespace StickFighter
         private Transform[] rig;
         private Vector3[] restPositions, restScales;
         private Quaternion[] restRotations;
-        private MoveDefinition attack, pending;
-        private AttackProfile profile;
+        [NonSerialized] private MoveDefinition attack, pending;
+        [NonSerialized] private AttackProfile profile;
         private float elapsed, duration, recovery, axis, stepTime;
         private bool authored, swingSent, jumpHeld, jumpPressed, wasGrounded, airborne, controlsEnabled = true;
         private Vector2 spawn, previousStrike;
@@ -39,12 +39,19 @@ namespace StickFighter
             }
         }
 
-        private void Awake()
+        private void OnEnable()
         {
             controller = GetComponent<StickmanController>();
             body = GetComponent<Rigidbody2D>();
             capsule = GetComponent<CapsuleCollider2D>();
+            controller.SkillStarted -= BeginAttack;
             controller.SkillStarted += BeginAttack;
+        }
+
+        private void OnDisable()
+        {
+            if (controller != null) controller.SkillStarted -= BeginAttack;
+            CancelInput();
         }
 
         public void Configure(Vector2 position, int facing, Color color)
@@ -126,6 +133,11 @@ namespace StickFighter
         private void LateUpdate()
         {
             if (!Alive || !ControlsEnabled || Time.timeScale == 0 || attack == null) return;
+            if (profile == null)
+            {
+                CancelInput();
+                return;
+            }
             if (authored)
             {
                 for (int i = 0; i < angles.Length; i++) angles[i] = MoveEvaluator.Sample(attack, (JointId)i, elapsed);
@@ -176,8 +188,10 @@ namespace StickFighter
         public void CancelInput()
         {
             axis = 0; jumpHeld = jumpPressed = false;
-            attack = pending = null; recovery = 0;
-            contacts.Reset(); controller.CancelHostedInput();
+            attack = pending = null; profile = null;
+            elapsed = duration = recovery = 0;
+            contacts.Reset();
+            if (controller != null) controller.CancelHostedInput();
         }
 
         public void ResetFighter()
@@ -205,7 +219,6 @@ namespace StickFighter
             }
         }
 
-        private void OnDestroy() { if (controller != null) controller.SkillStarted -= BeginAttack; }
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
