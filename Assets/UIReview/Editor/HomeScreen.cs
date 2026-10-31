@@ -42,10 +42,6 @@ namespace StickFighter.UIReview.Editor
                 TextAlignmentOptions.Center);
 
             Ui.Button(root, "SETTINGS", 1314f, 780f, 222f, 76f, Ui.White, "Settings");
-            Ui.Badge(root, "UI REVIEW", 1054f, 718f, 186f, Ui.Mist);
-            Ui.Panel(root, "ReviewNote", 1252f, 718f, 284f, 44f, Ui.Mist);
-            Ui.Text(root, "Layouts and sample data only", 1252f, 720f, 284f, 42f, 19f, Ui.Navy,
-                false, TextAlignmentOptions.Center);
             return root;
         }
 

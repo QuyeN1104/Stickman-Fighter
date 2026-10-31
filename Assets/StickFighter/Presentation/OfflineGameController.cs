@@ -623,8 +623,7 @@ namespace StickFighter
         {
             var replacements = new Dictionary<string, string>
             {
-                { "UI REVIEW", "OFFLINE" }, { "UI PREVIEW", "OFFLINE" },
-                { "Layouts and sample data only", "Create · Save · Equip · Fight" },
+                { "UI PREVIEW", "OFFLINE" },
                 { "Try the match-screen preview", "Challenge a computer opponent" },
                 { "PREVIEW MATCH", "VS COMPUTER" }, { "START PREVIEW", "START FIGHT" },
                 { "RESUME PREVIEW", "RESUME" }, { "REMATCH PREVIEW", "REMATCH" },
