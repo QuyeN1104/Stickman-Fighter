@@ -21,10 +21,10 @@ for name in methods:
     assert method(original, name) == method(current, name), 'Original behavior changed: ' + name
 
 prefab = (root / 'Assets/StickFighter/Content/PrototypeFighter.prefab').read_text()
-prototype = (root / 'Assets/Scenes/StickmanPrototype.unity').read_text()
-for field in ['moveSpeed', 'jumpSpeed', 'm_GravityScale', 'm_Constraints']:
+# Retained tuning from the retired source scene; the prefab is now the authoring source.
+for field, expected in {'moveSpeed': '6', 'jumpSpeed': '11', 'm_GravityScale': '3', 'm_Constraints': '4'}.items():
     pattern = r'^  ' + field + r': (.*)$'
-    assert re.search(pattern, prefab, re.M).group(1) == re.search(pattern, prototype, re.M).group(1), field
+    assert re.search(pattern, prefab, re.M).group(1) == expected, field
 assert '  externalControl: 1' in prefab
 controller_guid = re.search(r'guid: (\w+)', Path(str(source) + '.meta').read_text()).group(1)
 assert 'guid: ' + controller_guid in prefab

@@ -20,49 +20,13 @@ namespace StickFighter.Editor
         public const string LegacyScenePath = "Assets/StickFighter/Scenes/OfflineGame.unity";
         private const string PrototypePath = "Assets/StickFighter/Content/PrototypeFighter.prefab";
 
-        [MenuItem("Tools/Stick Fighter/Offline/Refresh fighter from StickmanPrototype")]
-        public static void RefreshPrototype()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Edit Mode required.");
-            Directory.CreateDirectory("Assets/StickFighter/Content");
-            var source = EditorSceneManager.OpenPreviewScene("Assets/Scenes/StickmanPrototype.unity");
-            try
-            {
-                StickmanController original = null;
-                foreach (var root in source.GetRootGameObjects())
-                    if (root.GetComponentInChildren<StickmanController>(true) != null)
-                        original = root.GetComponentInChildren<StickmanController>(true);
-                if (original == null) throw new InvalidOperationException("StickmanPrototype has no existing controller to reuse.");
-                var copy = UnityEngine.Object.Instantiate(original.gameObject);
-                SceneManager.MoveGameObjectToScene(copy, source);
-                copy.name = "PrototypeFighter";
-                var settings = new SerializedObject(copy.GetComponent<StickmanController>());
-                settings.FindProperty("externalControl").boolValue = true;
-                settings.ApplyModifiedPropertiesWithoutUndo();
-                copy.AddComponent<PrototypeFighter>();
-                const string materialPath = "Assets/StickFighter/Content/PrototypeNoFriction.physicsMaterial2D";
-                var material = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(materialPath);
-                if (material == null)
-                {
-                    var originalMaterial = copy.GetComponent<CapsuleCollider2D>().sharedMaterial;
-                    material = originalMaterial != null ? UnityEngine.Object.Instantiate(originalMaterial) : new PhysicsMaterial2D();
-                    material.name = "Prototype No Friction";
-                    AssetDatabase.CreateAsset(material, materialPath);
-                }
-                copy.GetComponent<CapsuleCollider2D>().sharedMaterial = material;
-                PrefabUtility.SaveAsPrefabAsset(copy, PrototypePath);
-                UnityEngine.Object.DestroyImmediate(copy);
-                AssetDatabase.SaveAssets();
-            }
-            finally { EditorSceneManager.ClosePreviewScene(source); }
-        }
-
         [MenuItem("Tools/Stick Fighter/Offline/Connect gameplay to existing UI scene")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Configure scenes in Edit Mode.");
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath) == null) RefreshPrototype();
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrototypePath) == null)
+                throw new InvalidOperationException("The fighter prefab is missing: " + PrototypePath + ". Restore it from source control before connecting gameplay.");
             var scene = SceneManager.GetSceneByPath(ScenePath);
             if (!scene.IsValid() || !scene.isLoaded) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             var canvas = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Canvas>(true)).Single();

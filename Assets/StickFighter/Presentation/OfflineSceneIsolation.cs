@@ -25,7 +25,6 @@ namespace StickFighter
             if (scene == gameObject.scene || !scene.isLoaded) return;
             var roots = scene.GetRootGameObjects();
             bool legacy = scene.path == "Assets/UIReview/Scenes/UIReview.unity"
-                || scene.path == "Assets/Scenes/StickmanPrototype.unity"
                 || scene.path == "Assets/StickFighter/Scenes/OfflineGame.unity";
             foreach (var root in roots)
                 legacy |= root.GetComponentInChildren<UIReview.UiReviewController>(true) != null

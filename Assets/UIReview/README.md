@@ -2,9 +2,9 @@
 
 `Scenes/UIReview.unity` is now the game's existing UI and gameplay entry. The historical name remains so references and your screen edits stay intact. Runtime code and the reused prototype fighter prefab live under `Assets/StickFighter`.
 
-Open this UI scene and press **Play**. `StickmanPrototype` can remain open for editing/reference; its standalone roots are suspended while the UI scene owns gameplay. There is no automatic switch to `OfflineGame.unity`. **Tools > Stick Fighter > Offline > Use open scenes for Play** clears a manually selected start scene.
+Open this UI scene and press **Play**. The fighter is instantiated from `Assets/StickFighter/Content/PrototypeFighter.prefab`; the retired StickmanPrototype scene is not needed. There is no automatic switch to `OfflineGame.unity`. **Tools > Stick Fighter > Offline > Use open scenes for Play** clears a manually selected start scene.
 
-The UI scene is first in Build Settings. The old separate OfflineGame scene remains an unused archive and is excluded from that list. To run the original prototype alone, close the UI scene and use the open-scene Play setup.
+The UI scene is first in Build Settings. The old separate OfflineGame scene remains an unused archive and is excluded from that list. StickmanPrototype has been removed; its original controller remains in use through the fighter prefab.
 
 ## One UI owner and sizing
 
@@ -17,7 +17,7 @@ Gameplay behavior, controls and save/feedback limitations are documented in the 
 ## Authoring
 
 - **Tools > Stick Fighter > Offline > Connect gameplay to existing UI scene** updates integration in place, preserving the existing screen hierarchy and overrides.
-- **Refresh fighter from StickmanPrototype** updates the reused fighter prefab from your source scene.
+- Edit `Assets/StickFighter/Content/PrototypeFighter.prefab` directly to update the reusable fighter. The old scene-extraction command has been removed.
 - **UI Review > Refresh editor screens** updates the Simple/Advanced screen prefabs only.
 - The old **Build review assets** command refuses to overwrite the integrated game scene with the earlier mockup.
 - **Capture stills in Edit Mode** renders an isolated scene copy without Play Mode or physics. Historical screen concepts are in [the gallery](../../output/ui-review/README.md); the consolidation layout stills are in [the current layout review](../../output/ui-consolidation/README.md).

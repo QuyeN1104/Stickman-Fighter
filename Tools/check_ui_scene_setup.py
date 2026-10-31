@@ -30,6 +30,7 @@ assert any(re.search(r'm_Color: \{[^\n]*a: 1\}', body) for body in backdrop), 'V
 paths = re.findall(r'^    path: (.+)$', (root / 'ProjectSettings/EditorBuildSettings.asset').read_text(), re.M)
 assert paths[0] == path
 assert 'Assets/StickFighter/Scenes/OfflineGame.unity' not in paths
+assert 'Assets/Scenes/StickmanPrototype.unity' not in paths, 'Retired source scene must not ship'
 assert len(re.findall(r'^--- !u!1001 ', text, re.M)) == 18, 'Reuse all existing UI screen instances'
 for width, height in [(1600, 900), (2340, 1080), (1280, 800), (960, 540), (800, 1280)]:
     base_scale = min(width / 1600, height / 900)
