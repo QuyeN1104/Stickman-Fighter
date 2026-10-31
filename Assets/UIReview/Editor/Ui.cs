@@ -19,6 +19,17 @@ namespace StickFighter.UIReview.Editor
         private static Sprite rounded, circle, gym;
         private static TMP_FontAsset bodyFont, displayFont;
 
+        public static void LoadExistingAssets()
+        {
+            rounded = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "/Rounded.png");
+            circle = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "/Circle.png");
+            gym = AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + "/Gym.png");
+            bodyFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            displayFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArtPath + "/DisplayFont.asset");
+            if (rounded == null || circle == null || bodyFont == null || displayFont == null)
+                throw new System.InvalidOperationException("Existing UI art and fonts are required.");
+        }
+
         public static void PrepareAssets()
         {
             Directory.CreateDirectory(ArtPath);
