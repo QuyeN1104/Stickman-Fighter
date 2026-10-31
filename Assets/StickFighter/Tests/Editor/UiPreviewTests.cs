@@ -59,6 +59,40 @@ namespace StickFighter.Tests
             Assert.That(backdrop.childCount, Is.Zero);
         }
 
+        [Test]
+        public void UnchangedViewport_DoesNotRewritePreviewGeometry()
+        {
+            Apply();
+            content.hasChanged = false;
+            ((RectTransform)fitter.transform).hasChanged = false;
+            Apply();
+            Assert.That(content.hasChanged, Is.False);
+            Assert.That(((RectTransform)fitter.transform).hasChanged, Is.False);
+        }
+
+        [Test]
+        public void ParentResize_RefitsEvenWhenDeviceDimensionsStayTheSame()
+        {
+            Apply();
+            var canvasRect = fitter.GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+            canvasRect.sizeDelta = new Vector2(2000, 900);
+            Apply();
+            var safe = (RectTransform)fitter.transform;
+            Assert.That(content.rect.width * content.localScale.x, Is.EqualTo(safe.rect.width).Within(.01f));
+            Assert.That(content.rect.height * content.localScale.y, Is.EqualTo(safe.rect.height).Within(.01f));
+        }
+
+        [Test]
+        public void EmptySafeArea_DoesNotCollapseOrInitializePreview()
+        {
+            fitter.GetType().GetMethod("ApplyLayout").Invoke(fitter, new object[]
+            {
+                Rect.zero, new Vector2(2340, 1080)
+            });
+            Assert.That(content.sizeDelta, Is.EqualTo(originalSize));
+            Assert.That(home.GetComponent<UnityEngine.UI.Image>().enabled, Is.True);
+        }
+
         private void Apply()
         {
             fitter.GetType().GetMethod("ApplyLayout").Invoke(fitter, new object[]

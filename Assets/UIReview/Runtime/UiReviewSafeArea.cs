@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Screen = UnityEngine.Device.Screen;
 
 namespace StickFighter.UIReview
 {
@@ -14,6 +15,8 @@ namespace StickFighter.UIReview
         private readonly List<UnityEngine.UI.Image> atmospheres = new List<UnityEngine.UI.Image>();
         private UnityEngine.UI.Image viewportBackground, viewportAtmosphere;
         private bool initialized;
+        private Rect lastBounds;
+        private Vector2 lastViewport, lastParentSize;
 #if UNITY_EDITOR
         private readonly HashSet<Object> previewObjects = new HashSet<Object>();
         private readonly List<System.Action> previewRestores = new List<System.Action>();
@@ -23,7 +26,8 @@ namespace StickFighter.UIReview
 
         private void OnEnable()
         {
-            UnityEditor.EditorApplication.update += RefreshPreview;
+            Canvas.preWillRenderCanvases += RefreshPreview;
+            UnityEditor.EditorApplication.delayCall += RequestPreviewRepaint;
             UnityEditor.SceneManagement.EditorSceneManager.sceneSaving += BeforeSave;
             UnityEditor.SceneManagement.EditorSceneManager.sceneSaved += AfterSave;
             UnityEditor.EditorApplication.playModeStateChanged += OnPlayStateChanged;
@@ -31,7 +35,8 @@ namespace StickFighter.UIReview
 
         private void OnDisable()
         {
-            UnityEditor.EditorApplication.update -= RefreshPreview;
+            Canvas.preWillRenderCanvases -= RefreshPreview;
+            UnityEditor.EditorApplication.delayCall -= RequestPreviewRepaint;
             UnityEditor.SceneManagement.EditorSceneManager.sceneSaving -= BeforeSave;
             UnityEditor.SceneManagement.EditorSceneManager.sceneSaved -= AfterSave;
             UnityEditor.EditorApplication.playModeStateChanged -= OnPlayStateChanged;
@@ -46,6 +51,13 @@ namespace StickFighter.UIReview
             ApplyLayout(Screen.safeArea, new Vector2(Screen.width, Screen.height));
         }
 
+        private void RequestPreviewRepaint()
+        {
+            if (this == null || !isActiveAndEnabled || UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode
+                || UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(gameObject.scene)) return;
+            UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+        }
+
         private void BeforeSave(UnityEngine.SceneManagement.Scene scene, string path)
         {
             if (scene == gameObject.scene) RestorePreview();
@@ -53,7 +65,7 @@ namespace StickFighter.UIReview
 
         private void AfterSave(UnityEngine.SceneManagement.Scene scene)
         {
-            if (scene == gameObject.scene) UnityEditor.EditorApplication.delayCall += RefreshPreview;
+            if (scene == gameObject.scene) UnityEditor.EditorApplication.delayCall += RequestPreviewRepaint;
         }
 
         private void OnPlayStateChanged(UnityEditor.PlayModeStateChange state)
@@ -125,19 +137,26 @@ namespace StickFighter.UIReview
 
         public void ApplyLayout(Rect bounds, Vector2 viewport)
         {
-            if (content == null || viewport.x <= 0 || viewport.y <= 0) return;
+            if (content == null || viewport.x <= 0 || viewport.y <= 0 || bounds.width <= 0 || bounds.height <= 0) return;
             if (safeArea == null) safeArea = GetComponent<RectTransform>();
-            Track(safeArea); Track(content);
-            safeArea.anchorMin = new Vector2(bounds.xMin / viewport.x, bounds.yMin / viewport.y);
-            safeArea.anchorMax = new Vector2(bounds.xMax / viewport.x, bounds.yMax / viewport.y);
-            safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
-            float scale = Mathf.Min(safeArea.rect.width / 1600f, safeArea.rect.height / 900f);
-            if (scale <= 0) return;
-            if (!initialized) InitializeLayout();
-            content.anchorMin = content.anchorMax = content.pivot = Vector2.one * .5f;
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = safeArea.rect.size / scale;
-            content.localScale = Vector3.one * scale;
+            var parent = safeArea.parent as RectTransform;
+            if (parent == null || parent.rect.width <= 0 || parent.rect.height <= 0) return;
+            // Simulator dimensions are settled during rendering, not between Editor updates.
+            if (!initialized || bounds != lastBounds || viewport != lastViewport || parent.rect.size != lastParentSize)
+            {
+                Track(safeArea); Track(content);
+                safeArea.anchorMin = new Vector2(bounds.xMin / viewport.x, bounds.yMin / viewport.y);
+                safeArea.anchorMax = new Vector2(bounds.xMax / viewport.x, bounds.yMax / viewport.y);
+                safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
+                float scale = Mathf.Min(safeArea.rect.width / 1600f, safeArea.rect.height / 900f);
+                if (scale <= 0) return;
+                if (!initialized) InitializeLayout();
+                content.anchorMin = content.anchorMax = content.pivot = Vector2.one * .5f;
+                content.anchoredPosition = Vector2.zero;
+                content.sizeDelta = safeArea.rect.size / scale;
+                content.localScale = Vector3.one * scale;
+                lastBounds = bounds; lastViewport = viewport; lastParentSize = parent.rect.size;
+            }
             for (int i = 0; i < backgrounds.Count; i++)
             {
                 var background = backgrounds[i];

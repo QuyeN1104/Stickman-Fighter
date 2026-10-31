@@ -59,3 +59,11 @@ Two demonstration attempts were discarded: one had headless focus suspension; an
 Android SDK/APK work remains explicitly deferred. The source listening sequence and conservative peak bound are automated evidence, not subjective listening approval. Three-user usability and physical-device acceptance still require the [human review protocol](USER_PLAYTEST.md).
 
 The ten-minute mixed Editor session completed in 600.24 seconds, with 594 frame samples, 593 ownership/pool audits and a successful saved-loadout reload. [Summary](../../output/m6-m10/soak-summary.json), [raw data](../../output/m6-m10/soak-frames.csv). The throttled Editor did not meet provisional frame-time targets; these results do not close the Android performance gate.
+
+## Simulator Edit Mode preview fix (2026-10-31)
+
+The reported session loaded StickmanPrototype and UIReview, with one active Canvas; the archived OfflineGame scene was not loaded. The preview previously rewrote RectTransforms on every Editor update, outside the simulator's render timing. It now fits in `Canvas.preWillRenderCanvases`, uses the simulator-aware `UnityEngine.Device.Screen` values, and skips geometry writes when viewport, safe area and parent size are unchanged. Temporary empty dimensions are ignored. Initial enable and scene save request one repaint; no continuous Editor update callback remains.
+
+Unity's [6000.3 simulator source](https://github.com/Unity-Technologies/UnityCsReference/blob/6000.3/Modules/DeviceSimulatorEditor/SimulatorWindow.cs) applies screen changes during repaint before rendering; [Device.Screen](https://github.com/Unity-Technologies/UnityCsReference/blob/6000.3/Runtime/Export/Device/Screen.cs) reads the simulation shim.
+
+Compilation and static scene ownership/safe-area checks passed. All five focused `UiPreviewTests` passed under the user's existing explicit test authorization, including unchanged geometry, resize, empty safe area and preview restoration. Source scenes, user prefab overrides and gameplay logic were preserved. Continuous visual switching/rotation in the Simulator and physical-device behavior remain unverified; the previously packaged review archive predates this fix.
