@@ -544,19 +544,7 @@ public sealed class StickmanController : MonoBehaviour
         momentum = Mathf.Lerp(momentum, grounded ? accelerationX : 0f, 1f - Mathf.Exp(-12f * dt));
         contactCompression = Mathf.MoveTowards(contactCompression, 0f, dt * 8f);
         turnBlend = Mathf.MoveTowards(turnBlend, 0f, dt * 5f);
-        bool redirect = Mathf.Abs(move) > 0.01f && Mathf.Sign(move) != Mathf.Sign(visual.localScale.x)
-            && velocity.x * move >= 0f;
-        turnPreparation = Mathf.MoveTowards(turnPreparation, redirect ? 1f : 0f, dt * 14f);
-        float turnKneeLimit = 20f + Mathf.Abs(leftFoot.y - rightFoot.y) * 180f;
-        bool turnSupport = (!stepping || stepTime / stepDuration <= 0.15f || stepTime / stepDuration >= 0.85f)
-            && Mathf.Abs(Mathf.DeltaAngle(0f, leftKnee.localEulerAngles.z)) < turnKneeLimit
-            && Mathf.Abs(Mathf.DeltaAngle(0f, rightKnee.localEulerAngles.z)) < turnKneeLimit;
-        if (redirect && actionTime <= 0f && grounded && jumpWindup <= 0f && !landingPending
-            && landingTime < landingDuration * 0.5f && turnPreparation >= 0.8f && turnSupport)
-        {
-            ChangeFacing(Mathf.Sign(move));
-            turnBlend = 1f;
-        }
+        UpdateFacing(dt);
         leftLeg.localPosition = Vector3.Lerp(leftLeg.localPosition, leftHipRest, blend);
         rightLeg.localPosition = Vector3.Lerp(rightLeg.localPosition, rightHipRest, blend);
         landingTime = Mathf.Max(0f, landingTime - dt);
@@ -799,6 +787,16 @@ public sealed class StickmanController : MonoBehaviour
     {
         return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, peak, t))
             * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hold, end, t)));
+    }
+
+    private void UpdateFacing(float dt)
+    {
+        bool redirect = Mathf.Abs(move) > 0.01f && Mathf.Sign(move) != Mathf.Sign(visual.localScale.x);
+        turnPreparation = Mathf.MoveTowards(turnPreparation, redirect ? 1f : 0f, dt * 14f);
+        // Facing follows intent; velocity and planted-foot animation must not reject a turn.
+        if (!redirect || actionTime > 0f) return;
+        ChangeFacing(Mathf.Sign(move));
+        turnBlend = 1f;
     }
 
     private void ChangeFacing(float facing)
