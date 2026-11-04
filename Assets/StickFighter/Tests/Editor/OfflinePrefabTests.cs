@@ -19,7 +19,7 @@ namespace StickFighter.Tests
             Assert.That(controller, Is.Not.Null);
             var fields = new SerializedObject(controller);
             Assert.That(fields.FindProperty("externalControl").boolValue, Is.True);
-            Assert.That(fields.FindProperty("moveSpeed").floatValue, Is.EqualTo(6f));
+            Assert.That(fields.FindProperty("moveSpeed").floatValue, Is.EqualTo(2.4f));
             Assert.That(fields.FindProperty("jumpSpeed").floatValue, Is.EqualTo(11f));
         }
 

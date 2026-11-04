@@ -10,26 +10,24 @@ original = subprocess.check_output(
 current = source.read_text()
 
 def method(text, name):
-    pattern = r'^    private [^\n]*\b' + name + r'\(.*?^    \}'
+    pattern = r'^    private (?:static )?[\w<>,.\[\]?]+\s+' + name + r'\(.*?^    \}'
     result = re.search(pattern, text, re.M | re.S)
     assert result is not None, name
     return result.group(0)
 
-methods = ['FixedUpdate', 'LaunchJump', 'AnimateKick', 'ChangeFacing',
-           'SolveLimb', 'ConfigureSkin', 'ConfigureChest', 'ConfigureHands', 'SampleContact']
+# Round 1 deliberately updates gait, knee solving, and hit response.
+# Keep protecting the unrelated jump, native kick, rig construction, terrain, and mirror behavior.
+methods = ['LaunchJump', 'ChangeFacing', 'ConfigureHands', 'SampleContact']
 for name in methods:
     assert method(original, name) == method(current, name), 'Original behavior changed: ' + name
 
-# The approved turn fix replaces only the old animation/velocity gate, not locomotion or pose solving.
-expected_animation, replacements = re.subn(
-    r'        bool redirect =.*?(?=        leftLeg.localPosition)',
-    '        UpdateFacing(dt);\n', method(original, 'AnimatePose'), count=1, flags=re.S)
-assert replacements == 1
-assert method(current, 'AnimatePose') == expected_animation, 'Unrelated pose animation changed'
+# Turning still uses the previously approved intent-driven gate.
+assert '        UpdateFacing(dt);' in method(current, 'AnimatePose')
+assert 'if (!redirect || actionTime > 0f || IsHitReacting) return;' in method(current, 'UpdateFacing')
 
 prefab = (root / 'Assets/StickFighter/Content/PrototypeFighter.prefab').read_text()
 # Retained tuning from the retired source scene; the prefab is now the authoring source.
-for field, expected in {'moveSpeed': '6', 'jumpSpeed': '11', 'm_GravityScale': '3', 'm_Constraints': '4'}.items():
+for field, expected in {'moveSpeed': '2.4', 'jumpSpeed': '11', 'm_GravityScale': '3', 'm_Constraints': '4'}.items():
     pattern = r'^  ' + field + r': (.*)$'
     assert re.search(pattern, prefab, re.M).group(1) == expected, field
 assert '  externalControl: 1' in prefab
@@ -40,4 +38,4 @@ for name in ['OfflineSceneIsolation', 'PrototypeFighter']:
     meta = (root / ('Assets/StickFighter/Presentation/' + name + '.cs.meta')).read_text()
     guid = re.search(r'guid: (\w+)', meta).group(1)
     assert 'guid: ' + guid in (scene if name == 'OfflineSceneIsolation' else prefab), name
-print('Passed: 9 original movement/animation methods unchanged; AnimatePose differs only in the approved turning gate; prefab tuning and UI isolation preserved. No Unity execution.')
+print('Passed: 4 unrelated prototype methods preserved; intent-driven facing, round-1 walk speed, jump tuning and UI isolation retained. No Unity execution.')

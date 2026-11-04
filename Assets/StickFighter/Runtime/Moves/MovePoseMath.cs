@@ -25,6 +25,31 @@ namespace StickFighter
             Leg(angles, points, 9, JointId.RightHip, JointId.RightKnee, 1);
         }
 
+        public static void Evaluate(float[] angles, Vector2[] points, FighterProportions proportions)
+        {
+            if (proportions == null) { Evaluate(angles, points); return; }
+            float spine = angles[(int)JointId.Spine];
+            points[6] = Vector2.zero;
+            points[1] = Rotate(new Vector2(0f, proportions.Torso * .82f), spine);
+            points[0] = Rotate(new Vector2(0f, proportions.Torso + .02f), spine)
+                + Rotate(new Vector2(0f, proportions.Head * .5f), spine + angles[(int)JointId.Neck]);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                bool left = side < 0;
+                int arm = left ? 2 : 4, leg = left ? 7 : 9;
+                float shoulder = spine + angles[(int)(left ? JointId.LeftShoulder : JointId.RightShoulder)];
+                points[arm] = points[1] + Rotate(new Vector2(side * .06f, 0), spine)
+                    + Rotate(Vector2.down * proportions.UpperArm, shoulder);
+                points[arm + 1] = points[arm] + Rotate(Vector2.down * (proportions.Forearm + FighterProportions.HandLength),
+                    shoulder + angles[(int)(left ? JointId.LeftElbow : JointId.RightElbow)]);
+                float hip = Mathf.Clamp(angles[(int)(left ? JointId.LeftHip : JointId.RightHip)],
+                    -proportions.HipRotationLimit, proportions.HipRotationLimit);
+                points[leg] = new Vector2(side * .07f, 0) + Rotate(Vector2.down * proportions.Thigh, hip);
+                points[leg + 1] = points[leg] + Rotate(Vector2.down * proportions.Shin,
+                    hip + angles[(int)(left ? JointId.LeftKnee : JointId.RightKnee)]);
+            }
+        }
+
         private static void Arm(float[] angles, Vector2[] points, int index, JointId upper, JointId lower, int side, float spine)
         {
             float rotation = spine + angles[(int)upper];
@@ -40,14 +65,14 @@ namespace StickFighter
         }
 
         public static void SolveTwoBone(Vector2 root, Vector2 target, Vector2 restUpper, Vector2 restLower,
-            float parentAngle, JointId upperJoint, JointId lowerJoint, float[] angles)
+            float parentAngle, JointId upperJoint, JointId lowerJoint, float[] angles, FighterProportions proportions = null)
         {
             float a = restUpper.magnitude, b = restLower.magnitude;
             Vector2 delta = target - root;
             float distance = Mathf.Clamp(delta.magnitude, Mathf.Abs(a - b) + .0001f, a + b - .0001f);
             float direction = delta.sqrMagnitude < .000001f ? -90 : Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
             float spread = Mathf.Acos(Mathf.Clamp((a * a + distance * distance - b * b) / (2 * a * distance), -1, 1)) * Mathf.Rad2Deg;
-            Vector2 upperLimits = JointLimits.Get(upperJoint), lowerLimits = JointLimits.Get(lowerJoint);
+            Vector2 upperLimits = JointLimits.Get(upperJoint, proportions), lowerLimits = JointLimits.Get(lowerJoint, proportions);
             float bestScore = float.PositiveInfinity, bestUpper = 0, bestLower = 0;
             for (int sign = -1; sign <= 1; sign += 2)
             {

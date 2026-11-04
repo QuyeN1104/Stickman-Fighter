@@ -26,15 +26,27 @@ namespace StickFighter
         private GameFeedback feedback;
         private PrototypeFighter player, opponent;
         private MoveDefinition slotA, slotB, testMove, pendingDraft;
-        private string equippedA, equippedB, current = "Home", background = "Home", beforeSettings = "Home", settingsBackground = "Home";
+        private readonly MoveDefinition[] gestureMoves = new MoveDefinition[SkillLoadout.Count];
+        private readonly List<CombatControls> combatControls = new List<CombatControls>();
+        private string[] bindingIds;
+        private readonly MoveDefinition[] guardLoadouts = new MoveDefinition[SkillLoadout.GuardCount];
+        private string[] guardIds;
+        private MoveSavePanel savePanel;
+        private MoveManagementPanel managementPanel;
+        private string[] managementSkills, managementGuards;
+        private MoveDefinition editorSavedVersion;
+        private CombatTimeEffects timeEffects;
+        private CombatExchange exchange;
+        private bool knockoutPending, touchGuardHeld, keyboardGuardHeld;
+        private SkillGesture heldGuardDirection;
+        private SkillBindingsPanel bindingPanel;
+        private FighterProportions proportions;
+        private string current = "Home", background = "Home", beforeSettings = "Home", settingsBackground = "Home";
         private bool matchActive, training, paused, ended, leftHeld, rightHeld, jumpHeld, physicsFaulted;
         private float aiDelay, matchTime, noticeUntil;
         private RenderTexture arenaTexture;
         private RectTransform arenaViewport;
-        private Vector2 playerHealthSize, enemyHealthSize, dummyHealthSize;
-        private RectTransform playerHealthFill, enemyHealthFill, dummyHealthFill;
-        private TextMeshProUGUI clockLabel;
-        private int displayedSecond = -1;
+        private Camera uiDisplayCamera;
 
         public void Configure(GameObject[] screenObjects, Transform world, Camera camera, Sprite shape, Sprite headShape, GameObject prototype, TextMeshProUGUI noticeLabel)
         {
@@ -49,7 +61,11 @@ namespace StickFighter
 
         private void Start()
         {
-            Time.timeScale = 1;
+            EnsureDisplayCamera();
+            timeEffects = gameObject.AddComponent<CombatTimeEffects>();
+            exchange = gameObject.AddComponent<CombatExchange>();
+            exchange.ContactResolved += point => timeEffects.Hit();
+            timeEffects.ResetRound();
             if (Application.isMobilePlatform)
             {
                 Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = false;
@@ -78,16 +94,25 @@ namespace StickFighter
                 }
             }
             editor = gameObject.AddComponent<MoveEditorController>();
+            proportions = prototypePrefab.GetComponent<StickmanController>().Proportions.Copy();
+            proportions.Validate();
+            editor.SetProportions(proportions);
+            var guardProfile = prototypePrefab.GetComponent<PrototypeFighter>().GuardProfileSettings;
+            editor.SetGuardSettings(guardProfile);
             editor.Initialize(views["SimpleEditor"].transform);
-            editor.Open(slotA);
+            LoadEditorMove(slotA);
             editor.TestRequested += TestDraft;
             editor.SaveRequested += OpenSave;
             editor.BackRequested += LeaveEditor;
             editor.Feedback += cue => feedback.Cue(cue);
             libraryView = gameObject.AddComponent<MoveLibraryController>();
+            libraryView.SetProportions(proportions);
+            libraryView.SetGuardSettings(guardProfile);
             libraryView.Initialize(views["Library"].transform);
             libraryView.EditRequested += NewDraft;
-            libraryView.EquipRequested += Equip;
+            libraryView.AssignRequested += move => OpenMoveAction(MoveManagementAction.Assign, move);
+            libraryView.CopyRequested += move => OpenMoveAction(MoveManagementAction.Copy, move);
+            libraryView.DeleteRequested += move => OpenMoveAction(MoveManagementAction.Delete, move);
             libraryView.Feedback += cue => feedback.Cue(cue);
             BindTemplates();
             BindDialogs();
@@ -95,13 +120,24 @@ namespace StickFighter
             SetupArenaView("Training");
             SetupArenaView("Battle");
             foreach (string id in new[] { "Training", "Battle" }) BindCombat(id);
-            playerHealthSize = AlignHealth("Battle", "PlayerHealthFill", "PlayerHealthTrack");
-            enemyHealthSize = AlignHealth("Battle", "OpponentHealthFill", "OpponentHealthTrack");
-            dummyHealthSize = AlignHealth("Training", "DummyHealthFill", "DummyHealthTrack");
-            playerHealthFill = Find(views["Battle"].transform, "PlayerHealthFill").GetComponent<RectTransform>();
-            enemyHealthFill = Find(views["Battle"].transform, "OpponentHealthFill").GetComponent<RectTransform>();
-            dummyHealthFill = Find(views["Training"].transform, "DummyHealthFill").GetComponent<RectTransform>();
-            clockLabel = Find(views["Battle"].transform, "Text 00:48").GetComponent<TextMeshProUGUI>();
+            var bindingTemplate = Find(views["Battle"].transform, "Button A  /  JAB").GetComponentInChildren<TextMeshProUGUI>();
+            bindingPanel = gameObject.AddComponent<SkillBindingsPanel>();
+            var modalRoot = views["Battle"].transform.parent;
+            bindingPanel.Initialize(modalRoot, bindingTemplate.font,
+                Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Image>().sprite,
+                index => gestureMoves[index].name, direction => guardLoadouts[direction].name, SaveBinding);
+            savePanel = gameObject.AddComponent<MoveSavePanel>();
+            savePanel.Initialize(modalRoot, views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true),
+                Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Image>().sprite, SaveDraft);
+            managementPanel = gameObject.AddComponent<MoveManagementPanel>();
+            managementPanel.Initialize(modalRoot, views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true),
+                Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Image>().sprite, ApplyMoveAction);
+            var loadoutPanel = views["Library"].transform.Find("TrainingLoadout");
+            foreach (string oldSlot in new[] { "SlotA", "SlotB", "Text A  ·  Quick jab", "Text B  ·  Front kick" })
+                loadoutPanel.Find(oldSlot).gameObject.SetActive(false);
+            var bindingButton = GameplayUi.Button(loadoutPanel, "Button GESTURE BINDINGS",
+                "SET A-C / D GUARD", 264, 20, 724, 70, bindingTemplate.font, GameplayUi.Yellow);
+            bindingButton.onClick.AddListener(OpenBindings);
             Relabel();
             var noticePanel = (RectTransform)notice.transform.parent;
             noticePanel.anchorMin = noticePanel.anchorMax = new Vector2(.5f, 0);
@@ -116,22 +152,32 @@ namespace StickFighter
 
         private void ReloadLibrary()
         {
-            slotA = MoveFactory.Punch();
-            slotB = MoveFactory.Kick();
-            library.Clear();
-            library.AddRange(store.LoadAll(out var warning));
+            library.Clear(); library.AddRange(store.LoadAll(out var warning));
             if (warning != null) Notify(warning, true);
-            var loadout = store.LoadLoadout(out warning);
-            equippedA = loadout[0]; equippedB = loadout[1];
-            if (equippedA != null && store.TryLoad(equippedA, out var a, out var errorA)) slotA = a;
-            if (equippedB != null && store.TryLoad(equippedB, out var b, out var errorB)) slotB = b;
+            bindingIds = store.LoadGestureBindings(out warning, out guardIds);
             if (warning != null) Notify(warning, true);
+            for (int i = 0; i < gestureMoves.Length; i++)
+            {
+                if (store.TryResolveBinding(bindingIds[i], out var move, out _)) gestureMoves[i] = move;
+                else { bindingIds[i] = SkillLoadout.DefaultId(i); gestureMoves[i] = SkillLoadout.Builtin(bindingIds[i]); }
+            }
+            for (int i = 0; i < guardLoadouts.Length; i++)
+            {
+                if (store.TryResolveBinding(guardIds[i], out var guard, out _) && guard.kind == MoveKind.Guard) guardLoadouts[i] = guard;
+                else { guardIds[i] = SkillLoadout.DefaultGuardId(i); guardLoadouts[i] = SkillLoadout.Builtin(guardIds[i]); }
+            }
+            slotA = gestureMoves[0]; slotB = gestureMoves[5];
+            foreach (var controls in combatControls) controls.Refresh();
         }
 
         private void BindTemplates()
         {
-            BindAt("Templates", "STRAIGHT PUNCH/Content/Button MAKE IT MINE  >", () => NewDraft(MoveFactory.Punch()));
-            BindAt("Templates", "FRONT KICK/Content/Button MAKE IT MINE  >", () => NewDraft(MoveFactory.Kick()));
+            var screen = views["Templates"];
+            var source = Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Button>();
+            var creation = screen.AddComponent<MoveCreationView>();
+            creation.Initialize(screen.transform, source.GetComponentInChildren<TextMeshProUGUI>(true).font,
+                source.GetComponent<Image>().sprite, proportions,
+                kind => NewDraft(MoveFactory.CreateDefault(kind)), () => Navigate("Back"));
         }
 
         private void NewDraft(MoveDefinition move)
@@ -149,12 +195,18 @@ namespace StickFighter
         {
             try
             {
-                editor.Open(move);
+                LoadEditorMove(move);
                 testMove = null;
                 Navigate("SimpleEditor");
             }
             catch (ArgumentException exception) { Notify(exception.Message, true); }
             catch (InvalidOperationException exception) { Notify(exception.Message, true); }
+        }
+
+        private void LoadEditorMove(MoveDefinition move)
+        {
+            editor.Open(move);
+            editorSavedVersion = store.TryLoad(move.id, out _, out _) ? MoveFactory.Clone(move) : null;
         }
 
         private void BindDialogs()
@@ -170,7 +222,7 @@ namespace StickFighter
                     pendingDraft = null;
                     OpenDraft(next);
                 }
-                else { editor.Open(slotA); Show("Templates"); }
+                else { LoadEditorMove(slotA); Show("Templates"); }
             });
             Bind("UnsavedDialog", "Button KEEP EDITING", () => { pendingDraft = null; Show("SimpleEditor"); });
             Bind("Pause", "Button RESUME PREVIEW", Resume);
@@ -198,6 +250,33 @@ namespace StickFighter
             mute.onValueChanged.AddListener(value => feedback.Muted = value);
             shake.onValueChanged.AddListener(value => feedback.Shake = value);
             reduced.onValueChanged.AddListener(value => feedback.ReducedMotion = value);
+        }
+
+        private void EnsureDisplayCamera()
+        {
+            if (uiDisplayCamera != null) return;
+            var canvas = GetComponent<Canvas>();
+            int displayIndex = canvas != null ? canvas.targetDisplay : 0;
+            foreach (var existing in Camera.allCameras)
+            {
+                if (existing == arenaCamera || existing.gameObject.scene != gameObject.scene
+                    || existing.targetTexture != null || existing.targetDisplay != displayIndex
+                    || arena != null && existing.transform.IsChildOf(arena)) continue;
+                uiDisplayCamera = existing;
+                return;
+            }
+            var display = new GameObject("UI Display Camera");
+            display.transform.SetParent(transform, false);
+            uiDisplayCamera = display.AddComponent<Camera>();
+            // The arena renders to a texture and is disabled in menus. Keep the UI display alive separately.
+            uiDisplayCamera.clearFlags = CameraClearFlags.SolidColor;
+            uiDisplayCamera.backgroundColor = GameplayUi.Mist;
+            uiDisplayCamera.cullingMask = 0;
+            uiDisplayCamera.depth = -1000f;
+            uiDisplayCamera.orthographic = true;
+            uiDisplayCamera.allowHDR = false;
+            uiDisplayCamera.allowMSAA = false;
+            uiDisplayCamera.targetDisplay = displayIndex;
         }
 
         private void SetupArenaView(string id)
@@ -240,13 +319,29 @@ namespace StickFighter
                 if (value && CanPlay) player.Jump();
             };
             Bind(id, "Button JUMP", () => { });
-            Bind(id, "Button A  /  JAB", () => Attack(0));
-            Bind(id, "Button B  /  KICK", () => Attack(1));
+            var controls = root.gameObject.AddComponent<CombatControls>();
+            controls.Initialize(root, Attack, OnTouchGuard,
+                OpenBindings, (button, gesture) => button == 0 && gesture == SkillGesture.Tap && testMove != null
+                    ? testMove.name : gestureMoves[SkillLoadout.Index(button, gesture)].name,
+                gesture => guardLoadouts[(int)gesture].name);
+            combatControls.Add(controls);
             if (id == "Training") Bind(id, "Button RESET", ResetMatch);
             else Find(root, "Button PREVIEW RESULT").gameObject.SetActive(false);
         }
 
-        private bool CanPlay => matchActive && !paused && !ended && player != null;
+        private bool CanPlay => matchActive && !paused && !ended && !knockoutPending && player != null;
+
+        private void OnTouchGuard(bool held, SkillGesture direction)
+        {
+            touchGuardHeld = held; heldGuardDirection = direction;
+            ApplyGuardInput();
+        }
+        private void ApplyGuardInput()
+        {
+            if (player == null) return;
+            bool held = CanPlay && (touchGuardHeld || keyboardGuardHeld);
+            player.SetGuardHeld(held, held ? guardLoadouts[(int)(touchGuardHeld ? heldGuardDirection : SkillGesture.Tap)] : null);
+        }
 
         public void Navigate(string destination)
         {
@@ -310,26 +405,45 @@ namespace StickFighter
 
         private void OpenSave()
         {
-            views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true).text = editor.Snapshot().name;
-            Show("SaveDialog");
+            if (!TrySnapshot(out var move)) return;
+            Show("SimpleEditor");
+            savePanel.Open(move, editorSavedVersion != null);
+        }
+
+        private bool TrySnapshot(out MoveDefinition move)
+        {
+            try { move = editor.Snapshot(); return true; }
+            catch (InvalidOperationException exception) { Notify(exception.Message, true); }
+            catch (ArgumentException exception) { Notify(exception.Message, true); }
+            move = null; return false;
         }
 
         private void SaveDraft()
         {
-            var move = editor.Snapshot();
-            move.name = views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true).text.Trim();
-            var existing = library.Find(item => item.id == move.id);
-            if (existing != null && existing.name != move.name) move.id = Guid.NewGuid().ToString("N");
-            if (!store.Save(move, out var error))
+            if (!TrySnapshot(out var move)) return;
+            move.name = savePanel.IsOpen ? savePanel.MoveName : views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true).text.Trim();
+            var selection = savePanel.IsOpen ? savePanel.Selection : new bool[SkillLoadout.TotalCount];
+            if (!SkillLoadout.ApplySelection(move.id, move.kind, selection, bindingIds, guardIds, out var nextSkills, out var nextGuards))
+            { savePanel.Error("Choose Guard moves only for guard directions."); return; }
+            if (move.kind != MoveKind.Guard && Array.Exists(nextGuards, id => id == move.id))
+            { savePanel.Error("This move is assigned to D. Reassign those guard slots before changing its type."); return; }
+            string error;
+            bool saved = editorSavedVersion == null ? store.Create(move, out error) : store.Update(editorSavedVersion, move, out error);
+            if (!saved)
             {
-                Show("SaveError"); Notify(error, true); return;
+                if (savePanel.IsOpen) savePanel.Error(error);
+                else { Show("SaveError"); Notify(error, true); }
+                return;
             }
             editor.Open(move);
-            ReloadLibrary();
-            feedback.Cue("save");
-            RefreshLibrary();
+            editorSavedVersion = MoveFactory.Clone(move);
+            bool hasSelection = Array.Exists(selection, value => value);
+            bool assigned = !hasSelection || store.SaveGestureBindings(nextSkills, nextGuards, out error);
+            ReloadLibrary(); RefreshLibrary(move.id); RefreshCombatLabels();
+            if (!assigned) { savePanel.Error("Move saved; controls unchanged. " + error); return; }
+            savePanel.Close(); feedback.Cue("save");
             Show("Library");
-            Notify("Saved " + move.name);
+            Notify("Saved " + move.name + (hasSelection ? " and selected combinations." : "."));
         }
 
         private void LeaveEditor()
@@ -341,22 +455,71 @@ namespace StickFighter
 
         private void TestDraft()
         {
-            testMove = editor.Snapshot();
+            if (!TrySnapshot(out testMove)) return;
             StartMatch(true);
         }
 
-        private void Equip(MoveDefinition move, int slot)
+        private void OpenMoveAction(MoveManagementAction action, MoveDefinition move)
         {
-            string a = slot == 0 ? move.id : equippedA, b = slot == 1 ? move.id : equippedB;
-            if (!store.SaveLoadout(a, b, out var error)) { Notify(error, true); return; }
-            equippedA = a; equippedB = b;
-            if (slot == 0) slotA = MoveFactory.Clone(move); else slotB = MoveFactory.Clone(move);
-            feedback.Cue("equip"); RefreshLibrary(); Notify("Equipped " + move.name + " in " + (slot == 0 ? "A" : "B"));
+            ReloadLibrary(); RefreshLibrary(move.id);
+            if (!store.TryLoad(move.id, out var current, out var error)
+                || JsonUtility.ToJson(current) != JsonUtility.ToJson(move))
+            { Notify(error ?? "This move changed. Select it again.", true); return; }
+            managementSkills = (string[])bindingIds.Clone();
+            managementGuards = (string[])guardIds.Clone();
+            managementPanel.Open(action, current, library, managementSkills, managementGuards);
         }
 
-        private void RefreshLibrary()
+        private bool ApplyMoveAction(MoveManagementAction action, MoveDefinition move, string name, bool[] selection)
         {
-            libraryView.Refresh(library, slotA.name, slotB.name);
+            string error; string focus = move.id; bool success;
+            if (action == MoveManagementAction.Assign)
+                success = store.Assign(move, selection, managementSkills, managementGuards, out error);
+            else if (action == MoveManagementAction.Copy)
+            {
+                success = store.Copy(move, name, out var copy, out error);
+                if (success) focus = copy.id;
+            }
+            else if (action == MoveManagementAction.Delete)
+            {
+                success = store.Delete(move, out error, managementSkills, managementGuards);
+                focus = null;
+                if (success && testMove != null && testMove.id == move.id) testMove = null;
+            }
+            else { managementPanel.Error("Unknown move action."); return false; }
+            if (!success) { managementPanel.Error(error); return false; }
+            ReloadLibrary(); RefreshLibrary(focus); RefreshCombatLabels();
+            if (player != null) player.SetGuardHeld(false);
+            feedback.Cue(action == MoveManagementAction.Assign ? "equip" : "save");
+            Notify(error ?? (action == MoveManagementAction.Assign ? "Assignments updated."
+                : action == MoveManagementAction.Copy ? "Independent copy created; controls unchanged."
+                : "Move deleted; its controls returned to their defaults."));
+            return true;
+        }
+
+        private void OpenBindings()
+        {
+            if (matchActive && !ended) Pause();
+            bindingPanel.Open(library);
+        }
+
+        private bool SaveBinding(int index, string id)
+        {
+            var next = (string[])bindingIds.Clone();
+            var guards = (string[])guardIds.Clone();
+            if (index >= SkillLoadout.Count && index < SkillLoadout.TotalCount) guards[index - SkillLoadout.Count] = id;
+            else if (index >= 0 && index < SkillLoadout.Count) next[index] = id;
+            else return false;
+            if (!store.SaveGestureBindings(next, guards, out var error)) { Notify(error, true); return false; }
+            ReloadLibrary(); RefreshLibrary();
+            if (player != null) player.SetGuardHeld(false);
+            RefreshCombatLabels();
+            return true;
+        }
+
+        private void RefreshLibrary(string focusId = null)
+        {
+            libraryView.Refresh(library, bindingIds, guardIds, focusId);
         }
 
         private void StartMatch(bool practice)
@@ -367,16 +530,17 @@ namespace StickFighter
             arena.gameObject.SetActive(true);
             player = CreateFighter("Player", new Vector2(-1.2f, 1.15f), 1, new Color(.024f, .114f, .286f));
             opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.15f), -1, new Color(1f, .42f, .34f));
+            player.Exchange = opponent.Exchange = exchange;
+            exchange.Clear();
             player.Target = opponent;
             player.PlayerInput = true;
             opponent.Target = player;
             opponent.IsTrainingDummy = practice;
             player.KnockedOut += OnKnockout;
             opponent.KnockedOut += OnKnockout;
-            matchActive = true; paused = ended = false;
+            matchActive = true; paused = ended = knockoutPending = false;
             matchTime = aiDelay = 0;
-            displayedSecond = -1;
-            Time.timeScale = 1;
+            timeEffects.ResetRound();
             feedback.SetContext(true); feedback.SetPaused(false); feedback.Cue("ready");
             Show(practice ? "Training" : "Battle");
             RefreshHealth();
@@ -391,7 +555,12 @@ namespace StickFighter
             var fighter = instance.GetComponent<PrototypeFighter>();
             fighter.Configure(position, facing, color);
             fighter.Feedback += (cue, point) => feedback.Cue(cue, point);
-            fighter.Damaged += victim => feedback.Flash(victim.gameObject);
+            fighter.Damaged += victim =>
+            {
+                feedback.Flash(victim.gameObject);
+                RefreshHealth();
+            };
+            fighter.PhysicalImpact += point => { if (CanPlay) { timeEffects.Hit(); feedback.Cue("hit", point); } };
             fighter.Faulted += (victim, reason) =>
             {
                 physicsFaulted = true;
@@ -404,37 +573,71 @@ namespace StickFighter
 
         private void OnKnockout(PrototypeFighter victim)
         {
-            player.ControlsEnabled = opponent.ControlsEnabled = false;
-            ReleaseControls();
             RefreshHealth();
-            if (training)
-            {
-                Notify("Dummy KO — reset to keep training.");
-                ended = true;
-                return;
-            }
-            ended = true;
-            paused = true;
+            if (knockoutPending) return;
+            knockoutPending = true;
             ReleaseControls();
-            bool won = victim == opponent;
-            feedback.Cue(won ? "victory" : "defeat");
-            Show(won ? "Results" : "Defeat");
-            Time.timeScale = 0;
+            player.SetCinematic(true); opponent.SetCinematic(true);
+            timeEffects.BeginKnockout();
         }
 
-        private void Attack(int slot)
+        private void FinishKnockout()
         {
-            if (!CanPlay) return;
-            player.Face(opponent.Position.x);
-            player.Attack(slot == 0 ? testMove ?? slotA : slotB);
+            ended = paused = true;
+            timeEffects.SetPaused(true);
+            feedback.SetPaused(true);
+            RefreshHealth();
+            if (training) { Notify("KO — reset the round to train again."); return; }
+            var outcome = RoundResults.Evaluate(player.Health, opponent.Health);
+            bool draw = outcome == RoundOutcome.Draw;
+            bool won = outcome == RoundOutcome.PlayerWon;
+            Find(views["Results"].transform, "Text VICTORY!").GetComponent<TextMeshProUGUI>().text = draw ? "DOUBLE KO / DRAW" : "VICTORY!";
+            Find(views["Results"].transform, "Text YOU  1  :  0  COMPUTER").GetComponent<TextMeshProUGUI>().text
+                = draw ? "BOTH FIGHTERS KNOCKED OUT" : "YOU  1  :  0  COMPUTER";
+            feedback.Cue(draw ? "ko" : won ? "victory" : "defeat");
+            Show(draw || won ? "Results" : "Defeat");
+        }
+
+        private void Attack(int slot, SkillGesture gesture)
+        {
+            if (!CanPlay || slot < 0 || slot >= SkillLoadout.AttackButtons) return;
+            player.Move((rightHeld ? 1 : 0) - (leftHeld ? 1 : 0));
+            int index = SkillLoadout.Index(slot, gesture);
+            bool testingMove = index == 0 && testMove != null;
+            var move = testingMove ? testMove : gestureMoves[index];
+            bool accepted = testingMove || !SkillLoadout.IsBuiltin(bindingIds[index])
+                ? player.AttackAuthored(move) : player.Attack(move);
+            if (!accepted && move.kind == MoveKind.Guard) Notify("Not enough stamina or fighter is recovering.");
         }
 
         private void Update()
         {
             if (notice != null && Time.unscaledTime > noticeUntil) notice.transform.parent.gameObject.SetActive(false);
+            if (managementPanel != null && managementPanel.IsOpen)
+            {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) managementPanel.Close();
+                return;
+            }
+            if (savePanel != null && savePanel.IsOpen)
+            {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) savePanel.Close();
+                return;
+            }
+            if (bindingPanel != null && bindingPanel.IsOpen)
+            {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) bindingPanel.Close();
+                return;
+            }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (CanPlay) Pause(); else Navigate("Back");
+                if (matchActive && !paused && !ended) Pause(); else Navigate("Back");
+            }
+            if (knockoutPending && matchActive && !ended)
+            {
+                RefreshHealth();
+                if (!paused && timeEffects.RoundFinished && !player.IsPlayingAuthoredAttack
+                    && !opponent.IsPlayingAuthoredAttack) FinishKnockout();
+                return;
             }
             if (!CanPlay) return;
             var keyboard = Keyboard.current;
@@ -442,23 +645,23 @@ namespace StickFighter
             bool heldJump = jumpHeld;
             if (keyboard != null)
             {
-                if (keyboard.jKey.wasPressedThisFrame) Attack(0);
-                if (keyboard.kKey.wasPressedThisFrame) Attack(1);
+                if (keyboard.jKey.wasPressedThisFrame) Attack(0, SkillGesture.Tap);
+                if (keyboard.kKey.wasPressedThisFrame) Attack(1, SkillGesture.Tap);
+                if (keyboard.lKey.wasPressedThisFrame) Attack(2, SkillGesture.Tap);
+                bool heldGuard = keyboard.leftShiftKey.isPressed || keyboard.iKey.isPressed;
+                if (heldGuard != keyboardGuardHeld) { keyboardGuardHeld = heldGuard; ApplyGuardInput(); }
             }
             player.SetJumpHeld(heldJump);
             player.Move(axis);
             matchTime += Time.deltaTime;
             if (!training) RunComputer();
             RefreshHealth();
-            if (displayedSecond != (int)matchTime)
-            {
-                displayedSecond = (int)matchTime;
-                clockLabel.text = (displayedSecond / 60).ToString("00") + ":" + (displayedSecond % 60).ToString("00");
-            }
         }
 
         private void LateUpdate()
         {
+            // Project stamina after fighter Updates, including frames with menus or pause.
+            if (matchActive) RefreshHealth();
             if (arenaTexture == null || arenaViewport == null) return;
             Vector2 size = arenaViewport.rect.size;
             float scale = Mathf.Min(1, 2048f / Mathf.Max(size.x, size.y));
@@ -494,10 +697,9 @@ namespace StickFighter
             player.ControlsEnabled = opponent.ControlsEnabled = true;
             physicsFaulted = false;
             Find(views["Pause"].transform, "Button RESUME PREVIEW").GetComponentInChildren<TextMeshProUGUI>().text = "RESUME";
-            ended = paused = false; matchTime = aiDelay = 0;
-            displayedSecond = -1;
+            ended = paused = knockoutPending = false; matchTime = aiDelay = 0;
             ReleaseControls(); feedback.ClearEffects(); feedback.SetPaused(false);
-            Time.timeScale = 1;
+            exchange.Clear(); timeEffects.ResetRound();
             Show(training ? "Training" : "Battle");
             RefreshHealth();
         }
@@ -508,7 +710,7 @@ namespace StickFighter
             paused = true;
             ReleaseControls(); player.CancelInput(); opponent.CancelInput();
             feedback.SetPaused(true);
-            Time.timeScale = 0;
+            exchange.Clear(); timeEffects.SetPaused(true);
             Show("Pause");
         }
 
@@ -517,7 +719,7 @@ namespace StickFighter
             if (!matchActive || ended) { Navigate("Home"); return; }
             if (physicsFaulted) { ResetMatch(); return; }
             paused = false;
-            Time.timeScale = 1;
+            timeEffects.SetPaused(false);
             feedback.SetPaused(false);
             Show(training ? "Training" : "Battle");
         }
@@ -525,8 +727,12 @@ namespace StickFighter
         private void StopMatch()
         {
             ReleaseControls();
-            matchActive = paused = ended = physicsFaulted = false;
-            Time.timeScale = 1;
+            matchActive = paused = ended = physicsFaulted = knockoutPending = false;
+            if (bindingPanel != null) bindingPanel.Close();
+            if (savePanel != null) savePanel.Close();
+            if (managementPanel != null) managementPanel.Close();
+            if (exchange != null) exchange.Clear();
+            if (timeEffects != null) timeEffects.ResetRound();
             if (player != null) { player.CancelInput(); player.gameObject.SetActive(false); Destroy(player.gameObject); }
             if (opponent != null) { opponent.CancelInput(); opponent.gameObject.SetActive(false); Destroy(opponent.gameObject); }
             player = opponent = null;
@@ -536,7 +742,8 @@ namespace StickFighter
 
         private void ReleaseControls()
         {
-            leftHeld = rightHeld = jumpHeld = false;
+            leftHeld = rightHeld = jumpHeld = touchGuardHeld = keyboardGuardHeld = false;
+            foreach (var controls in combatControls) controls.Release();
             foreach (var screen in screens)
                 foreach (var control in screen.GetComponentsInChildren<HeldControl>(true)) control.Release();
         }
@@ -546,48 +753,21 @@ namespace StickFighter
 
         private void OnDestroy()
         {
-            Time.timeScale = 1;
+            if (timeEffects != null) timeEffects.ResetRound();
             if (arenaTexture != null) { arenaTexture.Release(); Destroy(arenaTexture); }
-        }
-
-        private static void Health(RectTransform fill, Vector2 size, int health)
-        {
-            fill.sizeDelta = new Vector2(size.x * health / 100f, size.y);
-        }
-
-        private Vector2 AlignHealth(string id, string fillName, string trackName)
-        {
-            var fill = Find(views[id].transform, fillName).GetComponent<RectTransform>();
-            var track = Find(views[id].transform, trackName).GetComponent<RectTransform>();
-            fill.anchoredPosition = track.anchoredPosition;
-            fill.sizeDelta = track.sizeDelta;
-            return track.sizeDelta;
         }
 
         private void RefreshHealth()
         {
             if (player == null || opponent == null) return;
-            Health(playerHealthFill, playerHealthSize, player.Health);
-            Health(enemyHealthFill, enemyHealthSize, opponent.Health);
-            Health(dummyHealthFill, dummyHealthSize, opponent.Health);
+            string ko = knockoutPending && timeEffects.RevealKnockout
+                ? RoundResults.Evaluate(player.Health, opponent.Health) == RoundOutcome.Draw ? "DOUBLE KO" : "KO" : "";
+            foreach (var controls in combatControls) controls.SetState(player, opponent, timeEffects.Speed, ko, matchTime, CanPlay);
         }
 
         private void RefreshCombatLabels()
         {
-            foreach (string id in new[] { "Training", "Battle" })
-            {
-                foreach (int slot in new[] { 0, 1 })
-                {
-                    string name = slot == 0 ? "Button A  /  JAB" : "Button B  /  KICK";
-                    var text = Find(views[id].transform, name).GetComponentInChildren<TextMeshProUGUI>();
-                    string moveName = slot == 0 ? (training ? testMove ?? slotA : slotA).name : slotB.name;
-                    text.text = (slot == 0 ? "A / " : "B / ") + moveName;
-                    text.enableAutoSizing = true; text.fontSizeMin = 17; text.fontSizeMax = 26;
-                }
-            }
-            Find(views["Training"].transform, "Text Quick jab  /  your training loadout").GetComponent<TextMeshProUGUI>().text
-                = testMove != null ? "Testing draft / " + testMove.name : "Equipped moves / " + slotA.name + " + " + slotB.name;
-            Find(views["Battle"].transform, "Text Quick jab  +  Front kick").GetComponent<TextMeshProUGUI>().text = slotA.name + " + " + slotB.name;
+            foreach (var controls in combatControls) controls.Refresh();
         }
 
         private void Notify(string message, bool error = false)
@@ -603,11 +783,6 @@ namespace StickFighter
         private void Bind(string id, string name, UnityEngine.Events.UnityAction action)
         {
             var button = Find(views[id].transform, name).GetComponent<Button>();
-            button.onClick = new Button.ButtonClickedEvent(); button.onClick.AddListener(action);
-        }
-        private void BindAt(string id, string path, UnityEngine.Events.UnityAction action)
-        {
-            var button = views[id].transform.Find(path).GetComponent<Button>();
             button.onClick = new Button.ButtonClickedEvent(); button.onClick.AddListener(action);
         }
         internal static Transform Find(Transform root, string name)
@@ -631,8 +806,8 @@ namespace StickFighter
                 { "RESUME PREVIEW", "RESUME" }, { "REMATCH PREVIEW", "REMATCH" },
                 { "MOCK ROUND", "ELAPSED" }, { "UI PREVIEW · NO MATCH LOGIC", "VS COMPUTER" },
                 { "Stationary preview · controls show pressed states only", "Move · Jump · Try your equipped moves" },
-                { "Static match layout · timer, health and fighters are sample data", "Touch controls · Keyboard A/D, Space, J/K" },
-                { "Example matchup · no countdown or battle is running", "Use your equipped A/B moves" },
+                { "Static match layout · timer, health and fighters are sample data", "Keyboard A/D, Space, J/K/L/I, SHIFT" },
+                { "Example matchup · no countdown or battle is running", "Use A-C to attack / hold D to guard" },
                 { "UI preview · no simulation is running", "Paused — resume when you are ready" },
                 { "Sample result · no match has been played", "Edit your move or spar again" },
                 { "EXAMPLE RESULT", "MATCH COMPLETE" }, { "PREVIEW SAVE", "SAVE MOVE" },

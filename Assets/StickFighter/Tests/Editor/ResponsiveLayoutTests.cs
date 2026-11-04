@@ -72,6 +72,53 @@ namespace StickFighter.Tests
             Assert.That(root.rect.yMax - region.localPosition.y - region.rect.yMax, Is.EqualTo(210).Within(.001f));
         }
 
+        [TestCase(1600, 900)]
+        [TestCase(2340, 900)]
+        [TestCase(1600, 1200)]
+        public void CombatButtons_WithExplicitAnchors_StayInsideBottomRight(float width, float height)
+        {
+            root.sizeDelta = new Vector2(width, height);
+            for (int i = 0; i < 4; i++)
+            {
+                var button = Region(((char)('A' + i)).ToString(), 0, 0, 145, 110);
+                button.anchorMin = button.anchorMax = button.pivot = new Vector2(1, 0);
+                button.anchoredPosition = new Vector2(i % 2 == 0 ? -185 : -20, i < 2 ? 145 : 20);
+                Vector3 before = button.localPosition;
+                Anchor(button);
+                Assert.That(button.anchorMin, Is.EqualTo(new Vector2(1, 0)));
+                Assert.That(button.anchorMax, Is.EqualTo(new Vector2(1, 0)));
+                Assert.That(Vector3.Distance(button.localPosition, before), Is.LessThan(.001f));
+                Assert.That(RightInset(button), Is.GreaterThanOrEqualTo(20));
+                Assert.That(button.localPosition.x + button.rect.xMin, Is.GreaterThanOrEqualTo(root.rect.xMin));
+                Assert.That(button.localPosition.y + button.rect.yMin, Is.GreaterThanOrEqualTo(root.rect.yMin));
+                Assert.That(button.localPosition.y + button.rect.yMax, Is.LessThanOrEqualTo(root.rect.yMax));
+            }
+        }
+
+        [Test]
+        public void BottomCenterControl_KeepsItsExplicitAnchorAndInset()
+        {
+            var control = Region("Set controls", 0, 0, 280, 50);
+            control.anchorMin = control.anchorMax = control.pivot = new Vector2(.5f, 0);
+            control.anchoredPosition = new Vector2(0, 15);
+            Anchor(control);
+            root.sizeDelta = new Vector2(2340, 1200);
+            Assert.That(control.anchorMin, Is.EqualTo(new Vector2(.5f, 0)));
+            Assert.That(control.anchoredPosition, Is.EqualTo(new Vector2(0, 15)));
+            Assert.That(control.localPosition.y + control.rect.yMin - root.rect.yMin, Is.EqualTo(15).Within(.001f));
+        }
+
+        [Test]
+        public void AnchoringTwice_PreservesAnAlreadyResponsiveRegion()
+        {
+            var region = Region("Fight", 1038, 104, 498, 148);
+            Anchor(region);
+            Vector3 before = region.localPosition;
+            Anchor(region);
+            Assert.That(Vector3.Distance(region.localPosition, before), Is.LessThan(.001f));
+            Assert.That(RightInset(region), Is.EqualTo(64).Within(.001f));
+        }
+
         private RectTransform Region(string name, float x, float y, float width, float height)
         {
             var region = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();

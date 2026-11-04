@@ -78,6 +78,83 @@ namespace StickFighter.Tests
             Assert.DoesNotThrow(() => Call("OnDisable"));
         }
 
+        [TestCase(MoveKind.Punch, false, 76f)]
+        [TestCase(MoveKind.Kick, false, 64f)]
+        [TestCase(MoveKind.Kick, true, 64f)]
+        public void BeginAttack_WithoutATarget_SpendsOnceAndCancellationDoesNotRefund(MoveKind kind, bool custom, float remaining)
+        {
+            PrepareStrikePoints();
+            var move = kind == MoveKind.Punch ? MoveFactory.Punch() : MoveFactory.Kick();
+            if (custom) move.tracks.Find(track => track.joint == JointId.LeftHip).keys[2].angle = 90f;
+            Set("pending", move);
+            fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { kind == MoveKind.Kick });
+            Assert.That(Stamina(), Is.EqualTo(remaining), "A miss must cost the same as a hit.");
+            fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { kind == MoveKind.Kick });
+            Assert.That(Stamina(), Is.EqualTo(remaining), "The same started move must not be charged twice.");
+            fighter.GetType().GetMethod("CancelInput").Invoke(fighter, null);
+            Assert.That(Stamina(), Is.EqualTo(remaining), "Cancelling an executed move must not refund it.");
+        }
+
+        [Test]
+        public void BufferedMove_ReplacedBeforeStarting_OnlyChargesTheMoveThatStarts()
+        {
+            PrepareStrikePoints();
+            Set("pending", MoveFactory.Punch());
+            Set("pending", MoveFactory.Kick());
+            Assert.That(Stamina(), Is.EqualTo(100));
+            fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { true });
+            Assert.That(Stamina(), Is.EqualTo(64));
+        }
+
+        [Test]
+        public void BufferedMove_CancelledBeforeStarting_DoesNotSpend()
+        {
+            Call("OnEnable");
+            Set("pending", MoveFactory.Kick());
+            fighter.GetType().GetMethod("CancelInput").Invoke(fighter, null);
+            fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { true });
+            Assert.That(Stamina(), Is.EqualTo(100));
+        }
+
+        [Test]
+        public void Attack_WithoutEnoughStamina_IsRejectedWithoutSpending()
+        {
+            Call("OnEnable");
+            Set("<Stamina>k__BackingField", 11f);
+            bool accepted = (bool)fighter.GetType().GetMethod("Attack").Invoke(fighter, new object[] { MoveFactory.Punch() });
+            Assert.That(accepted, Is.False);
+            Assert.That(Get("pending"), Is.Null);
+            Assert.That(Stamina(), Is.EqualTo(11));
+        }
+
+        [Test]
+        public void Attack_RejectedByInactiveController_DoesNotSpend()
+        {
+            Call("OnEnable");
+            bool accepted = (bool)fighter.GetType().GetMethod("Attack").Invoke(fighter, new object[] { MoveFactory.Kick() });
+            Assert.That(accepted, Is.False);
+            Assert.That(Get("pending"), Is.Null);
+            Assert.That(Stamina(), Is.EqualTo(100));
+        }
+
+        private float Stamina() => (float)fighter.GetType().GetProperty("Stamina").GetValue(fighter);
+
+        private void PrepareStrikePoints()
+        {
+            Call("OnEnable");
+            foreach (string jointName in new[] { "leftWrist", "rightWrist", "leftKnee", "rightKnee" })
+            {
+                var joint = new GameObject(jointName).transform;
+                joint.SetParent(root.transform, false);
+                controller.GetType().GetField(jointName, Fields).SetValue(controller, joint);
+                if (jointName.EndsWith("Knee"))
+                {
+                    var tip = new GameObject("Tip").transform;
+                    tip.SetParent(joint, false);
+                }
+            }
+        }
+
         private int SubscriptionCount()
         {
             var callback = (Delegate)controller.GetType().GetField("SkillStarted", Fields).GetValue(controller);

@@ -8,7 +8,7 @@ namespace StickFighter
         private static readonly string[] CueNames =
         {
             "select", "back", "confirm", "error", "frame", "play", "save", "equip",
-            "jump", "land", "swing", "hit", "dummy", "ko", "victory", "defeat"
+            "jump", "land", "swing", "hit", "dummy", "victory", "defeat"
         };
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> lastCue = new Dictionary<string, float>();
@@ -113,7 +113,7 @@ namespace StickFighter
             else Debug.LogWarning("Stick Fighter feedback shader missing; audio remains available.", this);
             foreach (var pair in clips)
                 if (pair.Value == null) Debug.LogWarning("Missing feedback clip: " + pair.Key, this);
-            Debug.Assert(voices.Length == 8 && effects.Length == 8 && clips.Count == 16,
+            Debug.Assert(voices.Length == 8 && effects.Length == 8 && clips.Count == CueNames.Length && clips.Count <= 16,
                 "Feedback allocations must stay bounded.", this);
         }
 
@@ -136,7 +136,9 @@ namespace StickFighter
                 case "hurt": clipName = "error"; break;
                 default: clipName = cue; break;
             }
-            if (!clips.TryGetValue(clipName, out var clip)) return;
+            bool knockout = cue == "ko";
+            // KO keeps its visual cue without loading or playing the stretched knockout sound.
+            if (!clips.TryGetValue(clipName, out var clip) && !knockout) return;
             bool combatCue = cue == "jump" || cue == "land" || cue == "swing" || cue == "hit"
                 || cue == "dummy" || cue == "ko" || cue == "step" || cue == "kickswing"
                 || cue == "stronghit" || cue == "hurt";
@@ -145,7 +147,7 @@ namespace StickFighter
                 : cue == "hit" || cue == "dummy" || cue == "stronghit" ? 0.08f : 0.045f;
             if (lastCue.TryGetValue(cue, out float last) && Time.unscaledTime - last < cooldown) return;
             lastCue[cue] = Time.unscaledTime;
-            if (!muted && clip != null)
+            if (!knockout && !muted && clip != null)
             {
                 for (int i = 0; i < voices.Length; i++)
                 {
@@ -154,7 +156,8 @@ namespace StickFighter
                     voice.clip = clip;
                     highStep = cue == "step" ? !highStep : highStep;
                     voice.pitch = cue == "step" ? highStep ? 1.04f : 0.96f
-                        : cue == "kickswing" || cue == "stronghit" ? 0.85f : cue == "hurt" ? 1.3f : 1f;
+                        : cue == "stronghit" ? .78f : cue == "hit" || cue == "dummy" ? .88f
+                        : cue == "swing" || cue == "kickswing" ? 1.08f : cue == "hurt" ? 1.2f : 1f;
                     voiceGains[i] = cue == "step" ? 0.12f : 0.25f;
                     voice.volume = master * sfx * voiceGains[i];
                     voice.Play();
@@ -163,7 +166,7 @@ namespace StickFighter
             }
             if (cue == "hit" || cue == "dummy" || cue == "stronghit" || cue == "ko")
             {
-                SpawnEffect(worldPosition, false, cue == "ko" ? 0.58f : 0.36f);
+                SpawnEffect(worldPosition, false, cue == "ko" ? .34f : .18f);
                 if (shake && !reducedMotion) shakeRemaining = 0.12f;
             }
             else if (cue == "land" || cue == "jump") SpawnEffect(worldPosition, true, 0.3f);
@@ -187,7 +190,7 @@ namespace StickFighter
                 for (int i = 0; i < renderers.Length; i++) tint.colors[i] = renderers[i].color;
                 tints.Add(victim, tint);
             }
-            tint.remaining = 0.12f;
+            tint.remaining = .065f;
             foreach (var renderer in tint.renderers)
                 if (renderer != null) renderer.color = new Color(1f, 0.91f, 0.55f, renderer.color.a);
         }
@@ -249,7 +252,7 @@ namespace StickFighter
             foreach (var effect in effects)
             {
                 if (effect == null || effect.remaining <= 0f) continue;
-                effect.remaining -= Time.deltaTime;
+                effect.remaining -= Time.unscaledDeltaTime;
                 float progress = 1f - Mathf.Clamp01(effect.remaining / effect.duration);
                 effect.line.enabled = effect.remaining > 0f;
                 DrawEffect(effect, progress);
@@ -257,7 +260,7 @@ namespace StickFighter
             foreach (var tint in tints.Values)
             {
                 if (tint.remaining <= 0f) continue;
-                tint.remaining -= Time.deltaTime;
+                tint.remaining -= Time.unscaledDeltaTime;
                 if (tint.remaining <= 0f) RestoreTint(tint);
             }
         }
@@ -269,8 +272,8 @@ namespace StickFighter
             cameraOffset = Vector3.zero;
             if (!Suspended && shake && !reducedMotion && shakeRemaining > 0f)
             {
-                shakeRemaining -= Time.deltaTime;
-                cameraOffset = new Vector3(Mathf.Sin(Time.time * 103f), Mathf.Sin(Time.time * 137f), 0f)
+                shakeRemaining -= Time.unscaledDeltaTime;
+                cameraOffset = new Vector3(Mathf.Sin(Time.unscaledTime * 103f), Mathf.Sin(Time.unscaledTime * 137f), 0f)
                     * (0.025f * Mathf.Clamp01(shakeRemaining / 0.12f));
                 worldCamera.transform.position += cameraOffset;
             }
@@ -286,7 +289,7 @@ namespace StickFighter
             effect.animate = !reducedMotion;
             effect.duration = duration;
             effect.remaining = duration;
-            effect.line.positionCount = puff ? 13 : 11;
+            effect.line.positionCount = puff ? 13 : 25;
             effect.line.enabled = true;
             DrawEffect(effect, 0f);
         }
@@ -300,9 +303,9 @@ namespace StickFighter
             effect.line.startWidth = effect.line.endWidth = Mathf.Lerp(0.055f, 0.01f, progress);
             for (int i = 0; i < effect.line.positionCount; i++)
             {
-                float angle = effect.puff ? Mathf.PI * i / 12f : Mathf.PI * 2f * i / 10f;
+                float angle = effect.puff ? Mathf.PI * i / 12f : Mathf.PI * 2f * i / 24f;
                 float movement = effect.animate ? progress : 0f;
-                float radius = (effect.puff || i % 2 == 0 ? 0.24f : 0.1f) * (1f + movement * 1.5f);
+                float radius = (effect.puff || i % 2 == 0 ? 0.24f : 0.055f) * (1f + movement * 1.5f);
                 var offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * (effect.puff ? 0.4f : 1f)) * radius;
                 effect.line.SetPosition(i, new Vector3(effect.position.x + offset.x,
                     effect.position.y + offset.y + movement * 0.15f, -1f));

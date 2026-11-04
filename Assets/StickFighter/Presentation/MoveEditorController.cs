@@ -47,6 +47,14 @@ namespace StickFighter
         private int frame, selectedHandle = 5, tool = 1, firstFrame;
         private bool playing, looping = true, editing, refreshingInspector;
 
+        private FighterProportions proportions = new FighterProportions();
+        private UnityEngine.UI.Button addFrameButton;
+        private readonly UnityEngine.UI.Button[] typeButtons = new UnityEngine.UI.Button[3];
+        private TextMeshProUGUI guardCostLabel;
+        private GuardSettings guardSettings = new GuardSettings();
+        public void SetProportions(FighterProportions value) { proportions = value ?? new FighterProportions(); }
+        public void SetGuardSettings(GuardSettings value) { guardSettings = value ?? new GuardSettings(); }
+
         public void Initialize(Transform simpleScreen)
         {
             screen = simpleScreen;
@@ -126,6 +134,16 @@ namespace StickFighter
             scrub.Pressed = data => { playing = false; scrubStart = playTime; pointerStart = data.position.x; };
             scrub.Dragged = data => { playTime = Mathf.Clamp(scrubStart + (data.position.x - pointerStart) / 300f * move.duration, 0, move.duration); Draw(playTime); };
             MakeTimeInput(FindText(screen, "Holds 0.12"));
+            frameLabel.enableAutoSizing = true; frameLabel.fontSizeMin = 18; frameLabel.fontSizeMax = 25;
+            addFrameButton = OfflineGameController.Find(screen, "Button + Frame").GetComponent<UnityEngine.UI.Button>();
+            for (int i = 0; i < typeButtons.Length; i++)
+            {
+                var kind = (MoveKind)i;
+                typeButtons[i] = GameplayUi.Button(screen, "Move Type " + kind, kind.ToString().ToUpperInvariant(),
+                    990 + i * 88, 22, 82, 48, titleLabel.font, GameplayUi.Mist);
+                typeButtons[i].onClick.AddListener(() => { if (move != null) Change(() => move.kind = kind); });
+            }
+            guardCostLabel = GameplayUi.Text(screen, "Guard Movement Cost", "", 1160, 628, 405, 60, titleLabel.font, 18);
             for (int i = 0; i < frameButtons.Length; i++)
             {
                 int slot = i;
@@ -142,7 +160,7 @@ namespace StickFighter
 
         public void Open(MoveDefinition definition)
         {
-            string error = MoveValidator.Validate(definition);
+            string error = MoveValidator.Validate(definition, allowLegacyFrames: true);
             if (error != null) throw new ArgumentException(error, nameof(definition));
             var candidate = MoveFactory.Clone(definition);
             var candidateTimes = SynchronizeFrames(candidate);
@@ -190,7 +208,7 @@ namespace StickFighter
                     if (!frameTimes.Contains(key.time)) frameTimes.Add(key.time);
             if (!frameTimes.Contains(definition.duration)) frameTimes.Add(definition.duration);
             frameTimes.Sort();
-            if (frameTimes.Count > MoveValidator.MaxKeysPerTrack)
+            if (frameTimes.Count > MoveValidator.LegacyKeysPerTrack)
                 throw new ArgumentException("This move has too many independent keys for the Simple editor.");
             foreach (var track in definition.tracks)
                 foreach (float time in frameTimes)
@@ -262,10 +280,12 @@ namespace StickFighter
                 bool arm = index == 3 || index == 5;
                 JointId upper = arm ? (side < 0 ? JointId.LeftShoulder : JointId.RightShoulder) : (side < 0 ? JointId.LeftHip : JointId.RightHip);
                 JointId lower = arm ? (side < 0 ? JointId.LeftElbow : JointId.RightElbow) : (side < 0 ? JointId.LeftKnee : JointId.RightKnee);
-                MovePoseMath.SolveTwoBone(arm ? points[1] : Vector2.zero, target,
-                    arm ? new Vector2(side * .22f, -.55f) : new Vector2(side * .15f, -.65f),
-                    arm ? new Vector2(side * .12f, -.5f) : new Vector2(side * .05f, -.65f),
-                    arm ? angles[(int)JointId.Spine] : 0, upper, lower, angles);
+                Vector2 root = arm ? points[1] + MovePoseMath.Rotate(new Vector2(side * .06f, 0), angles[(int)JointId.Spine])
+                    : new Vector2(side * .07f, 0);
+                MovePoseMath.SolveTwoBone(root, target,
+                    Vector2.down * (arm ? proportions.UpperArm : proportions.Thigh),
+                    Vector2.down * (arm ? proportions.Forearm + FighterProportions.HandLength : proportions.Shin),
+                    arm ? angles[(int)JointId.Spine] : 0, upper, lower, angles, proportions);
                 SetAngle(upper, angles[(int)upper]); SetAngle(lower, angles[(int)lower]);
             }
             else
@@ -293,7 +313,7 @@ namespace StickFighter
 
         private Vector2 ParentPoint(int index)
         {
-            if (index == 0) return MovePoseMath.Rotate(new Vector2(0, 1.22f), angles[(int)JointId.Spine]);
+            if (index == 0) return MovePoseMath.Rotate(new Vector2(0, proportions.Torso + .02f), angles[(int)JointId.Spine]);
             if (index == 1 || index == 7 || index == 9) return Vector2.zero;
             if (index == 2 || index == 4) return points[1];
             return points[Mathf.Max(0, index - 1)];
@@ -309,7 +329,7 @@ namespace StickFighter
 
         private void SetAngle(JointId joint, float value)
         {
-            Vector2 limits = JointLimits.Get(joint);
+            Vector2 limits = JointLimits.Get(joint, proportions);
             move.tracks[(int)joint].keys[frame].angle = Mathf.Clamp(value, limits.x, limits.y);
         }
 
@@ -328,7 +348,7 @@ namespace StickFighter
             undo.Add(beforeEdit);
             if (undo.Count > 32) undo.RemoveAt(0);
             redo.Clear();
-            Debug.Assert(MoveValidator.Validate(move) == null, "Editor changes must preserve a valid move snapshot.");
+            Debug.Assert(MoveValidator.Validate(move, allowLegacyFrames: true) == null, "Editor changes must preserve a valid move snapshot.");
             Feedback?.Invoke("frame");
         }
 
@@ -366,8 +386,8 @@ namespace StickFighter
 
         private void AddFrame()
         {
-            // shortcut: Simple editing caps poses at 16; expand when the Advanced timeline ships.
-            if (move == null || times.Count >= 16) { if (hintLabel != null) hintLabel.text = "Simple editor supports up to 16 poses."; return; }
+            if (move == null || times.Count >= MoveValidator.MaxFrames)
+            { if (hintLabel != null) hintLabel.text = "A move supports at most 20 frames."; return; }
             Change(() =>
             {
                 int insertion = Mathf.Min(frame + 1, times.Count - 1);
@@ -426,11 +446,11 @@ namespace StickFighter
         {
             float previousTime = times[Mathf.Max(0, frame - 1)];
             for (int i = 0; i < priorAngles.Length; i++) priorAngles[i] = MoveEvaluator.Sample(move, (JointId)i, previousTime);
-            MovePoseMath.Evaluate(priorAngles, priorPoints);
-            priorDrawing.Draw(priorPoints);
+            MovePoseMath.Evaluate(priorAngles, priorPoints, proportions);
+            priorDrawing.DrawWithProfile(priorPoints, proportions);
             for (int i = 0; i < angles.Length; i++) angles[i] = MoveEvaluator.Sample(move, (JointId)i, time);
-            MovePoseMath.Evaluate(angles, points);
-            drawing.Draw(points);
+            MovePoseMath.Evaluate(angles, points, proportions);
+            drawing.DrawWithProfile(points, proportions);
             for (int i = 0; i < handles.Length; i++) handles[i].anchoredPosition = new Vector2(408, -231) + points[i] * 140;
             clockLabel.text = time.ToString("0.00", CultureInfo.InvariantCulture) + " / " + move.duration.ToString("0.00", CultureInfo.InvariantCulture) + " s";
         }
@@ -440,7 +460,7 @@ namespace StickFighter
             if (move == null) return;
             JointId joint = HandleJoints[selectedHandle];
             float value = move.tracks[(int)joint].keys[frame].angle;
-            Vector2 limits = JointLimits.Get(joint);
+            Vector2 limits = JointLimits.Get(joint, proportions);
             refreshingInspector = true;
             angleSlider.minValue = limits.x; angleSlider.maxValue = limits.y;
             angleSlider.SetValueWithoutNotify(value); angleSlider.interactable = selectedHandle != 6;
@@ -449,7 +469,18 @@ namespace StickFighter
             angleLabel.text = selectedHandle == 6 ? "Fixed" : value.ToString("0") + "°";
             var parent = FindText(screen.Find("Properties"), "Right elbow");
             if (parent != null) parent.text = joint.ToString();
-            frameLabel.text = "Frame " + (frame + 1) + " of " + times.Count;
+            frameLabel.text = "Frame " + (frame + 1) + "/" + times.Count + " (max 20)";
+            if (addFrameButton != null) addFrameButton.interactable = times.Count < MoveValidator.MaxFrames;
+            for (int i = 0; i < typeButtons.Length; i++)
+                if (typeButtons[i] != null) typeButtons[i].GetComponent<UnityEngine.UI.Image>().color = (int)move.kind == i ? GameplayUi.Yellow : GameplayUi.Mist;
+            if (guardCostLabel != null)
+            {
+                float complexity = move.kind == MoveKind.Guard ? GuardRules.Complexity(move, proportions) : 0;
+                guardCostLabel.text = move.kind != MoveKind.Guard ? "" : float.IsInfinity(complexity)
+                    ? "Reduce this move to 20 frames before use." : "ENTRY ~"
+                        + (complexity * guardSettings.StaminaPerUnit).ToString("0.00") + " ST FROM NEUTRAL\nHOLD +"
+                        + GuardRules.HeldRecovery(complexity, guardSettings).ToString("0.00") + " ST/s / HEAD 100%";
+            }
             float hold = frame < times.Count - 1 ? times[frame + 1] - times[frame] : 0;
             timeInput.SetTextWithoutNotify(hold.ToString("0.00", CultureInfo.InvariantCulture));
             timeInput.interactable = frame < times.Count - 1;
@@ -466,7 +497,7 @@ namespace StickFighter
                 frameCaptions[slot].gameObject.SetActive(index < times.Count);
                 if (index >= times.Count) continue;
                 for (int i = 0; i < 12; i++) sample[i] = MoveEvaluator.Sample(move, (JointId)i, times[index]);
-                MovePoseMath.Evaluate(sample, pose); thumbnails[slot].Draw(pose);
+                MovePoseMath.Evaluate(sample, pose, proportions); thumbnails[slot].DrawWithProfile(pose, proportions);
                 frameButtons[slot].transform.parent.Find("Selected Frame").gameObject.SetActive(index == frame);
                 frameCaptions[slot].text = (index + 1) + "  ·  " + times[index].ToString("0.00", CultureInfo.InvariantCulture) + " s";
             }
@@ -562,17 +593,19 @@ namespace StickFighter
                 }
             }
 
-            public void Draw(Vector2[] points)
+            public void Draw(Vector2[] points) { DrawWithProfile(points, null); }
+
+            public void DrawWithProfile(Vector2[] points, FighterProportions profile)
             {
                 for (int i = 0; i < lines.Length; i++)
                 {
                     Vector2 start = origin + points[From[i]] * scale, end = origin + points[To[i]] * scale;
                     Vector2 delta = end - start;
-                    lines[i].anchoredPosition = start; lines[i].sizeDelta = new Vector2(delta.magnitude, scale * .12f);
+                    lines[i].anchoredPosition = start; lines[i].sizeDelta = new Vector2(delta.magnitude, scale * (profile != null ? profile.Width : .12f));
                     lines[i].localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
                 }
                 head.anchoredPosition = origin + points[0] * scale;
-                head.pivot = new Vector2(.5f, .5f); head.sizeDelta = Vector2.one * scale * .48f;
+                head.pivot = new Vector2(.5f, .5f); head.sizeDelta = Vector2.one * scale * (profile != null ? profile.Head : .48f);
             }
 
             private static RectTransform Shape(Transform parent, string name, Color color)

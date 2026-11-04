@@ -229,6 +229,10 @@ namespace StickFighter.UIReview
 
         private static void AnchorRegion(RectTransform region)
         {
+            // Runtime controls already have intentional anchors. Only convert the authored top-left layout.
+            var authoredAnchor = new Vector2(0, 1);
+            if (region.anchorMin != authoredAnchor || region.anchorMax != authoredAnchor) return;
+
             Vector2 size = region.rect.size;
             Vector2 center = region.anchoredPosition + Vector2.Scale(new Vector2(.5f, .5f) - region.pivot, size);
             float x = center.x < 600 ? 0 : center.x > 1000 ? 1 : .5f;

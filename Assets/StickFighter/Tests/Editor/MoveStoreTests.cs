@@ -23,6 +23,89 @@ namespace StickFighter.Tests
         }
 
         [Test]
+        public void FiveGuardBindings_RoundTripAndLegacyApiPreservesDirections()
+        {
+            var skills = new string[20]; var guards = new string[5];
+            for (int i = 0; i < skills.Length; i++) skills[i] = SkillLoadout.DefaultId(i);
+            for (int i = 0; i < guards.Length; i++) guards[i] = SkillLoadout.DefaultGuardId(i);
+            var custom = MoveFactory.Guard(); Assert.That(store.Save(custom, out _), Is.True);
+            guards[4] = custom.id;
+            Assert.That(store.SaveGestureBindings(skills, guards, out var error), Is.True, error);
+            store.LoadGestureBindings(out _, out var restored);
+            CollectionAssert.AreEqual(guards, restored);
+            Assert.That(store.SaveLoadout(null, null, out error), Is.True, error);
+            store.LoadGestureBindings(out _, out restored);
+            Assert.That(restored[4], Is.EqualTo(custom.id));
+            string before = File.ReadAllText(Path.Combine(directory, "loadout.json"));
+            guards[2] = SkillLoadout.Punch;
+            Assert.That(store.SaveGestureBindings(skills, guards, out _), Is.False);
+            Assert.That(File.ReadAllText(Path.Combine(directory, "loadout.json")), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void LegacyReverseKnee_IsAdjustedInMemoryWithoutRewritingSavedFile()
+        {
+            var move = MoveFactory.Kick();
+            move.tracks.Find(track => track.joint == JointId.LeftKnee).keys[1].angle = 80f;
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, move.id + ".json");
+            string original = UnityEngine.JsonUtility.ToJson(move);
+            File.WriteAllText(path, original);
+            Assert.That(store.TryLoad(move.id, out var loaded, out var warning), Is.True);
+            Assert.That(loaded.tracks.Find(track => track.joint == JointId.LeftKnee).keys[1].angle, Is.Zero);
+            Assert.That(warning, Does.Contain("Legacy knee"));
+            Assert.That(MoveValidator.Validate(loaded), Is.Null);
+            Assert.That(File.ReadAllText(path), Is.EqualTo(original));
+        }
+
+        [Test]
+        public void FullLibrary_RejectsFiftyFirstMoveButAllowsUpdatingExistingMove()
+        {
+            MoveDefinition first = null;
+            for (int i = 0; i < 50; i++)
+            {
+                var move = MoveFactory.Punch();
+                if (first == null) first = move;
+                Assert.That(store.Save(move, out var error), Is.True, error);
+            }
+            Assert.That(store.Save(MoveFactory.Kick(), out var reason), Is.False);
+            Assert.That(reason, Does.Contain("50"));
+            first.name = "Updated";
+            Assert.That(store.Save(first, out reason), Is.True, reason);
+        }
+
+        [Test]
+        public void GestureBindings_RoundTripAllTwentyAndDedicatedGuard()
+        {
+            var guard = MoveFactory.Guard();
+            Assert.That(store.Save(guard, out _), Is.True);
+            var ids = new string[SkillLoadout.Count];
+            for (int i = 0; i < ids.Length; i++) ids[i] = SkillLoadout.DefaultId(i);
+            ids[19] = guard.id;
+            Assert.That(store.SaveBindings(ids, guard.id, out var error), Is.True, error);
+            var restored = store.LoadBindings(out _, out var guardId);
+            Assert.That(restored, Is.EqualTo(ids));
+            Assert.That(guardId, Is.EqualTo(guard.id));
+            Assert.That(store.SaveLoadout(null, null, out error), Is.True, error);
+            Assert.That(store.LoadBindings(out _, out guardId)[19], Is.EqualTo(guard.id));
+        }
+
+        [Test]
+        public void LegacyOversizedMove_RemainsReadableAndPreservedButCannotBeEquippedOrSaved()
+        {
+            var move = MoveLimitsTests.Frames(21);
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, move.id + ".json");
+            string original = UnityEngine.JsonUtility.ToJson(move);
+            File.WriteAllText(path, original);
+            Assert.That(store.TryLoad(move.id, out _, out var warning), Is.True);
+            Assert.That(warning, Does.Contain("20 frames"));
+            Assert.That(store.TryResolveBinding(move.id, out _, out _), Is.False);
+            Assert.That(store.Save(move, out _), Is.False);
+            Assert.That(File.ReadAllText(path), Is.EqualTo(original));
+        }
+
+        [Test]
         public void SaveReload_PreservesBothCustomMovesAndLoadout()
         {
             var punch = MoveFactory.Punch();

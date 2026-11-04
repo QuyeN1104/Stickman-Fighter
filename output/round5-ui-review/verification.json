@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "checks": 44,
+  "platform": "Standalone HTML presentation prototype only; no Unity, physics or save execution",
+  "regenMeasured": {
+    "released": 12.181532416502964,
+    "held": 3.9315768784407665
+  },
+  "screenshots": [
+    "preview-bindings.png",
+    "preview-combat.png",
+    "preview-double-ko.png",
+    "preview-editor.png",
+    "preview-guard-switch.png",
+    "preview-impact.png",
+    "preview-knockback.png",
+    "preview-ko.png",
+    "preview-landscape.png",
+    "preview-save-attack.png",
+    "preview-save-guard.png"
+  ]
+}

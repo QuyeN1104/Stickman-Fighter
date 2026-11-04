@@ -213,8 +213,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StickmanController
   controls: {fileID: -944628639613478452, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   externalControl: 1
-  moveSpeed: 6
+  moveSpeed: 2.4
+  moveAcceleration: 10
+  moveDeceleration: 14
   jumpSpeed: 11
+  bodyProportions:
+    thighLength: 0.660776
+    shinLength: 0.660776
+    torsoLength: 0.83
+    upperArmLength: 0.584246
+    forearmLength: 0.460037
+    headDiameter: 0.52
+    limbWidth: 0.18
+    stanceWidth: 0.46
+    hipRotationLimit: 178
   visual: {fileID: 5292893057917926446}
   waist: {fileID: 0}
   neck: {fileID: 0}

@@ -22,13 +22,15 @@ namespace StickFighter.Tests
             visual.SetParent(root.transform, false);
             Set("visual", visual);
             foreach (string name in new[] { "hips", "waist", "chest", "neck", "leftArm", "rightArm",
-                "leftElbow", "rightElbow", "leftLeg", "rightLeg", "leftKnee", "rightKnee", "leftWrist", "rightWrist" })
+                "leftElbow", "rightElbow", "leftLeg", "rightLeg", "leftKnee", "rightKnee", "leftWrist", "rightWrist", "leftSole", "rightSole" })
             {
                 var joint = new GameObject(name).transform;
                 joint.SetParent(visual, false);
                 joint.localRotation = Quaternion.Euler(0, 0, 90);
                 Set(name, joint);
                 if (name == "rightArm") arm = joint;
+                if (name == "leftKnee" || name == "rightKnee")
+                { var tip = new GameObject("Tip").transform; tip.SetParent(joint, false); }
             }
             Set("stepping", true);
             Set("stepTime", .5f);
@@ -79,6 +81,38 @@ namespace StickFighter.Tests
             Set("move", input);
             Tick();
             Assert.That(visual.localScale.x, Is.EqualTo(-1));
+        }
+
+        [TestCase(1f, -1f)]
+        [TestCase(-1f, 1f)]
+        [TestCase(-1f, 0f)]
+        public void StartSkill_CommitsCurrentDirectionAndKeepsNeutralFacing(float facing, float input)
+        {
+            visual.localScale = new Vector3(facing, 1, 1);
+            Set("move", input);
+            var skill = controller.GetType().GetNestedType("CombatSkill", BindingFlags.NonPublic);
+            controller.GetType().GetMethod("StartSkill", Fields).Invoke(controller,
+                new object[] { Enum.Parse(skill, "Kick") });
+            Assert.That(visual.localScale.x, Is.EqualTo(input == 0f ? facing : input));
+            Assert.That((float)controller.GetType().GetProperty("AttackRemaining").GetValue(controller), Is.GreaterThan(0f));
+        }
+
+        [TestCase(1f)]
+        [TestCase(-1f)]
+        public void AuthoredStrikePoints_UseBothShinTipsMirroredWithFacing(float facing)
+        {
+            visual.localScale = new Vector3(facing, 1, 1);
+            var left = (Transform)controller.GetType().GetField("leftKnee", Fields).GetValue(controller);
+            var right = (Transform)controller.GetType().GetField("rightKnee", Fields).GetValue(controller);
+            left.localPosition = new Vector3(1.2f, 0.5f, 0f);
+            right.localPosition = new Vector3(0.8f, 0.2f, 0f);
+            left.localRotation = right.localRotation = Quaternion.identity;
+            var points = new Vector2[4];
+            int count = (int)controller.GetType().GetMethod("GetHostedStrikePoints").Invoke(controller,
+                new object[] { true, true, points });
+            Assert.That(count, Is.EqualTo(2));
+            Assert.That(points[0].x, Is.EqualTo(0.8f * facing).Within(0.001f));
+            Assert.That(points[1].x, Is.EqualTo(1.2f * facing).Within(0.001f));
         }
 
         [Test]

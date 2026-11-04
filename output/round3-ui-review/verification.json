@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": 25,
+  "platform": "Local HTML UI prototype; no Unity execution",
+  "screenshots": [
+    "preview-combat.png",
+    "preview-gesture.png",
+    "preview-guard.png",
+    "preview-bindings.png",
+    "preview-body.png",
+    "preview-editor.png",
+    "preview-library.png",
+    "preview-landscape.png"
+  ]
+}

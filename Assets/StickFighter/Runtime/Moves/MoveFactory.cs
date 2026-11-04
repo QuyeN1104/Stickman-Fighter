@@ -5,6 +5,17 @@ namespace StickFighter
 {
     public static class MoveFactory
     {
+        public static MoveDefinition CreateDefault(MoveKind kind)
+        {
+            switch (kind)
+            {
+                case MoveKind.Punch: return Punch();
+                case MoveKind.Kick: return Kick();
+                case MoveKind.Guard: return Guard();
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+
         public static MoveDefinition Punch()
         {
             var move = Create("Power Punch", MoveKind.Punch, 0.64f);
@@ -23,6 +34,35 @@ namespace StickFighter
             return move;
         }
 
+        public static MoveDefinition Guard()
+        {
+            var move = Create("Compact Guard", MoveKind.Guard, .5f);
+            Set(move, JointId.LeftShoulder, 0f, 24f, 42f, 42f, 42f);
+            Set(move, JointId.RightShoulder, 0f, 28f, 48f, 48f, 48f);
+            Set(move, JointId.LeftElbow, 0f, 75f, 125f, 125f, 125f);
+            Set(move, JointId.RightElbow, 0f, 80f, 130f, 130f, 130f);
+            Set(move, JointId.LeftKnee, -12f, -18f, -24f, -24f, -24f);
+            Set(move, JointId.RightKnee, -12f, -18f, -24f, -24f, -24f);
+            return move;
+        }
+
+        public static MoveDefinition Guard(SkillGesture direction)
+        {
+            if (direction == SkillGesture.Tap) return Guard();
+            if (!Enum.IsDefined(typeof(SkillGesture), direction)) throw new ArgumentOutOfRangeException(nameof(direction));
+            var move = Create(direction + " Guard", MoveKind.Guard, .35f);
+            float shoulder = direction == SkillGesture.Up ? 135f : direction == SkillGesture.Right ? 80f : direction == SkillGesture.Left ? -75f : 35f;
+            float elbow = direction == SkillGesture.Up ? 40f : direction == SkillGesture.Right ? 15f : direction == SkillGesture.Left ? -25f : 45f;
+            foreach (var track in move.tracks)
+            {
+                float angle = track.joint == JointId.LeftShoulder ? shoulder - 5f : track.joint == JointId.RightShoulder ? shoulder + 5f
+                    : track.joint == JointId.LeftElbow ? elbow + 5f : track.joint == JointId.RightElbow ? elbow - 5f
+                    : track.joint == JointId.LeftKnee || track.joint == JointId.RightKnee ? -24f : 0f;
+                foreach (var key in track.keys) key.angle = angle;
+            }
+            return move;
+        }
+
         public static MoveDefinition Clone(MoveDefinition move)
         {
             if (move == null) throw new ArgumentNullException(nameof(move));
@@ -32,7 +72,7 @@ namespace StickFighter
         public static bool IsUnmodifiedTemplate(MoveDefinition move)
         {
             if (MoveValidator.Validate(move) != null) return false;
-            var template = move.kind == MoveKind.Punch ? Punch() : Kick();
+            var template = move.kind == MoveKind.Punch ? Punch() : move.kind == MoveKind.Kick ? Kick() : Guard();
             if (move.duration != template.duration || move.tracks.Count != template.tracks.Count) return false;
             foreach (var track in template.tracks)
             {

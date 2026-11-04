@@ -6,6 +6,30 @@ namespace StickFighter.Tests
     public sealed class MovePoseMathTests
     {
         [Test]
+        public void HighKick_RaisesFootNearHeadWithoutReverseKnee()
+        {
+            var angles = new float[12];
+            MovePoseMath.SolveTwoBone(Vector2.zero, new Vector2(0.46f, 1.19f),
+                new Vector2(0.15f, -0.65f), new Vector2(0.05f, -0.65f),
+                0f, JointId.RightHip, JointId.RightKnee, angles);
+            var points = new Vector2[11];
+            MovePoseMath.Evaluate(angles, points);
+            Assert.That(angles[(int)JointId.RightKnee], Is.InRange(-150f, 0f));
+            Assert.That(points[0].y - points[10].y, Is.LessThan(0.5f));
+            Assert.That(Vector2.Distance(points[10], new Vector2(0.46f, 1.19f)), Is.LessThan(0.01f));
+        }
+
+        [Test]
+        public void Validate_ReverseKneeIsRejectedButHighHipIsAllowed()
+        {
+            var move = MoveFactory.Kick();
+            move.tracks.Find(track => track.joint == JointId.RightHip).keys[2].angle = 160f;
+            Assert.That(MoveValidator.Validate(move), Is.Null);
+            move.tracks.Find(track => track.joint == JointId.RightKnee).keys[2].angle = 1f;
+            Assert.That(MoveValidator.Validate(move), Is.Not.Null);
+        }
+
+        [Test]
         public void Evaluate_RotatedArm_PreservesBothBoneLengths()
         {
             var angles = new float[12];

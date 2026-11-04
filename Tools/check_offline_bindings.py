@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import ast
 root_path = Path(__file__).resolve().parents[1]
 scene = (root_path / 'Assets/UIReview/Scenes/UIReview.unity').read_text()
 models = {}
@@ -13,6 +14,7 @@ for prefab in (root_path / 'Assets/UIReview/Prefabs').glob('*.prefab'):
         if kind == '1':
             name = re.search(r'^  m_Name: ?(.*)$', body, re.M).group(1)
             if name.startswith("'"): name = name[1:-1].replace("''", "'")
+            elif name.startswith('"'): name = ast.literal_eval(name)
             objects[ident] = name
         elif kind in ('4', '224'):
             transforms[ident] = int(re.search(r'm_GameObject: \{fileID: (-?\d+)', body).group(1))
@@ -50,4 +52,11 @@ for screen in ['Training','Battle']:
     for button in ['LEFT','RIGHT','JUMP','A  /  JAB','B  /  KICK']:require(screen,'Button '+button)
 for name in ['Master volume','Music','Sound effects']:require('Settings','Slider '+name)
 for name in ['Mute all audio','Camera shake','Reduced motion']:require('Settings','Toggle '+name)
+for path in ['START FRESH/Content/Button OPEN ADVANCED  >',
+             'START FRESH/Content/Text START FRESH',
+             'START FRESH/Content/Badge ADVANCED/Text ADVANCED',
+             'START FRESH/Content/Text Your character. Your poses. Your timeline.']:
+    require('Templates', path, True)
+for name in ['SlotA', 'SlotB', 'Text A  ·  Quick jab', 'Text B  ·  Front kick']:
+    require('Library', 'TrainingLoadout/' + name, True)
 print('Passed',count,'UI prefab binding checks and canonical scene references outside Unity.')

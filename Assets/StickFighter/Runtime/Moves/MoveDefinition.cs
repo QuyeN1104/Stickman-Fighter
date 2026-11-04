@@ -10,7 +10,7 @@ namespace StickFighter
         LeftHip, LeftKnee, LeftAnkle, RightHip, RightKnee, RightAnkle
     }
 
-    public enum MoveKind { Punch, Kick }
+    public enum MoveKind { Punch, Kick, Guard }
     public enum PoseInterpolation { Hold, Linear, Smooth }
 
     [Serializable]
@@ -42,7 +42,7 @@ namespace StickFighter
 
     public static class JointLimits
     {
-        public static Vector2 Get(JointId joint)
+        public static Vector2 Get(JointId joint, FighterProportions proportions = null)
         {
             switch (joint)
             {
@@ -53,9 +53,11 @@ namespace StickFighter
                 case JointId.LeftElbow:
                 case JointId.RightElbow: return new Vector2(-145f, 145f);
                 case JointId.LeftHip:
-                case JointId.RightHip: return new Vector2(-115f, 115f);
+                case JointId.RightHip:
+                    float hip = proportions?.HipRotationLimit ?? FighterKinematics.HipLimit;
+                    return new Vector2(-hip, hip);
                 case JointId.LeftKnee:
-                case JointId.RightKnee: return new Vector2(-135f, 135f);
+                case JointId.RightKnee: return new Vector2(-FighterKinematics.MaximumKneeBend, 0f);
                 case JointId.LeftAnkle:
                 case JointId.RightAnkle: return new Vector2(-45f, 45f);
                 default: throw new ArgumentOutOfRangeException(nameof(joint));
