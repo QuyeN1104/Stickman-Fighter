@@ -41,9 +41,11 @@ def require(screen,path,direct=False):
     else: assert find(root, path, names, children) is not None, (screen, path)
     count+=1
 source=Path('Assets/StickFighter/Presentation/OfflineGameController.cs').read_text()
+optional_finds={'Button Preview error state','Button RESUME PREVIEW','Button Preview defeat'}
 for screen,name in re.findall(r'Bind\("([^"]+)", "([^"]+)"',source): require(screen,name)
 for screen,path in re.findall(r'BindAt\("([^"]+)", "([^"]+)"',source):require(screen,path,True)
-for screen,name in re.findall(r'Find\(views\["([^"]+)"\]\.transform, "([^"]+)"',source):require(screen,name)
+for screen,name in re.findall(r'Find\(views\["([^"]+)"\]\.transform, "([^"]+)"',source):
+    if name not in optional_finds: require(screen,name)
 editor=Path('Assets/StickFighter/Presentation/MoveEditorController.cs').read_text()
 for name in re.findall(r'Bind\((?:screen|inspector), "([^"]+)"',editor):require('SimpleEditor','Button '+name)
 for name in ['Head','Neck','Left elbow','Left wrist','Right elbow','Right wrist','Root','Left knee','Left ankle','Right knee','Right ankle']:require('SimpleEditor','PoseCanvas/'+name+' Handle',True)

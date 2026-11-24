@@ -9,7 +9,16 @@ namespace StickFighter.UIReview.Editor
         {
             var root = Ui.Root("FightModes", Ui.Aqua);
             Ui.Header(root, "CHOOSE YOUR FIGHT", "Home");
-            Ui.Button(root, "HOME", 1414f, 30f, 122f, 66f, Ui.White, "Home");
+            var homeSp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-home.png");
+            var homeBtn = Ui.Button(root, homeSp != null ? "" : "HOME", 1446f, 28f, 90f, 68f, Ui.White, "Home");
+            homeBtn.gameObject.name = "Button HOME";
+            if (homeSp != null)
+            {
+                var hIcon = Ui.Panel(homeBtn.transform, "HomeIcon", 21f, 10f, 48f, 48f, Color.white, false);
+                var hImg = hIcon.GetComponent<UnityEngine.UI.Image>();
+                hImg.sprite = homeSp;
+                hImg.preserveAspect = true;
+            }
 
             Card(root, 64f, "VS COMPUTER", "Battle AI opponent", "FIGHT",
                 "Ready", Ui.Yellow, "SOLO", Ui.Teal, true);

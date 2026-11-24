@@ -24,6 +24,7 @@ namespace StickFighter
         private readonly List<CombatHit> pending = new List<CombatHit>(4);
         private readonly List<PrototypeFighter> sampled = new List<PrototypeFighter>(2);
         public event System.Action<Vector2> ContactResolved;
+        public event System.Action<CombatHit> HitResolved;
         public void Sample(PrototypeFighter fighter) { if (sampled.Count < 2 && !sampled.Contains(fighter)) sampled.Add(fighter); }
         public void Enqueue(CombatHit hit)
         {
@@ -52,6 +53,7 @@ namespace StickFighter
                 var hit = pending[i];
                 if ((applied & (1 << i)) == 0 || hit.Victim == null || hit.Attacker == null) continue;
                 ContactResolved?.Invoke(hit.Contact);
+                HitResolved?.Invoke(hit);
                 hit.Victim.PublishHit(hit, (knockouts & (1 << i)) != 0);
             }
             pending.Clear();

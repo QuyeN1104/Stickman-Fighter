@@ -11,9 +11,33 @@ namespace StickFighter.UIReview.Editor
             Ui.Panel(root, "Training Title Surface", 32, 24, 640, 130, Ui.White);
             Ui.Text(root, "TRAINING", 48, 30, 520, 70, 48, Ui.Navy, true);
             Ui.Text(root, "Practice your loadout", 50, 103, 650, 42, 24, Ui.Navy);
-            Ui.Button(root, "HOME", 998, 38, 148, 68, Ui.White, "Home");
-            Ui.Button(root, "RESET", 1162, 38, 148, 68, Ui.White, "ResetPreview");
-            Ui.Button(root, "PAUSE", 1326, 38, 226, 68, Ui.Navy, "Pause");
+            var homeSp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-home.png");
+            var homeBtn = Ui.Button(root, homeSp != null ? "" : "HOME", 1226, 38, 96, 68, Ui.White, "Home");
+            homeBtn.gameObject.name = "Button HOME";
+            if (homeSp != null)
+            {
+                var hIcon = Ui.Panel(homeBtn.transform, "HomeIcon", 24, 10, 48, 48, Color.white, false);
+                var hImg = hIcon.GetComponent<UnityEngine.UI.Image>();
+                hImg.sprite = homeSp; hImg.preserveAspect = true;
+            }
+            var resetSp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-reset.png");
+            var resetBtn = Ui.Button(root, resetSp != null ? "" : "RESET", 1338, 38, 96, 68, Ui.White, "ResetPreview");
+            resetBtn.gameObject.name = "Button RESET";
+            if (resetSp != null)
+            {
+                var rIcon = Ui.Panel(resetBtn.transform, "ResetIcon", 24, 10, 48, 48, Color.white, false);
+                var rImg = rIcon.GetComponent<UnityEngine.UI.Image>();
+                rImg.sprite = resetSp; rImg.preserveAspect = true;
+            }
+            var pauseSp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-pause.png");
+            var pauseBtn = Ui.Button(root, pauseSp != null ? "" : "PAUSE", 1450, 38, 96, 68, Ui.Navy, "Pause");
+            pauseBtn.gameObject.name = "Button PAUSE";
+            if (pauseSp != null)
+            {
+                var pIcon = Ui.Panel(pauseBtn.transform, "PauseIcon", 24, 10, 48, 48, Color.white, false);
+                var pImg = pIcon.GetComponent<UnityEngine.UI.Image>();
+                pImg.sprite = pauseSp; pImg.preserveAspect = true;
+            }
 
             Ui.Panel(root, "Floor", 0, 647, 1600, 253, Ui.Teal, false);
             Ui.Panel(root, "FloorLine", 0, 642, 1600, 6, Ui.Navy, false);

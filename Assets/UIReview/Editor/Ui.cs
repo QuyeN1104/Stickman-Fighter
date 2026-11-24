@@ -236,11 +236,24 @@ namespace StickFighter.UIReview.Editor
 
         public static void Header(Transform parent, string title, string backDestination = "Home")
         {
-            Button(parent, "< Back", 40, 28, 140, 68, White, backDestination);
+            var backBtn = Button(parent, "", 40, 28, 104, 68, White, backDestination);
+            backBtn.gameObject.name = "Button < Back";
+            var backSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-back.png");
+            if (backSprite != null)
+            {
+                var bIcon = Panel(backBtn.transform, "BackIcon", 24, 10, 56, 48, Color.white, false);
+                var bImg = bIcon.GetComponent<UnityEngine.UI.Image>();
+                bImg.sprite = backSprite;
+                bImg.preserveAspect = true;
+            }
+            else
+            {
+                Text(backBtn.transform, "<", 0, 0, 104, 68, 34, Navy, true, TextAlignmentOptions.Center);
+            }
             var background = parent.GetComponent<UnityEngine.UI.Image>();
             if (background != null && background.sprite == gym && gym != null)
-                Panel(parent, "Title Surface", 198, 25, Mathf.Min(1100, title.Length * 31f + 40), 80, White);
-            Text(parent, title, 210, 25, 1100, 80, 48, Navy, true);
+                Panel(parent, "Title Surface", 162, 25, Mathf.Min(1100, title.Length * 31f + 40), 80, White);
+            Text(parent, title, 174, 25, 1100, 80, 48, Navy, true);
         }
 
         public static void Badge(Transform parent, string text, float x, float y, float width, Color fill)

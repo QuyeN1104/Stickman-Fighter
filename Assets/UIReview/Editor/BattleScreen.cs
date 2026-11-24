@@ -19,8 +19,24 @@ namespace StickFighter.UIReview.Editor
             Ui.Panel(root, "TimerPlate", 690, 20, 220, 100, Ui.White);
             Ui.Text(root, "00:00", 705, 24, 190, 58, 42, Ui.Navy, true, TextAlignmentOptions.Center);
             Ui.Text(root, "ELAPSED", 705, 82, 190, 24, 18, Ui.Slate, true, TextAlignmentOptions.Center);
-            Ui.Button(root, "BACK", 48, 143, 154, 64, Ui.White, "FightModes");
-            Ui.Button(root, "PAUSE", 1340, 143, 212, 64, Ui.Navy, "Pause");
+            var backSp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-back.png");
+            var backBtn = Ui.Button(root, backSp != null ? "" : "BACK", 48, 143, 96, 64, Ui.White, "FightModes");
+            backBtn.gameObject.name = "Button BACK";
+            if (backSp != null)
+            {
+                var bIcon = Ui.Panel(backBtn.transform, "BackIcon", 22, 8, 52, 48, Color.white, false);
+                var bImg = bIcon.GetComponent<UnityEngine.UI.Image>();
+                bImg.sprite = backSp; bImg.preserveAspect = true;
+            }
+            var pauseSp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Icons/icon-pause.png");
+            var pauseBtn = Ui.Button(root, pauseSp != null ? "" : "PAUSE", 1456, 143, 96, 64, Ui.Navy, "Pause");
+            pauseBtn.gameObject.name = "Button PAUSE";
+            if (pauseSp != null)
+            {
+                var pIcon = Ui.Panel(pauseBtn.transform, "PauseIcon", 24, 8, 48, 48, Color.white, false);
+                var pImg = pIcon.GetComponent<UnityEngine.UI.Image>();
+                pImg.sprite = pauseSp; pImg.preserveAspect = true;
+            }
 
             Ui.Panel(root, "Floor", 0, 647, 1600, 253, Ui.Teal, false);
             Ui.Panel(root, "FloorLine", 0, 642, 1600, 6, Ui.Navy, false);

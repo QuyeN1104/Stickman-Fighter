@@ -98,18 +98,22 @@ namespace StickFighter
             guardRect.anchorMin = original.anchorMin; guardRect.anchorMax = original.anchorMax; guardRect.pivot = original.pivot;
             guardRect.anchoredPosition = original.anchoredPosition + Vector2.right * (original.sizeDelta.x + 12);
             guardFilter.onClick.AddListener(() => Filter(3));
-            nextPage = screen.Find("Button Preview empty library").GetComponent<UnityEngine.UI.Button>();
+            var legacyPage = screen.Find("Button Preview empty library");
+            if (legacyPage != null) nextPage = legacyPage.GetComponent<UnityEngine.UI.Button>();
+            else nextPage = GameplayUi.Button(screen, "Button NEXT PAGE", "NEXT >", 0, 0, 132f, original.sizeDelta.y,
+                kickFilter.GetComponentInChildren<TextMeshProUGUI>().font, Color.white, kickFilter.GetComponent<UnityEngine.UI.Image>().sprite);
             var pageRect = (RectTransform)nextPage.transform;
             pageRect.anchorMin = guardRect.anchorMin; pageRect.anchorMax = guardRect.anchorMax; pageRect.pivot = guardRect.pivot;
             pageRect.anchoredPosition = guardRect.anchoredPosition + Vector2.right * (guardRect.sizeDelta.x + 12);
-            nextPage.GetComponentInChildren<TextMeshProUGUI>().text = "NEXT PAGE  >";
+            nextPage.GetComponentInChildren<TextMeshProUGUI>().text = "NEXT >";
             Reset(nextPage, () =>
             {
                 int count = Mathf.Max(1, (filtered.Count + 3) / 4);
                 page = (page + 1) % count; selected = page * 4; Draw(); Feedback?.Invoke("select");
             });
-            summary = Text(screen, "Showing all sample moves");
-            Text(screen, "SAMPLE LIBRARY").text = "LOCAL MOVE LIBRARY";
+            summary = TryText(screen, "Showing all sample moves") ?? TryText(screen, "");
+            var sampleTitle = TryText(screen, "SAMPLE LIBRARY");
+            if (sampleTitle != null) sampleTitle.text = "LOCAL MOVE LIBRARY";
         }
 
         public void Refresh(List<MoveDefinition> definitions, string[] skills, string[] guards, string focusId = null)
@@ -235,11 +239,16 @@ namespace StickFighter
             button.onClick.AddListener(() => callback());
         }
 
-        private static TextMeshProUGUI Text(Transform root, string text)
+        private static TextMeshProUGUI TryText(Transform root, string text)
         {
             foreach (var label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
                 if (label.name == "Text " + text) return label;
-            throw new InvalidOperationException("Missing library label: " + text);
+            return null;
+        }
+
+        private static TextMeshProUGUI Text(Transform root, string text)
+        {
+            return TryText(root, text) ?? throw new InvalidOperationException("Missing library label: " + text);
         }
     }
 }

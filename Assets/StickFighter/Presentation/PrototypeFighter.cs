@@ -101,16 +101,16 @@ namespace StickFighter
             if (string.IsNullOrEmpty(accessoryId) || sprite == null || rig == null) return;
             if (accessoryId == "acc_headband")
             {
-                MountAccessory("Neck", sprite, new Vector3(0f, 0.14f, 0f), 0.16f, 12);
+                MountAccessory("Head", sprite, new Vector3(0f, 0.08f, 0f), 0.14f, 12);
             }
             else if (accessoryId == "acc_gloves")
             {
-                MountAccessory("LeftElbow", sprite, new Vector3(0f, -0.22f, 0f), 0.14f, 12);
-                MountAccessory("RightElbow", sprite, new Vector3(0f, -0.22f, 0f), 0.14f, 12);
+                MountAccessory("Left Elbow", sprite, new Vector3(0f, -0.22f, 0f), 0.11f, 12);
+                MountAccessory("Right Elbow", sprite, new Vector3(0f, -0.22f, 0f), 0.11f, 12);
             }
             else if (accessoryId == "acc_belt")
             {
-                MountAccessory("Waist", sprite, new Vector3(0f, 0.02f, 0f), 0.16f, 12);
+                MountAccessory("Torso", sprite, new Vector3(0f, -0.18f, 0f), 0.14f, 12);
             }
         }
 
@@ -119,13 +119,15 @@ namespace StickFighter
             Transform target = null;
             for (int i = 0; i < rig.Length; i++)
             {
-                if (rig[i].name.IndexOf(boneName, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (rig[i].name.Equals(boneName, StringComparison.OrdinalIgnoreCase))
                 {
                     target = rig[i];
                     break;
                 }
             }
             if (target == null) return;
+            var existing = target.Find("Accessory_" + boneName);
+            if (existing != null) Destroy(existing.gameObject);
             var obj = new GameObject("Accessory_" + boneName);
             obj.transform.SetParent(target, false);
             obj.transform.localPosition = localOffset;

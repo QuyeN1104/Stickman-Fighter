@@ -31,7 +31,7 @@ paths = re.findall(r'^    path: (.+)$', (root / 'ProjectSettings/EditorBuildSett
 assert paths[0] == path
 assert 'Assets/StickFighter/Scenes/OfflineGame.unity' not in paths
 assert 'Assets/Scenes/StickmanPrototype.unity' not in paths, 'Retired source scene must not ship'
-assert len(re.findall(r'^--- !u!1001 ', text, re.M)) == 18, 'Reuse all existing UI screen instances'
+assert len(re.findall(r'^--- !u!1001 ', text, re.M)) == 20, 'Reuse all existing UI screen instances (18 + Achievements + Shop)'
 for width, height in [(1600, 900), (2340, 1080), (1280, 800), (960, 540), (800, 1280)]:
     base_scale = min(width / 1600, height / 900)
     for left, right, top, bottom in [(0, 0, 0, 0), (24, 24, 24, 24), (100, 24, 0, 30)]:
@@ -42,4 +42,4 @@ for width, height in [(1600, 900), (2340, 1080), (1280, 800), (960, 540), (800, 
         assert abs(design_width * base_scale * fit - safe_width) < .001
         assert abs(design_height * base_scale * fit - safe_height) < .001
         assert design_width >= 1600 - .001 and design_height >= 900 - .001
-print('Passed: single game Canvas, disabled mock owner, opaque viewport, canonical build entry, 18 reused screens and 15 safe-area fills without fixed-aspect letterboxing. No Unity execution.')
+print('Passed: single game Canvas, disabled mock owner, opaque viewport, canonical build entry, 20 reused screens and 15 safe-area fills without fixed-aspect letterboxing. No Unity execution.')

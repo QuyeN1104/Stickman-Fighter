@@ -41,6 +41,42 @@ namespace StickFighter.UIReview.Editor
                 20f, Ui.Slate);
             filterLabel.gameObject.SetActive(false);
 
+            // Top-right Customize Mode Tabs: MOVES | SKINS | ACCESSORIES
+            var tabMoves = Ui.Button(root, "MOVES", 920f, 122f, 190f, 56f, Ui.Yellow);
+            tabMoves.gameObject.name = "Button TAB_MOVES";
+            var tabSkins = Ui.Button(root, "SKINS", 1124f, 122f, 190f, 56f, Ui.White);
+            tabSkins.gameObject.name = "Button TAB_SKINS";
+            var tabAcc = Ui.Button(root, "ACCESSORIES", 1328f, 122f, 208f, 56f, Ui.White);
+            tabAcc.gameObject.name = "Button TAB_ACCESSORIES";
+            Ui.Panel(root, "CustomizeTabIndicator", 920f, 178f, 190f, 5f, Ui.Navy);
+
+            // Gear Tab Container (Skins & Accessories) - initially inactive
+            var gearContainer = Ui.Panel(root, "GearTabContainer", 64f, 224f, 1472f, 500f, Color.clear, false);
+            gearContainer.gameObject.SetActive(false);
+            float gW = 470f, gH = 220f, gGapX = 31f, gGapY = 24f;
+            for (int i = 0; i < 5; i++)
+            {
+                float col = i % 3;
+                float row = i / 3;
+                float gx = col * (gW + gGapX);
+                float gy = row * (gH + gGapY);
+
+                var outline = Ui.Panel(gearContainer, "GearCard_" + i, gx, gy, gW, gH, Ui.White);
+                var inner = Ui.Panel(outline, "CardInner", 6f, 6f, gW - 12f, gH - 12f, Ui.White);
+                var swatch = Ui.Panel(inner, "Swatch", 14f, 14f, 140f, 180f, Ui.Mist);
+                var thumb = Ui.Panel(swatch, "SwatchImage", 10f, 15f, 120f, 150f, Color.white, false);
+                thumb.GetComponent<UnityEngine.UI.Image>().preserveAspect = true;
+                thumb.gameObject.AddComponent<UiIdleMotion>();
+
+                var gName = Ui.Text(inner, "ITEM NAME", 170f, 20f, 270f, 38f, 24f, Ui.Navy, true);
+                gName.gameObject.name = "GearName";
+                var gTag = Ui.Text(inner, "CATEGORY", 170f, 60f, 270f, 30f, 18f, Ui.Slate);
+                gTag.gameObject.name = "GearTag";
+
+                var actBtn = Ui.Button(inner, "EQUIP", 170f, 126f, 260f, 60f, Ui.Yellow);
+                actBtn.gameObject.name = "GearActionBtn";
+            }
+
             var gallery = Ui.Panel(root, "Gallery", 64f, 230f, 928f, 484f, Color.clear, false);
             var grid = gallery.gameObject.AddComponent<UnityEngine.UI.GridLayoutGroup>();
             grid.cellSize = new Vector2(448f, 232f);

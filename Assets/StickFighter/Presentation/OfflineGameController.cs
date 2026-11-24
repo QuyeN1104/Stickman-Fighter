@@ -53,6 +53,9 @@ namespace StickFighter
         private ShopManager shopManager;
         private AchievementsViewController achievementsController;
         private ShopViewController shopController;
+        private CustomizeGearController customizeGearController;
+        private int matchMaxCombo, matchCurrentCombo, matchGuardBlocks, matchDamageDealt;
+        private float lastPlayerHitTime;
 
         public void Configure(GameObject[] screenObjects, Transform world, Camera camera, Sprite shape, Sprite headShape, GameObject prototype, TextMeshProUGUI noticeLabel)
         {
@@ -71,6 +74,7 @@ namespace StickFighter
             timeEffects = gameObject.AddComponent<CombatTimeEffects>();
             exchange = gameObject.AddComponent<CombatExchange>();
             exchange.ContactResolved += point => timeEffects.Hit();
+            exchange.HitResolved += OnCombatHitResolved;
             timeEffects.ResetRound();
             if (Application.isMobilePlatform)
             {
@@ -172,6 +176,13 @@ namespace StickFighter
                 shopController = gameObject.AddComponent<ShopViewController>();
                 shopController.Initialize(views["Shop"].transform, shopManager, wallet, cue => feedback.Cue(cue));
                 shopController.MovePackPurchased += OnShopMovePackPurchased;
+            }
+            if (views.ContainsKey("Library"))
+            {
+                var shopSprites = views.ContainsKey("Shop") ? views["Shop"].GetComponent<ShopSpriteLibrary>() : null;
+                customizeGearController = gameObject.AddComponent<CustomizeGearController>();
+                customizeGearController.Initialize(views["Library"].transform, shopManager, shopSprites,
+                    cue => feedback.Cue(cue), Navigate, RefreshCustomizeGear);
             }
             RefreshHomeWallet();
             RefreshCustomizeGear();
@@ -488,7 +499,7 @@ namespace StickFighter
             if (destination == "Home" || destination == "FightModes" || destination == "Templates" || destination == "Library" || destination == "SimpleEditor" || destination == "Shop" || destination == "Achievements")
                 StopMatch();
             if (destination == "Home") RefreshHomeWallet();
-            if (destination == "Library") { RefreshLibrary(); RefreshCustomizeGear(); }
+            if (destination == "Library") { RefreshLibrary(); RefreshCustomizeGear(); customizeGearController?.Refresh(); }
             if (destination == "Achievements") achievementsController?.Refresh();
             if (destination == "Shop") shopController?.Refresh();
             if (!views.ContainsKey(destination)) return;
@@ -654,6 +665,8 @@ namespace StickFighter
             opponent.KnockedOut += OnKnockout;
             matchActive = true; paused = ended = knockoutPending = false;
             matchTime = aiDelay = 0;
+            matchMaxCombo = matchCurrentCombo = matchGuardBlocks = matchDamageDealt = 0;
+            lastPlayerHitTime = -10f;
             timeEffects.ResetRound();
             feedback.SetContext(true); feedback.SetPaused(false); feedback.Cue("ready");
             Show(practice ? "Training" : "Battle");
@@ -684,6 +697,27 @@ namespace StickFighter
                 Notify(reason + " Reset the round to continue.", true);
             };
             return fighter;
+        }
+
+        private void OnCombatHitResolved(CombatHit hit)
+        {
+            if (!matchActive || training) return;
+            if (hit.Attacker == player)
+            {
+                if (!hit.Protected)
+                {
+                    matchDamageDealt += hit.Damage;
+                    if (Time.time - lastPlayerHitTime <= 1.8f) matchCurrentCombo++;
+                    else matchCurrentCombo = 1;
+                    lastPlayerHitTime = Time.time;
+                    if (matchCurrentCombo > matchMaxCombo) matchMaxCombo = matchCurrentCombo;
+                }
+            }
+            else if (hit.Victim == player)
+            {
+                if (hit.Protected) matchGuardBlocks++;
+                else matchCurrentCombo = 0;
+            }
         }
 
         private void OnKnockout(PrototypeFighter victim)
@@ -725,10 +759,10 @@ namespace StickFighter
             if (won) currentStreak++; else if (!draw) currentStreak = 0;
 
             var record = new MatchRecord(null, "VS COMPUTER", "Bot", outcomeStr,
-                matchTime, playerHpPct, opponentHpPct, 3, 100 - opponentHpPct, 0, coinsEarned);
+                matchTime, playerHpPct, opponentHpPct, matchMaxCombo, matchDamageDealt, matchGuardBlocks, coinsEarned);
             matchHistory?.RecordMatch(record);
 
-            achievementManager?.OnMatchFinished(won, player.Health >= 1f, 3, 0, currentStreak);
+            achievementManager?.OnMatchFinished(won, player.Health >= 1f, matchMaxCombo, matchGuardBlocks, currentStreak);
             string targetScreen = draw || won ? "Results" : "Defeat";
             var rewardText = Find(views[targetScreen].transform, "RewardText")?.GetComponent<TextMeshProUGUI>();
             if (rewardText != null) rewardText.text = $"+{coinsEarned}";
@@ -836,6 +870,8 @@ namespace StickFighter
             var resumeBtn = Find(views["Pause"].transform, "Button RESUME") ?? Find(views["Pause"].transform, "Button RESUME PREVIEW");
             if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = "RESUME";
             ended = paused = knockoutPending = false; matchTime = aiDelay = 0;
+            matchMaxCombo = matchCurrentCombo = matchGuardBlocks = matchDamageDealt = 0;
+            lastPlayerHitTime = -10f;
             ReleaseControls(); feedback.ClearEffects(); feedback.SetPaused(false);
             exchange.Clear(); timeEffects.ResetRound();
             Show(training ? "Training" : "Battle");

@@ -68,29 +68,38 @@ namespace StickFighter.UIReview.Editor
                 wTxt.gameObject.name = "WalletText";
             }
 
-            var shopBtn = Ui.Button(root, "SHOP", 690f, 780f, 280f, 76f, Ui.Yellow, "Shop");
+            var shopBtn = Ui.Button(root, "SHOP", 690f, 780f, 320f, 76f, Ui.Yellow, "Shop");
             if (coinSprite != null)
             {
-                var sIcon = Ui.Panel(shopBtn.transform, "ShopIcon", 18f, 14f, 46f, 46f, Color.white, false);
+                var sIcon = Ui.Panel(shopBtn.transform, "ShopIcon", 22f, 14f, 48f, 48f, Color.white, false);
                 var sImg = sIcon.GetComponent<Image>();
                 sImg.sprite = coinSprite;
                 sImg.preserveAspect = true;
                 var sLabel = shopBtn.GetComponentInChildren<TextMeshProUGUI>();
-                if (sLabel != null) { sLabel.rectTransform.offsetMin = new Vector2(56f, 4f); }
+                if (sLabel != null) { sLabel.rectTransform.offsetMin = new Vector2(64f, 4f); }
             }
 
-            var achBtn = Ui.Button(root, "ACHIEVEMENTS", 990f, 780f, 290f, 76f, Ui.White, "Achievements");
+            var achBtn = Ui.Button(root, "ACHIEVEMENTS", 1030f, 780f, 360f, 76f, Ui.White, "Achievements");
             if (trophySprite != null)
             {
-                var aIcon = Ui.Panel(achBtn.transform, "AchIcon", 14f, 15f, 44f, 44f, Color.white, false);
+                var aIcon = Ui.Panel(achBtn.transform, "AchIcon", 18f, 15f, 46f, 46f, Color.white, false);
                 var aImg = aIcon.GetComponent<Image>();
                 aImg.sprite = trophySprite;
                 aImg.preserveAspect = true;
                 var aLabel = achBtn.GetComponentInChildren<TextMeshProUGUI>();
-                if (aLabel != null) { aLabel.rectTransform.offsetMin = new Vector2(54f, 4f); aLabel.fontSize = 23f; }
+                if (aLabel != null) { aLabel.rectTransform.offsetMin = new Vector2(62f, 4f); aLabel.fontSize = 24f; }
             }
 
-            Ui.Button(root, "SETTINGS", 1300f, 780f, 236f, 76f, Ui.White, "Settings");
+            var settingsSprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + "Icons/icon-settings.png");
+            var settingsBtn = Ui.Button(root, settingsSprite != null ? "" : "SETTINGS", 1416f, 780f, 120f, 76f, Ui.White, "Settings");
+            settingsBtn.gameObject.name = "Button SETTINGS";
+            if (settingsSprite != null)
+            {
+                var gIcon = Ui.Panel(settingsBtn.transform, "SettingsIcon", 34f, 12f, 52f, 52f, Color.white, false);
+                var gImg = gIcon.GetComponent<Image>();
+                gImg.sprite = settingsSprite;
+                gImg.preserveAspect = true;
+            }
             return root;
         }
 
