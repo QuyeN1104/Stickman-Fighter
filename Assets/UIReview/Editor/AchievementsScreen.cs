@@ -47,11 +47,11 @@ namespace StickFighter.UIReview.Editor
                 for (int f = 0; f < 8; f++)
                     spinFrames[f] = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + $"Currency/Spin/coin-spin-{f}.png");
                 coinIcon.gameObject.AddComponent<UiSpriteAnimator>().Configure(coinImg, spinFrames, 12f);
-                Ui.Text(wallet, "1,500 COINS", 76f, 0f, 240f, 70f, 26f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
+                Ui.Text(wallet, "1,500", 76f, 0f, 240f, 70f, 28f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
             }
             else
             {
-                Ui.Text(wallet, "1,500 COINS", 10f, 0f, 310f, 70f, 26f, Ui.Navy, true, TextAlignmentOptions.Center);
+                Ui.Text(wallet, "1,500", 10f, 0f, 310f, 70f, 28f, Ui.Navy, true, TextAlignmentOptions.Center);
             }
 
             // Main Mode Tabs: ACHIEVEMENTS & MATCH HISTORY
@@ -59,26 +59,26 @@ namespace StickFighter.UIReview.Editor
             Ui.Button(root, "MATCH HISTORY", 334f, 114f, 260f, 56f, Ui.White);
             Ui.Panel(root, "TasksSelectedIndicator", 64f, 170f, 260f, 5f, Ui.Navy);
 
-            // Subtitle & Total Progress Badge with Trophy Sprite
-            Ui.Text(root, "Complete feats to earn Coins and review combat history", 64f, 180f, 850f, 32f, 21f, Ui.Slate);
+            // Total Progress Badge with animated Trophy Sprite (no cluttered subtitle)
             var trophySprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + "Achievements/icon-trophy.png");
             if (trophySprite != null)
             {
-                var compBadge = Ui.Panel(root, "CompletionBadge", 1160f, 114f, 400f, 52f, Ui.White);
-                var tIcon = Ui.Panel(compBadge, "TrophyIcon", 12f, 6f, 40f, 40f, Color.white, false);
+                var compBadge = Ui.Panel(root, "CompletionBadge", 1160f, 114f, 400f, 56f, Ui.White);
+                var tIcon = Ui.Panel(compBadge, "TrophyIcon", 12f, 8f, 40f, 40f, Color.white, false);
                 var tImg = tIcon.GetComponent<Image>();
                 tImg.sprite = trophySprite;
                 tImg.preserveAspect = true;
-                var badgeTxt = Ui.Text(compBadge, "0 / 8 COMPLETED  ·  0%", 60f, 0f, 328f, 52f, 20f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
+                tIcon.gameObject.AddComponent<UiIdleMotion>();
+                var badgeTxt = Ui.Text(compBadge, "0 / 8 COMPLETED", 60f, 0f, 328f, 56f, 21f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
                 badgeTxt.gameObject.name = "CompletionText";
             }
             else
             {
-                Ui.Badge(root, "0 / 8 COMPLETED  ·  0%", 1200f, 114f, 360f, Ui.White);
+                Ui.Badge(root, "0 / 8 COMPLETED", 1200f, 114f, 360f, Ui.White);
             }
 
             // ==================== CONTAINER 1: ACHIEVEMENTS LIST ====================
-            var tasksContainer = Ui.Panel(root, "TasksContainer", 64f, 222f, 1472f, 650f, Color.clear, false);
+            var tasksContainer = Ui.Panel(root, "TasksContainer", 64f, 200f, 1472f, 670f, Color.clear, false);
 
             // Category Filter Buttons
             Ui.Button(tasksContainer, "ALL", 0f, 0f, 140f, 46f, Ui.White);
@@ -109,9 +109,23 @@ namespace StickFighter.UIReview.Editor
 
                 var card = Ui.Panel(tasksContainer, "Card_" + i, x, y, cardW, cardH, Ui.White);
 
-                // Icon Box
+                // Icon Box with themed production sprite
                 var iconBox = Ui.Panel(card, "IconBox", 14f, 14f, 96f, 104f, Ui.Mist);
-                Ui.Stickman(iconBox, 8f, 6f, 0.32f, Ui.Navy, feats[i].pose);
+                string featSpritePath = feats[i].pose == "kick" ? SpritesRoot + "Moves/move-tornado-kick.png"
+                    : feats[i].pose == "guard" ? SpritesRoot + "Moves/move-iron-wall.png"
+                    : SpritesRoot + "Moves/move-dragon-uppercut.png";
+                var featSprite = AssetDatabase.LoadAssetAtPath<Sprite>(featSpritePath);
+                if (featSprite != null)
+                {
+                    var fIcon = Ui.Panel(iconBox, "FeatIcon", 10f, 14f, 76f, 76f, Color.white, false);
+                    var fImg = fIcon.GetComponent<Image>();
+                    fImg.sprite = featSprite;
+                    fImg.preserveAspect = true;
+                }
+                else
+                {
+                    Ui.Stickman(iconBox, 8f, 6f, 0.32f, Ui.Navy, feats[i].pose);
+                }
 
                 // Title & Description (explicitly named for dynamic filtering)
                 var titleTxt = Ui.Text(card, feats[i].title, 122f, 12f, 380f, 34f, 24f, Ui.Navy, true);

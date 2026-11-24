@@ -12,6 +12,20 @@ namespace StickFighter.UIReview.Editor
             Ui.Header(root, "CUSTOMIZE FIGHTER", "Home");
             Ui.Button(root, "+ CREATE", 1300f, 28f, 236f, 70f, Ui.Yellow, "Templates");
 
+            // Equipped Loadout Preview Pill in header
+            var gearPill = Ui.Panel(root, "EquippedGearPill", 920f, 28f, 360f, 70f, Ui.White);
+            var skinThumb = Ui.Panel(gearPill, "EquippedSkinIcon", 12f, 7f, 56f, 56f, Color.white, false);
+            var skinImg = skinThumb.gameObject.GetComponent<UnityEngine.UI.Image>();
+            skinImg.sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StickFighter/Content/Sprites/UI/Skins/skin-classic-navy.png");
+            skinImg.preserveAspect = true;
+            skinThumb.gameObject.AddComponent<UiIdleMotion>();
+            var accThumb = Ui.Panel(gearPill, "EquippedAccIcon", 76f, 11f, 48f, 48f, Color.white, false);
+            var accImg = accThumb.gameObject.GetComponent<UnityEngine.UI.Image>();
+            accImg.preserveAspect = true;
+            accThumb.gameObject.SetActive(false);
+            var gearTxt = Ui.Text(gearPill, "CLASSIC NAVY", 136f, 0f, 214f, 70f, 20f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
+            gearTxt.gameObject.name = "EquippedGearText";
+
             var all = Ui.Button(root, "ALL", 64f, 122f, 154f, 60f, Ui.White);
             var punches = Ui.Button(root, "PUNCHES", 234f, 122f, 194f, 60f, Ui.White);
             var kicks = Ui.Button(root, "KICKS", 444f, 122f, 154f, 60f, Ui.White);
@@ -23,10 +37,9 @@ namespace StickFighter.UIReview.Editor
             };
             filterMarkers[1].gameObject.SetActive(false);
             filterMarkers[2].gameObject.SetActive(false);
-            var filterLabel = Ui.Text(root, "Showing all sample moves", 64f, 186f, 900f, 30f,
+            var filterLabel = Ui.Text(root, "", 64f, 186f, 900f, 30f,
                 20f, Ui.Slate);
-            Ui.Badge(root, "SAMPLE LIBRARY", 1230f, 128f, 306f, Ui.White);
-            Ui.Button(root, "Preview empty library", 650, 122, 400, 60, Ui.White, "EmptyLibrary");
+            filterLabel.gameObject.SetActive(false);
 
             var gallery = Ui.Panel(root, "Gallery", 64f, 230f, 928f, 484f, Color.clear, false);
             var grid = gallery.gameObject.AddComponent<UnityEngine.UI.GridLayoutGroup>();

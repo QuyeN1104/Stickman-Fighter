@@ -7,10 +7,10 @@ namespace StickFighter.UIReview.Editor
     {
         public static RectTransform BuildUnavailable()
         {
-            var root = Dialog("Unavailable", "MORE WAYS TO PLAY", "Good things take a little practice.");
-            Ui.Badge(root, "COMING LATER", 625, 348, 350, Ui.Yellow);
-            Ui.Text(root, "Local 1v1 and Online are future modes.\nThis review shows their place in the UI;\nno battle or connection will start.", 470, 425, 660, 126, 27, Ui.Slate, false, TextAlignmentOptions.Center);
-            Ui.Button(root, "BACK TO MODES", 500, 600, 600, 80, Ui.Yellow, "FightModes");
+            var root = Dialog("Unavailable", "COMING SOON", "");
+            Ui.Badge(root, "IN DEVELOPMENT", 625, 348, 350, Ui.Yellow);
+            Ui.Text(root, "Local 1v1 and Online Multiplayer\nare coming in a future update.", 470, 430, 660, 110, 28, Ui.Slate, false, TextAlignmentOptions.Center);
+            Ui.Button(root, "BACK", 500, 590, 600, 80, Ui.Yellow, "FightModes");
             return root;
         }
     }

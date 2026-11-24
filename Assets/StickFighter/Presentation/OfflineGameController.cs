@@ -146,17 +146,22 @@ namespace StickFighter
             bindingButton.onClick.AddListener(OpenBindings);
             Relabel();
             var noticePanel = (RectTransform)notice.transform.parent;
-            noticePanel.anchorMin = noticePanel.anchorMax = new Vector2(.5f, 0);
-            noticePanel.pivot = new Vector2(.5f, 0);
-            noticePanel.anchoredPosition = Vector2.zero;
-            noticePanel.sizeDelta = new Vector2(900, 56);
+            noticePanel.anchorMin = noticePanel.anchorMax = new Vector2(.5f, 1f);
+            noticePanel.pivot = new Vector2(.5f, 1f);
+            noticePanel.anchoredPosition = new Vector2(0f, -18f);
+            noticePanel.sizeDelta = new Vector2(680f, 52f);
+            var noticeBg = noticePanel.GetComponent<Image>();
+            if (noticeBg != null) { noticeBg.color = new Color(0.024f, 0.114f, 0.286f, 0.94f); noticeBg.raycastTarget = false; }
+            notice.raycastTarget = false;
             notice.rectTransform.anchorMin = Vector2.zero; notice.rectTransform.anchorMax = Vector2.one;
-            notice.rectTransform.offsetMin = new Vector2(12, 2); notice.rectTransform.offsetMax = new Vector2(-12, -2);
-            notice.enableAutoSizing = true; notice.fontSizeMin = 18; notice.fontSizeMax = 22;
+            notice.rectTransform.offsetMin = new Vector2(20, 4); notice.rectTransform.offsetMax = new Vector2(-20, -4);
+            notice.enableAutoSizing = true; notice.fontSizeMin = 16; notice.fontSizeMax = 21;
             wallet = new CurrencyWallet(Path.Combine(Application.persistentDataPath, "economy-v1.json"));
+            wallet.CoinsChanged += _ => RefreshHomeWallet();
             matchHistory = new MatchHistoryDatabase(Path.Combine(Application.persistentDataPath, "match-history-v1.json"));
             achievementManager = new AchievementManager(Path.Combine(Application.persistentDataPath, "achievements-v1.json"));
             shopManager = new ShopManager(Path.Combine(Application.persistentDataPath, "inventory-v1.json"));
+            shopManager.ItemEquipped += _ => RefreshCustomizeGear();
             if (views.ContainsKey("Achievements"))
             {
                 achievementsController = gameObject.AddComponent<AchievementsViewController>();
@@ -168,7 +173,45 @@ namespace StickFighter
                 shopController.Initialize(views["Shop"].transform, shopManager, wallet, cue => feedback.Cue(cue));
                 shopController.MovePackPurchased += OnShopMovePackPurchased;
             }
+            RefreshHomeWallet();
+            RefreshCustomizeGear();
             Show("Home");
+        }
+
+        private void RefreshHomeWallet()
+        {
+            if (wallet == null || !views.ContainsKey("Home")) return;
+            var wTxt = Find(views["Home"].transform, "WalletText")?.GetComponent<TextMeshProUGUI>();
+            if (wTxt != null) wTxt.text = $"{wallet.Coins:N0}";
+        }
+
+        private void RefreshCustomizeGear()
+        {
+            if (shopManager == null || !views.ContainsKey("Library")) return;
+            var gearPill = Find(views["Library"].transform, "EquippedGearPill");
+            if (gearPill == null) return;
+            var spriteLib = views.ContainsKey("Shop") ? views["Shop"].GetComponent<ShopSpriteLibrary>() : null;
+            var skinImg = gearPill.Find("EquippedSkinIcon")?.GetComponent<Image>();
+            if (skinImg != null && spriteLib != null)
+            {
+                var sp = spriteLib.GetSprite(shopManager.EquippedSkinId);
+                if (sp != null) skinImg.sprite = sp;
+            }
+            var accObj = gearPill.Find("EquippedAccIcon")?.gameObject;
+            if (accObj != null && spriteLib != null)
+            {
+                bool hasAcc = !string.IsNullOrEmpty(shopManager.EquippedAccessoryId);
+                accObj.SetActive(hasAcc);
+                if (hasAcc) accObj.GetComponent<Image>().sprite = spriteLib.GetSprite(shopManager.EquippedAccessoryId);
+            }
+            var gearTxt = gearPill.Find("EquippedGearText")?.GetComponent<TextMeshProUGUI>();
+            if (gearTxt != null)
+            {
+                string label = shopManager.EquippedSkinId.Replace("skin_", "").ToUpperInvariant();
+                if (!string.IsNullOrEmpty(shopManager.EquippedAccessoryId))
+                    label += " + " + shopManager.EquippedAccessoryId.Replace("acc_", "").ToUpperInvariant();
+                gearTxt.text = label;
+            }
         }
 
         private void OnShopMovePackPurchased(string packId)
@@ -248,10 +291,10 @@ namespace StickFighter
 
         private void BindDialogs()
         {
-            Bind("SaveDialog", "Button PREVIEW SAVE", SaveDraft);
-            Bind("SaveDialog", "Button Preview error state", () => { });
-            Find(views["SaveDialog"].transform, "Button Preview error state").gameObject.SetActive(false);
-            Bind("UnsavedDialog", "Button LEAVE PREVIEW", () =>
+            BindAny("SaveDialog", SaveDraft, "Button SAVE", "Button PREVIEW SAVE");
+            var previewErr = Find(views["SaveDialog"].transform, "Button Preview error state");
+            if (previewErr != null) previewErr.gameObject.SetActive(false);
+            BindAny("UnsavedDialog", () =>
             {
                 if (pendingDraft != null)
                 {
@@ -260,14 +303,33 @@ namespace StickFighter
                     OpenDraft(next);
                 }
                 else { LoadEditorMove(slotA); Show("Templates"); }
-            });
-            Bind("UnsavedDialog", "Button KEEP EDITING", () => { pendingDraft = null; Show("SimpleEditor"); });
-            Bind("Pause", "Button RESUME PREVIEW", Resume);
-            Bind("SaveError", "Button BACK", () => Show("SimpleEditor"));
-            Bind("SaveError", "Button RETRY PREVIEW", OpenSave);
-            Bind("Unavailable", "Button BACK TO MODES", () => Show(background));
+            }, "Button DISCARD", "Button LEAVE PREVIEW");
+            BindAny("UnsavedDialog", () => { pendingDraft = null; Show("SimpleEditor"); }, "Button KEEP EDITING");
+            BindAny("Pause", Resume, "Button RESUME", "Button RESUME PREVIEW");
+            BindAny("SaveError", () => Show("SimpleEditor"), "Button BACK");
+            BindAny("SaveError", OpenSave, "Button RETRY", "Button RETRY PREVIEW");
+            BindAny("Unavailable", () => Show(background), "Button BACK", "Button BACK TO MODES");
             foreach (string id in new[] { "Results", "Defeat" })
-                Bind(id, "Button REMATCH PREVIEW", () => StartMatch(false));
+                BindAny(id, () => StartMatch(false), "Button REMATCH", "Button REMATCH PREVIEW");
+        }
+
+        private void BindAny(string id, UnityEngine.Events.UnityAction action, params string[] names)
+        {
+            if (!views.ContainsKey(id)) return;
+            foreach (var name in names)
+            {
+                var found = Find(views[id].transform, name);
+                if (found != null)
+                {
+                    var button = found.GetComponent<Button>();
+                    if (button != null)
+                    {
+                        button.onClick = new Button.ButtonClickedEvent();
+                        button.onClick.AddListener(action);
+                    }
+                    return;
+                }
+            }
         }
 
         private void BindSettings()
@@ -363,7 +425,11 @@ namespace StickFighter
                 gesture => guardLoadouts[(int)gesture].name);
             combatControls.Add(controls);
             if (id == "Training") Bind(id, "Button RESET", ResetMatch);
-            else Find(root, "Button PREVIEW RESULT").gameObject.SetActive(false);
+            else
+            {
+                var previewRes = Find(root, "Button PREVIEW RESULT");
+                if (previewRes != null) previewRes.gameObject.SetActive(false);
+            }
         }
 
         private bool CanPlay => matchActive && !paused && !ended && !knockoutPending && player != null;
@@ -397,6 +463,7 @@ namespace StickFighter
             }
             if (destination == "Back")
             {
+                if (current == "Home") return;
                 if (current == "Settings")
                 {
                     background = settingsBackground;
@@ -404,6 +471,7 @@ namespace StickFighter
                     return;
                 }
                 if (current == "Pause") { Resume(); return; }
+                if (current == "Unavailable" || current == "Ready") { Show(background); return; }
                 if (current == "SimpleEditor") { LeaveEditor(); return; }
                 if (current == "SaveDialog" || current == "SaveError" || current == "UnsavedDialog")
                 {
@@ -419,12 +487,13 @@ namespace StickFighter
             }
             if (destination == "Home" || destination == "FightModes" || destination == "Templates" || destination == "Library" || destination == "SimpleEditor" || destination == "Shop" || destination == "Achievements")
                 StopMatch();
-            if (destination == "Library") RefreshLibrary();
+            if (destination == "Home") RefreshHomeWallet();
+            if (destination == "Library") { RefreshLibrary(); RefreshCustomizeGear(); }
             if (destination == "Achievements") achievementsController?.Refresh();
             if (destination == "Shop") shopController?.Refresh();
             if (!views.ContainsKey(destination)) return;
             if (destination == "Home") history.Clear();
-            else if (destination != current && !IsOverlay(current)) history.Push(current);
+            else if (destination != current && !IsOverlay(current) && !IsOverlay(destination)) history.Push(current);
             Show(destination);
         }
 
@@ -610,7 +679,8 @@ namespace StickFighter
             {
                 physicsFaulted = true;
                 Pause();
-                Find(views["Pause"].transform, "Button RESUME PREVIEW").GetComponentInChildren<TextMeshProUGUI>().text = "RESET ROUND";
+                var resumeBtn = Find(views["Pause"].transform, "Button RESUME") ?? Find(views["Pause"].transform, "Button RESUME PREVIEW");
+                if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = "RESET ROUND";
                 Notify(reason + " Reset the round to continue.", true);
             };
             return fighter;
@@ -659,7 +729,10 @@ namespace StickFighter
             matchHistory?.RecordMatch(record);
 
             achievementManager?.OnMatchFinished(won, player.Health >= 1f, 3, 0, currentStreak);
-            Show(draw || won ? "Results" : "Defeat");
+            string targetScreen = draw || won ? "Results" : "Defeat";
+            var rewardText = Find(views[targetScreen].transform, "RewardText")?.GetComponent<TextMeshProUGUI>();
+            if (rewardText != null) rewardText.text = $"+{coinsEarned}";
+            Show(targetScreen);
         }
 
         private void Attack(int slot, SkillGesture gesture)
@@ -760,7 +833,8 @@ namespace StickFighter
             player.ResetFighter(); opponent.ResetFighter();
             player.ControlsEnabled = opponent.ControlsEnabled = true;
             physicsFaulted = false;
-            Find(views["Pause"].transform, "Button RESUME PREVIEW").GetComponentInChildren<TextMeshProUGUI>().text = "RESUME";
+            var resumeBtn = Find(views["Pause"].transform, "Button RESUME") ?? Find(views["Pause"].transform, "Button RESUME PREVIEW");
+            if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = "RESUME";
             ended = paused = knockoutPending = false; matchTime = aiDelay = 0;
             ReleaseControls(); feedback.ClearEffects(); feedback.SetPaused(false);
             exchange.Clear(); timeEffects.ResetRound();
@@ -893,7 +967,8 @@ namespace StickFighter
             foreach (var screen in screens)
                 foreach (var label in screen.GetComponentsInChildren<TextMeshProUGUI>(true))
                     if (replacements.TryGetValue(label.text, out var value)) label.text = value;
-            Find(views["Battle"].transform, "Button Preview defeat").gameObject.SetActive(false);
+            var defeatPreviewBtn = Find(views["Battle"].transform, "Button Preview defeat");
+            if (defeatPreviewBtn != null) defeatPreviewBtn.gameObject.SetActive(false);
         }
     }
 }

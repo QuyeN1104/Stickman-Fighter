@@ -1,10 +1,14 @@
 using TMPro;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace StickFighter.UIReview.Editor
 {
     public static class HomeScreen
     {
+        private const string SpritesRoot = "Assets/StickFighter/Content/Sprites/UI/";
+
         public static RectTransform Build()
         {
             var root = Ui.Root("Home", Ui.Aqua);
@@ -41,8 +45,51 @@ namespace StickFighter.UIReview.Editor
             Ui.Text(resume.transform, ">", 538f, 16f, 40f, 55f, 42f, Ui.Navy, true,
                 TextAlignmentOptions.Center);
 
-            Ui.Button(root, "SHOP", 690f, 780f, 280f, 76f, Ui.Yellow, "Shop");
-            Ui.Button(root, "ACHIEVEMENTS", 990f, 780f, 290f, 76f, Ui.White, "Achievements");
+            // Live Coin Wallet Pill above FIGHT menu
+            var coinSprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + "Currency/icon-coin.png");
+            var trophySprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + "Achievements/icon-trophy.png");
+            var wallet = Ui.Panel(root, "WalletBadge", 1266f, 24f, 270f, 60f, Ui.White);
+            if (coinSprite != null)
+            {
+                var cIcon = Ui.Panel(wallet, "CoinIcon", 14f, 8f, 44f, 44f, Color.white, false);
+                var cImg = cIcon.GetComponent<Image>();
+                cImg.sprite = coinSprite;
+                cImg.preserveAspect = true;
+                var spinFrames = new Sprite[8];
+                for (int f = 0; f < 8; f++)
+                    spinFrames[f] = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + $"Currency/Spin/coin-spin-{f}.png");
+                cIcon.gameObject.AddComponent<UiSpriteAnimator>().Configure(cImg, spinFrames, 12f);
+                var wTxt = Ui.Text(wallet, "1,500", 68f, 0f, 186f, 60f, 28f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
+                wTxt.gameObject.name = "WalletText";
+            }
+            else
+            {
+                var wTxt = Ui.Text(wallet, "1,500", 10f, 0f, 250f, 60f, 28f, Ui.Navy, true, TextAlignmentOptions.Center);
+                wTxt.gameObject.name = "WalletText";
+            }
+
+            var shopBtn = Ui.Button(root, "SHOP", 690f, 780f, 280f, 76f, Ui.Yellow, "Shop");
+            if (coinSprite != null)
+            {
+                var sIcon = Ui.Panel(shopBtn.transform, "ShopIcon", 18f, 14f, 46f, 46f, Color.white, false);
+                var sImg = sIcon.GetComponent<Image>();
+                sImg.sprite = coinSprite;
+                sImg.preserveAspect = true;
+                var sLabel = shopBtn.GetComponentInChildren<TextMeshProUGUI>();
+                if (sLabel != null) { sLabel.rectTransform.offsetMin = new Vector2(56f, 4f); }
+            }
+
+            var achBtn = Ui.Button(root, "ACHIEVEMENTS", 990f, 780f, 290f, 76f, Ui.White, "Achievements");
+            if (trophySprite != null)
+            {
+                var aIcon = Ui.Panel(achBtn.transform, "AchIcon", 14f, 15f, 44f, 44f, Color.white, false);
+                var aImg = aIcon.GetComponent<Image>();
+                aImg.sprite = trophySprite;
+                aImg.preserveAspect = true;
+                var aLabel = achBtn.GetComponentInChildren<TextMeshProUGUI>();
+                if (aLabel != null) { aLabel.rectTransform.offsetMin = new Vector2(54f, 4f); aLabel.fontSize = 23f; }
+            }
+
             Ui.Button(root, "SETTINGS", 1300f, 780f, 236f, 76f, Ui.White, "Settings");
             return root;
         }

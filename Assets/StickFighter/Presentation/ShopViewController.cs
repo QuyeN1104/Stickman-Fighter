@@ -89,7 +89,7 @@ namespace StickFighter
         public void Refresh()
         {
             if (walletLabel != null && wallet != null)
-                walletLabel.text = $"{wallet.Coins:N0} COINS";
+                walletLabel.text = $"{wallet.Coins:N0}";
 
             RefreshBooth();
             RefreshCatalogCards();
@@ -169,21 +169,25 @@ namespace StickFighter
             {
                 bool isOwned = shopManager.IsOwned(item.id);
                 bool isEquipped = shopManager.EquippedSkinId == item.id || shopManager.EquippedAccessoryId == item.id;
+                var boothCoin = boothActionBtn.transform.Find("BoothCoinIcon")?.gameObject;
 
                 if (isEquipped)
                 {
                     boothActionBtn.interactable = false;
                     boothActionText.text = "EQUIPPED";
+                    if (boothCoin != null) boothCoin.SetActive(false);
                 }
                 else if (isOwned)
                 {
                     boothActionBtn.interactable = true;
                     boothActionText.text = "EQUIP";
+                    if (boothCoin != null) boothCoin.SetActive(false);
                 }
                 else
                 {
                     boothActionBtn.interactable = true;
-                    boothActionText.text = $"BUY · {item.price:N0} COINS";
+                    boothActionText.text = $"BUY · {item.price:N0}";
+                    if (boothCoin != null) boothCoin.SetActive(true);
                 }
             }
         }
@@ -277,7 +281,7 @@ namespace StickFighter
                             {
                                 priceBtn.SetActive(true);
                                 var lbl = priceBtn.GetComponentInChildren<TextMeshProUGUI>();
-                                if (lbl != null) lbl.text = $"{item.price:N0} COINS";
+                                if (lbl != null) lbl.text = $"{item.price:N0}";
                             }
                         }
                     }

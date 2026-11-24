@@ -161,7 +161,16 @@ namespace StickFighter.UIReview.Editor
             SceneManager.SetActiveScene(scratch);
             try
             {
-                foreach (var build in new Func<RectTransform>[] { HomeScreen.Build, LibraryScreen.Build, AchievementsScreen.Build, ShopScreen.Build })
+                Func<RectTransform>[] builders =
+                {
+                    HomeScreen.Build, FightModesScreen.Build, TemplateScreen.Build, SimpleEditorScreen.Build,
+                    AdvancedEditorScreen.Build, LibraryScreen.Build, TrainingScreen.Build, BattleScreen.Build,
+                    SettingsScreen.Build, OverlayScreens.BuildPause, OverlayScreens.BuildResults,
+                    OverlayScreens.BuildSaveDialog, OverlayScreens.BuildUnsavedDialog, OverlayScreens.BuildUnavailable,
+                    AdditionalStates.BuildReady, AdditionalStates.BuildDefeat, AdditionalStates.BuildSaveError, AdditionalStates.BuildEmptyLibrary,
+                    AchievementsScreen.Build, ShopScreen.Build
+                };
+                foreach (var build in builders)
                 {
                     var screen = build();
                     PrefabUtility.SaveAsPrefabAsset(screen.gameObject, PrefabPath + "/" + screen.name + ".prefab");
@@ -183,7 +192,7 @@ namespace StickFighter.UIReview.Editor
             var design = canvas != null ? canvas.transform.Find("Safe Area/Design Frame") as RectTransform : null;
             if (design == null) throw new InvalidOperationException("Safe Area/Design Frame missing in UIReview.unity");
 
-            foreach (string id in new[] { "Home", "Library", "Achievements", "Shop" })
+            foreach (string id in ScreenIds)
             {
                 var existing = design.Find(id);
                 int siblingIndex = existing != null ? existing.GetSiblingIndex() : design.childCount;

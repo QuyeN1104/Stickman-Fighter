@@ -104,13 +104,12 @@ namespace StickFighter
         public void Refresh()
         {
             if (walletLabel != null && wallet != null)
-                walletLabel.text = $"{wallet.Coins:N0} COINS";
+                walletLabel.text = $"{wallet.Coins:N0}";
 
             if (achievementManager != null && badgeLabel != null)
             {
                 achievementManager.GetSummary(out int completed, out int total);
-                int pct = total > 0 ? (completed * 100) / total : 0;
-                badgeLabel.text = $"{completed} / {total} COMPLETED  ·  {pct}%";
+                badgeLabel.text = $"{completed} / {total} COMPLETED";
             }
 
             RefreshFeatCards();

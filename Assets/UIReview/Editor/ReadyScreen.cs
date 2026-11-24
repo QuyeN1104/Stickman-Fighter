@@ -7,15 +7,16 @@ namespace StickFighter.UIReview.Editor
     {
         public static RectTransform BuildReady()
         {
-            var root = Dialog("Ready", "READY TO SPAR?", "A little practice. A lot of possibility.");
-            Ui.Stickman(root, 490, 322, 0.54f, Ui.Navy, "guard");
-            Ui.Stickman(root, 978, 322, 0.54f, Ui.Teal, "guard", false);
-            Ui.Text(root, "VS", 725, 364, 150, 74, 52, Ui.Navy, true, TextAlignmentOptions.Center);
-            Ui.Text(root, "YOU", 465, 513, 210, 38, 25, Ui.Navy, true, TextAlignmentOptions.Center);
-            Ui.Text(root, "COMPUTER", 925, 513, 210, 38, 25, Ui.Navy, true, TextAlignmentOptions.Center);
-            Ui.Text(root, "Example matchup · no countdown or battle is running", 445, 560, 710, 34, 22, Ui.Slate, false, TextAlignmentOptions.Center);
-            Ui.Button(root, "BACK", 500, 620, 228, 76, Ui.Mist, "FightModes");
-            Ui.Button(root, "START PREVIEW", 748, 620, 352, 76, Ui.Yellow, "Battle");
+            var root = Dialog("Ready", "READY?", "");
+            var p1 = Ui.Stickman(root, 490, 310, 0.56f, Ui.Navy, "guard");
+            p1.gameObject.AddComponent<UiIdleMotion>();
+            var p2 = Ui.Stickman(root, 978, 310, 0.56f, Ui.Teal, "guard", false);
+            p2.gameObject.AddComponent<UiIdleMotion>();
+            Ui.Text(root, "VS", 725, 360, 150, 74, 54, Ui.Navy, true, TextAlignmentOptions.Center);
+            Ui.Text(root, "YOU", 465, 515, 210, 38, 26, Ui.Navy, true, TextAlignmentOptions.Center);
+            Ui.Text(root, "COMPUTER", 925, 515, 210, 38, 26, Ui.Navy, true, TextAlignmentOptions.Center);
+            Ui.Button(root, "BACK", 500, 610, 228, 78, Ui.Mist, "FightModes");
+            Ui.Button(root, "FIGHT!", 748, 610, 352, 78, Ui.Yellow, "Battle");
             return root;
         }
     }

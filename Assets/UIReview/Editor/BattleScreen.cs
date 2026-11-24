@@ -17,12 +17,10 @@ namespace StickFighter.UIReview.Editor
             Ui.Panel(root, "OpponentHealthTrack", 1040, 80, 510, 22, Ui.White);
             Ui.Panel(root, "OpponentHealthFill", 1190, 80, 360, 22, Ui.Coral);
             Ui.Panel(root, "TimerPlate", 690, 20, 220, 100, Ui.White);
-            Ui.Text(root, "00:48", 705, 24, 190, 58, 42, Ui.Navy, true, TextAlignmentOptions.Center);
-            Ui.Text(root, "MOCK ROUND", 705, 82, 190, 24, 18, Ui.Slate, true, TextAlignmentOptions.Center);
-            Ui.Badge(root, "UI PREVIEW · NO MATCH LOGIC", 540, 150, 520, Ui.Yellow);
+            Ui.Text(root, "00:00", 705, 24, 190, 58, 42, Ui.Navy, true, TextAlignmentOptions.Center);
+            Ui.Text(root, "ELAPSED", 705, 82, 190, 24, 18, Ui.Slate, true, TextAlignmentOptions.Center);
             Ui.Button(root, "BACK", 48, 143, 154, 64, Ui.White, "FightModes");
             Ui.Button(root, "PAUSE", 1340, 143, 212, 64, Ui.Navy, "Pause");
-            Ui.Button(root, "Preview defeat", 1120, 143, 204, 64, Ui.White, "Defeat");
 
             Ui.Panel(root, "Floor", 0, 647, 1600, 253, Ui.Teal, false);
             Ui.Panel(root, "FloorLine", 0, 642, 1600, 6, Ui.Navy, false);
@@ -36,8 +34,6 @@ namespace StickFighter.UIReview.Editor
             Ui.Button(root, "JUMP", 374, 733, 170, 110, Ui.Yellow);
             Ui.Button(root, "A  /  JAB", 1080, 733, 216, 110, Ui.Navy);
             Ui.Button(root, "B  /  KICK", 1312, 733, 240, 110, Ui.Navy);
-            Ui.Button(root, "PREVIEW RESULT", 630, 745, 330, 76, Ui.Yellow, "Results");
-            Ui.Text(root, "Static match layout · timer, health and fighters are sample data", 400, 855, 800, 30, 20, Ui.White, false, TextAlignmentOptions.Center);
             return root;
         }
     }

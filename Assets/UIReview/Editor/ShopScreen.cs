@@ -56,11 +56,11 @@ namespace StickFighter.UIReview.Editor
                 for (int f = 0; f < 8; f++)
                     spinFrames[f] = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + $"Currency/Spin/coin-spin-{f}.png");
                 coinIcon.gameObject.AddComponent<UiSpriteAnimator>().Configure(coinImg, spinFrames, 12f);
-                Ui.Text(wallet, "1,500 COINS", 76f, 0f, 240f, 70f, 26f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
+                Ui.Text(wallet, "1,500", 76f, 0f, 240f, 70f, 28f, Ui.Navy, true, TextAlignmentOptions.MidlineLeft);
             }
             else
             {
-                Ui.Text(wallet, "1,500 COINS", 10f, 0f, 310f, 70f, 26f, Ui.Navy, true, TextAlignmentOptions.Center);
+                Ui.Text(wallet, "1,500", 10f, 0f, 310f, 70f, 28f, Ui.Navy, true, TextAlignmentOptions.Center);
             }
 
             // ==================== LEFT COLUMN: FITTING & PREVIEW BOOTH ====================
@@ -91,7 +91,15 @@ namespace StickFighter.UIReview.Editor
                 24f, 554f, 432f, 60f, 19f, Ui.Slate);
 
             // Hero Action Button
-            Ui.Button(booth, "BUY · 500 COINS", 24f, 642f, 432f, 80f, Ui.Yellow);
+            var boothBtn = Ui.Button(booth, "BUY · 500", 24f, 642f, 432f, 80f, Ui.Yellow);
+            boothBtn.gameObject.name = "BoothActionBtn";
+            if (coinSprite != null)
+            {
+                var bCoin = Ui.Panel(boothBtn.transform, "BoothCoinIcon", 310f, 18f, 44f, 44f, Color.white, false);
+                var bCoinImg = bCoin.GetComponent<Image>();
+                bCoinImg.sprite = coinSprite;
+                bCoinImg.preserveAspect = true;
+            }
 
             // ==================== RIGHT COLUMN: CATEGORY TABS & CATALOG GRID ====================
             var catalog = Ui.Panel(root, "CatalogArea", 574f, 114f, 962f, 746f, Color.clear, false);
@@ -101,10 +109,6 @@ namespace StickFighter.UIReview.Editor
             Ui.Button(catalog, "ACCESSORIES", 296f, 0f, 300f, 56f, Ui.White);
             Ui.Button(catalog, "MOVE PACKS", 612f, 0f, 350f, 56f, Ui.White);
             Ui.Panel(catalog, "SkinsActiveIndicator", 0f, 56f, 280f, 5f, Ui.Navy);
-
-            // Subtitle
-            Ui.Text(catalog, "Customize your fighter colors, accessories, and pre-balanced move templates",
-                0f, 68f, 900f, 30f, 20f, Ui.Slate);
 
             // Grid of Catalog Items (2 columns x 3 rows)
             ShopItem[] items =
@@ -117,7 +121,7 @@ namespace StickFighter.UIReview.Editor
                 new ShopItem("acc_headband", "NINJA HEADBAND", "HEAD ACCESSORY", "300 COINS", "BUY", Ui.Coral, "Accessories/acc-ninja-headband.png")
             };
 
-            float itemW = 466f, itemH = 180f, gapX = 30f, gapY = 20f, startY = 108f;
+            float itemW = 466f, itemH = 180f, gapX = 30f, gapY = 20f, startY = 82f;
             for (int i = 0; i < items.Length; i++)
             {
                 float col = i % 2;
