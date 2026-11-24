@@ -158,7 +158,7 @@ namespace StickFighter.Tests
         private int SubscriptionCount()
         {
             var callback = (Delegate)controller.GetType().GetField("SkillStarted", Fields).GetValue(controller);
-            return callback == null ? 0 : callback.GetInvocationList().Count(item => item.Target == fighter);
+            return callback == null ? 0 : callback.GetInvocationList().Count(item => ReferenceEquals(item.Target, fighter));
         }
 
         private void Set(string name, object value) { fighter.GetType().GetField(name, Fields).SetValue(fighter, value); }

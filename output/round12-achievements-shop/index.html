@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stick Fighter · Achievements & Shop Presentation Review</title>
+  <style>
+    :root {
+      --navy: #061d49;
+      --teal: #087f9b;
+      --aqua: #1bd4e3;
+      --mist: #eafbfc;
+      --yellow: #ffe83b;
+      --yellow-press: #e5cf22;
+      --coral: #ff6b57;
+      --slate: #365872;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #dff2f5;
+      color: var(--navy);
+      font: 16px/1.4 "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    }
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(6,29,73,0.15);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .brand span {
+      background: var(--yellow);
+      color: var(--navy);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 1.5px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .wallet-pill {
+      background: var(--mist);
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .wallet-pill b {
+      color: #b78103;
+    }
+    .nav-tabs {
+      background: var(--white);
+      padding: 0 32px;
+      display: flex;
+      gap: 12px;
+      border-bottom: 2px solid #cce8ed;
+    }
+    .nav-tabs button {
+      background: transparent;
+      border: 0;
+      border-bottom: 4px solid transparent;
+      padding: 16px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--slate);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-tabs button:hover {
+      color: var(--navy);
+    }
+    .nav-tabs button.active {
+      color: var(--navy);
+      border-bottom-color: var(--teal);
+    }
+
+    main {
+      max-width: 1540px;
+      margin: 24px auto;
+      padding: 0 24px;
+    }
+    .view-page { display: none; }
+    .view-page.active { display: block; }
+
+    /* Canvas Frame Container (16:9 responsive frame) */
+    .canvas-frame {
+      background: var(--aqua);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(6,29,73,0.18);
+      overflow: hidden;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Common Card & Button Styles */
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 10px 18px;
+      transition: transform 0.1s, background-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-yellow { background: var(--yellow); color: var(--navy); }
+    .btn-yellow:hover { background: var(--yellow-press); }
+    .btn-white { background: var(--white); color: var(--navy); }
+    .btn-white:hover { background: var(--mist); }
+    .btn-navy { background: var(--navy); color: var(--white); }
+    .btn-mist { background: var(--mist); color: var(--navy); }
+    .btn-claimed { background: var(--mist); color: var(--slate); cursor: default; }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .header-bar h2 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .badge {
+      background: var(--white);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* Sub Tabs / Filters */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .filter-pill {
+      background: rgba(255,255,255,0.7);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--yellow);
+      border-color: var(--navy);
+    }
+
+    /* Achievements Grid */
+    .achieve-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .achieve-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(6,29,73,0.06);
+    }
+    .achieve-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--mist);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .achieve-body { flex: 1; }
+    .achieve-title { font-size: 18px; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
+    .achieve-desc { font-size: 13px; color: var(--slate); margin-bottom: 10px; }
+    .prog-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .prog-bar {
+      flex: 1;
+      height: 12px;
+      background: var(--mist);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 6px;
+    }
+    .prog-fill.full { background: var(--yellow); }
+    .prog-text { font-size: 13px; font-weight: 800; color: var(--navy); width: 45px; }
+
+    .achieve-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 120px;
+    }
+    .reward-pill {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    /* Match History */
+    .stats-summary {
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 24px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 18px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .stats-summary span b { color: var(--yellow); }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .history-card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(6,29,73,0.06);
+    }
+    .hist-res {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 16px;
+      width: 140px;
+      text-align: center;
+    }
+    .res-win { background: var(--yellow); color: var(--navy); }
+    .res-loss { background: var(--coral); color: var(--white); }
+    .res-draw { background: var(--slate); color: var(--white); }
+    .hist-info { flex: 1; margin: 0 24px; }
+    .hist-title { font-size: 17px; font-weight: 900; color: var(--navy); }
+    .hist-meta { font-size: 13px; color: var(--slate); margin-top: 3px; }
+    .hist-stats { font-size: 14px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .hist-coins { font-size: 18px; font-weight: 900; color: #b78103; background: var(--mist); padding: 6px 14px; border-radius: 8px; }
+
+    /* Shop View Layout */
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 24px;
+    }
+    .booth-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(6,29,73,0.08);
+    }
+    .booth-stage {
+      width: 100%;
+      height: 320px;
+      background: var(--mist);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 16px;
+      border-bottom: 6px solid var(--slate);
+    }
+    .booth-stage svg {
+      width: 200px;
+      height: 280px;
+    }
+    .booth-info {
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    .booth-name { font-size: 24px; font-weight: 900; color: var(--navy); }
+    .booth-tag {
+      display: inline-block;
+      background: var(--yellow);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 6px 0;
+    }
+    .booth-desc { font-size: 14px; color: var(--slate); }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .shop-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .shop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(6,29,73,0.1);
+    }
+    .shop-card.selected {
+      border-color: var(--yellow);
+      background: #fafff2;
+    }
+    .shop-thumb {
+      height: 120px;
+      background: var(--mist);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .shop-thumb svg { width: 70px; height: 100px; }
+    .item-title { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .item-type { font-size: 12px; color: var(--slate); margin-bottom: 8px; }
+    .item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-price { font-size: 15px; font-weight: 900; color: #b78103; }
+    .item-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .badge-equipped { background: var(--navy); color: var(--white); }
+    .badge-owned { background: var(--mist); color: var(--navy); }
+
+    /* Home Mockup View */
+    .home-mock {
+      background: var(--aqua);
+      height: 600px;
+      border-radius: 14px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .home-brand-title {
+      font-size: 72px;
+      font-weight: 950;
+      line-height: 0.9;
+      color: var(--navy);
+    }
+    .home-menu-col {
+      position: absolute;
+      right: 40px;
+      top: 40px;
+      width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .home-menu-btn {
+      padding: 16px 24px;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 12px;
+    }
+    .home-bottom-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-weight: 750;
+      font-size: 15px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast span { font-size: 22px; color: var(--yellow); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    STICK FIGHTER <span>ROUND 12 · UI REVIEW</span>
+  </div>
+  <div class="header-right">
+    <div class="wallet-pill" id="globalWallet">🪙 <span id="coinCount">1,500</span> COINS</div>
+    <span class="badge">ENGLISH UNIFIED</span>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="active" onclick="showTab('achievements')">01 · ACHIEVEMENTS</button>
+  <button onclick="showTab('history')">02 · MATCH HISTORY (DATABASE)</button>
+  <button onclick="showTab('shop')">03 · PRO SHOP</button>
+  <button onclick="showTab('customize')">04 · CUSTOMIZE (MOVES & GEAR)</button>
+  <button onclick="showTab('home')">05 · HOME LAYOUT</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: ACHIEVEMENTS ==================== -->
+  <section id="tab-achievements" class="view-page active">
+    <div class="canvas-frame">
+      <div class="header-bar">
+        <h2>🏆 FIGHTER ACHIEVEMENTS</h2>
+        <div class="badge">PROGRESS: 4 / 8 COMPLETED (50%)</div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" onclick="filterFeats('all', this)">ALL (8)</button>
+        <button class="filter-pill" onclick="filterFeats('combat', this)">COMBAT (4)</button>
+        <button class="filter-pill" onclick="filterFeats('creation', this)">CREATION (2)</button>
+        <button class="filter-pill" onclick="filterFeats('training', this)">TRAINING (2)</button>
+      </div>
+
+      <div class="achieve-grid" id="featsGrid">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: MATCH HISTORY DATABASE ==================== -->
+  <section id="tab-history" class="view-page">
+    <div class="canvas-frame">
+      <div class="header-bar">
+        <h2>📜 MATCH HISTORY DATABASE</h2>
+        <div class="badge">ATOMIC FILE PERSISTENCE</div>
+      </div>
+
+      <div class="stats-summary">
+        <span>TOTAL MATCHES: <b>24</b></span>
+        <span>WINS: <b>18 (75% WIN RATE)</b></span>
+        <span>BEST WIN STREAK: <b>5 MATCHES</b></span>
+        <span>COINS EARNED: <b>+2,400 🪙</b></span>
+      </div>
+
+      <div class="history-list" id="historyList">
+        <!-- Match record cards rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: STICK SHOP ==================== -->
+  <section id="tab-shop" class="view-page">
+    <div class="canvas-frame">
+      <div class="header-bar">
+        <h2>🛍️ PRO SHOP · FITTING BOOTH & CATALOG</h2>
+        <div class="badge">UNIVERSAL CURRENCY: COINS</div>
+      </div>
+
+      <div class="shop-layout">
+        <!-- Fitting Booth -->
+        <div class="booth-card">
+          <div class="booth-stage">
+            <svg viewBox="0 0 240 340" id="boothStickman">
+              <!-- Rendered via JS -->
+            </svg>
+          </div>
+          <div class="booth-info">
+            <div class="booth-name" id="boothName">NEON CYAN SKIN</div>
+            <div class="booth-tag" id="boothTag">SPECIAL PALETTE</div>
+            <div class="booth-desc" id="boothDesc">Vibrant neon body glow that electrifies strikes and stands out in every arena match.</div>
+          </div>
+          <button class="btn btn-yellow" style="width:100%; height:54px; font-size:18px;" id="boothBtn" onclick="handleBoothAction()">
+            BUY · 500 🪙
+          </button>
+        </div>
+
+        <!-- Catalog Area -->
+        <div>
+          <div class="filter-bar">
+            <button class="filter-pill active" onclick="filterShop('skin', this)">SKINS & COLORWAYS (5)</button>
+            <button class="filter-pill" onclick="filterShop('accessory', this)">ACCESSORIES (3)</button>
+            <button class="filter-pill" onclick="filterShop('move', this)">MOVE PACKS (3)</button>
+          </div>
+
+          <div class="catalog-grid" id="catalogGrid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: CUSTOMIZE (MOVES & GEAR) ==================== -->
+  <section id="tab-customize" class="view-page">
+    <div class="canvas-frame">
+      <div class="header-bar">
+        <h2>🥋 CUSTOMIZE FIGHTER</h2>
+        <div class="badge">UNIFIED MOVES & GEAR HUB</div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" onclick="filterCustomHub('moves', this)">MOVES & COMBOS (4)</button>
+        <button class="filter-pill" onclick="filterCustomHub('skins', this)">SKINS & PALETTES (5)</button>
+        <button class="filter-pill" onclick="filterCustomHub('accessories', this)">ACCESSORIES & GEAR (3)</button>
+      </div>
+
+      <div id="customHubContent">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: HOME LAYOUT ==================== -->
+  <section id="tab-home" class="view-page">
+    <div class="canvas-frame" style="padding:0; overflow:hidden;">
+      <div style="background:var(--navy); color:white; padding:12px 24px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:900; font-size:18px;">🏠 HOME SCREEN (1600 × 900 CANVAS WITH ORIGINAL FOREGROUND STICKMEN)</span>
+        <span class="badge">FOREGROUND ART PRESERVED</span>
+      </div>
+
+      <div style="position:relative; width:100%; aspect-ratio:16/9; background:var(--aqua); overflow:hidden;">
+        <svg viewBox="0 0 1600 900" style="position:absolute; inset:0; width:100%; height:100%;">
+          <!-- Background accent -->
+          <rect width="1600" height="900" fill="#1bd4e3"/>
+
+          <!-- Title: STICK FIGHTER -->
+          <text x="76" y="148" font-family="'Segoe UI', Arial, sans-serif" font-weight="950" font-size="110" fill="#061d49">STICK</text>
+          <text x="76" y="270" font-family="'Segoe UI', Arial, sans-serif" font-weight="950" font-size="110" fill="#061d49">FIGHTER</text>
+          
+          <!-- Yellow divider line -->
+          <line x1="90" y1="314" x2="652" y2="286" stroke="#ffe83b" stroke-width="15" stroke-linecap="round"/>
+          
+          <!-- Tagline Box -->
+          <rect x="90" y="326" width="438" height="48" rx="10" fill="#ffffff"/>
+          <text x="309" y="360" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="26" fill="#061d49" text-anchor="middle">Your moves. Your style.</text>
+
+          <!-- ==================== FOREGROUND STICKMEN MOTION ARC ==================== -->
+          <!-- Ghost 1 (Guard pose, Teal 23% alpha) -->
+          <g transform="translate(178, 404) scale(0.97)" opacity="0.25">
+            <g stroke="#087f9b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M114 110 L104 205" stroke-width="25" />
+              <path d="M114 110 L73 155 L96 173" />
+              <path d="M114 110 L156 137 L184 93" />
+              <path d="M104 205 L73 270 L33 326" />
+              <path d="M104 205 L158 266 L202 326" />
+            </g>
+            <circle cx="118" cy="56" r="38" fill="#087f9b" />
+            <circle cx="138" cy="52" r="6" fill="#ffffff" />
+          </g>
+
+          <!-- Ghost 2 (Ready pose, Teal 23% alpha) -->
+          <g transform="translate(302, 376) scale(1.08)" opacity="0.3">
+            <g stroke="#087f9b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M114 110 L104 205" stroke-width="25" />
+              <path d="M114 110 L73 155 L96 173" />
+              <path d="M114 110 L156 137 L184 93" />
+              <path d="M104 205 L80 270 L60 326" />
+              <path d="M104 205 L140 266 L170 326" />
+            </g>
+            <circle cx="118" cy="56" r="38" fill="#087f9b" />
+            <circle cx="138" cy="52" r="6" fill="#ffffff" />
+          </g>
+
+          <!-- Foreground Solid Hero (Kick pose, Navy, Scale 1.23) -->
+          <g transform="translate(470, 346) scale(1.23)">
+            <g stroke="#061d49" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M114 110 L104 205" stroke-width="26" />
+              <path d="M114 110 L73 155 L96 173" />
+              <path d="M114 110 L156 137 L184 93" />
+              <path d="M104 205 L73 270 L33 326" />
+              <!-- Extended explosive kick leg -->
+              <path d="M104 205 L178 190 L228 178" stroke-width="24" />
+            </g>
+            <circle cx="118" cy="56" r="38" fill="#061d49" />
+            <circle cx="138" cy="52" r="6" fill="#ffffff" />
+          </g>
+
+          <!-- Dynamic Action / Impact Lines emanating from the kick -->
+          <line x1="660" y1="432" x2="805" y2="399" stroke="#ffe83b" stroke-width="13" stroke-linecap="round"/>
+          <line x1="790" y1="422" x2="838" y2="471" stroke="#ffe83b" stroke-width="13" stroke-linecap="round"/>
+          <line x1="839" y1="471" x2="807" y2="527" stroke="#ffe83b" stroke-width="13" stroke-linecap="round"/>
+          <line x1="740" y1="359" x2="777" y2="315" stroke="#ff6b57" stroke-width="16" stroke-linecap="round"/>
+          <line x1="799" y1="370" x2="826" y2="351" stroke="#ffe83b" stroke-width="13" stroke-linecap="round"/>
+
+          <!-- ==================== RIGHT MENU COLUMN ==================== -->
+          <!-- Button 1: FIGHT -->
+          <g transform="translate(1038, 104)" style="cursor:pointer;">
+            <rect width="498" height="148" rx="14" fill="#ffe83b"/>
+            <text x="120" y="90" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="48" fill="#061d49">FIGHT</text>
+            <text x="440" y="90" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="42" fill="#061d49" text-anchor="middle">&gt;</text>
+          </g>
+
+          <!-- Button 2: CREATE A MOVE -->
+          <g transform="translate(1038, 274)" style="cursor:pointer;">
+            <rect width="498" height="118" rx="14" fill="#ffffff"/>
+            <text x="120" y="72" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="33" fill="#061d49">CREATE A MOVE</text>
+            <text x="440" y="72" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="36" fill="#061d49" text-anchor="middle">&gt;</text>
+          </g>
+
+          <!-- Button 3: CUSTOMIZE (Updated from MY MOVES) -->
+          <g transform="translate(1038, 414)" style="cursor:pointer;" onclick="showTab('customize')">
+            <rect width="498" height="118" rx="14" fill="#ffffff"/>
+            <text x="120" y="72" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="33" fill="#061d49">CUSTOMIZE</text>
+            <text x="440" y="72" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="36" fill="#061d49" text-anchor="middle">&gt;</text>
+          </g>
+
+          <!-- Button 4: TRAINING -->
+          <g transform="translate(1038, 554)" style="cursor:pointer;">
+            <rect width="498" height="118" rx="14" fill="#061d49"/>
+            <text x="120" y="72" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="33" fill="#ffffff">TRAINING</text>
+            <text x="440" y="72" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="36" fill="#ffffff" text-anchor="middle">&gt;</text>
+          </g>
+
+          <!-- ==================== BOTTOM TOOLBAR ==================== -->
+          <!-- Resume Editor -->
+          <g transform="translate(64, 772)" style="cursor:pointer;">
+            <rect width="600" height="92" rx="14" fill="#ffffff"/>
+            <text x="96" y="38" font-family="'Segoe UI', Arial, sans-serif" font-weight="600" font-size="21" fill="#365872">Continue editing</text>
+            <text x="96" y="70" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="30" fill="#061d49">Straight punch</text>
+            <text x="548" y="58" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="36" fill="#061d49" text-anchor="middle">&gt;</text>
+          </g>
+
+          <!-- Button SHOP (Yellow) -->
+          <g transform="translate(690, 780)" style="cursor:pointer;" onclick="showTab('shop')">
+            <rect width="280" height="76" rx="12" fill="#ffe83b"/>
+            <text x="140" y="48" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="26" fill="#061d49" text-anchor="middle">🛍️ SHOP</text>
+          </g>
+
+          <!-- Button ACHIEVEMENTS (White) -->
+          <g transform="translate(990, 780)" style="cursor:pointer;" onclick="showTab('achievements')">
+            <rect width="290" height="76" rx="12" fill="#ffffff"/>
+            <text x="145" y="48" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="23" fill="#061d49" text-anchor="middle">🏆 ACHIEVEMENTS</text>
+          </g>
+
+          <!-- Button SETTINGS (White) -->
+          <g transform="translate(1300, 780)" style="cursor:pointer;">
+            <rect width="236" height="76" rx="12" fill="#ffffff"/>
+            <text x="118" y="48" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="23" fill="#061d49" text-anchor="middle">⚙️ SETTINGS</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">
+  <span>✓</span> <div id="toastMsg">Success!</div>
+</div>
+
+<script>
+  let coins = 1500;
+  let equippedSkin = "skin_navy";
+  let selectedItemId = "skin_cyan";
+
+  const featsData = [
+    { id: 1, cat: "combat", title: "FIRST BLOOD", desc: "Win your first battle against CPU opponent", prog: "1 / 1", ratio: 1, reward: 100, claimed: true, pose: "punch" },
+    { id: 2, cat: "creation", title: "MOVE ARTISAN", desc: "Create and save your first custom move in Pose Studio", prog: "1 / 1", ratio: 1, reward: 100, claimed: false, pose: "punch" },
+    { id: 3, cat: "combat", title: "5-WIN STREAK", desc: "Achieve a consecutive 5-win streak without defeat", prog: "3 / 5", ratio: 0.6, reward: 300, claimed: false, pose: "kick" },
+    { id: 4, cat: "combat", title: "IRON WALL", desc: "Block 20 incoming attacks using Guard hold or directions", prog: "14 / 20", ratio: 0.7, reward: 150, claimed: false, pose: "guard" },
+    { id: 5, cat: "combat", title: "COMBO MASTER", desc: "Execute a 3-hit combo in a single combat exchange", prog: "3 / 3", ratio: 1, reward: 200, claimed: false, pose: "kick" },
+    { id: 6, cat: "combat", title: "FLAWLESS VICTORY", desc: "Win a match taking 0 damage from start to finish", prog: "0 / 1", ratio: 0, reward: 250, claimed: false, pose: "guard" },
+    { id: 7, cat: "creation", title: "MOVE COLLECTOR", desc: "Store 5 custom moves in your personal move library", prog: "2 / 5", ratio: 0.4, reward: 250, claimed: false, pose: "punch" },
+    { id: 8, cat: "training", title: "TRAINING DEDICATION", desc: "Practice in the Training Gym for at least 3 minutes", prog: "3 / 3", ratio: 1, reward: 100, claimed: true, pose: "guard" }
+  ];
+
+  const historyData = [
+    { id: "M104", res: "VICTORY", type: "win", mode: "VS COMPUTER", time: "10 mins ago", duration: "42s", hp: "75%", combo: "4 Hits", coins: 100 },
+    { id: "M103", res: "VICTORY", type: "win", mode: "VS COMPUTER", time: "1 hour ago", duration: "58s", hp: "30%", combo: "6 Hits", coins: 150 },
+    { id: "M102", res: "DEFEAT", type: "loss", mode: "VS COMPUTER", time: "2 hours ago", duration: "35s", hp: "0%", combo: "2 Hits", coins: 20 },
+    { id: "M101", res: "VICTORY", type: "win", mode: "VS COMPUTER (FLAWLESS)", time: "Yesterday", duration: "26s", hp: "100%", combo: "5 Hits", coins: 250 },
+    { id: "M100", res: "DOUBLE KO", type: "draw", mode: "VS COMPUTER", time: "Yesterday", duration: "60s", hp: "0%", combo: "4 Hits", coins: 50 }
+  ];
+
+  const shopItems = [
+    // Skins
+    { id: "skin_navy", cat: "skin", name: "CLASSIC NAVY", type: "DEFAULT PALETTE", price: 0, color: "#061d49", desc: "The original deep navy color of the Stick Fighter champion.", owned: true },
+    { id: "skin_cyan", cat: "skin", name: "NEON CYAN", type: "SPECIAL PALETTE", price: 500, color: "#1bd4e3", desc: "Vibrant neon body glow that electrifies strikes and stands out in every arena match.", owned: false },
+    { id: "skin_crimson", cat: "skin", name: "CRIMSON FURY", type: "WARRIOR PALETTE", price: 500, color: "#ff2222", desc: "Blazing red shade channeling intense combat determination.", owned: false },
+    { id: "skin_ninja", cat: "skin", name: "SHADOW NINJA", type: "STEALTH PALETTE", price: 750, color: "#1d2027", desc: "Midnight black silhouette tailored for swift and evasive counterattacks.", owned: false },
+    { id: "skin_gold", cat: "skin", name: "GOLDEN MASTER", type: "CHAMPION PALETTE", price: 1000, color: "#f5b700", desc: "Gleaming golden luster reserved for elite tournament victors.", owned: false },
+
+    // Accessories
+    { id: "acc_headband", cat: "accessory", name: "NINJA HEADBAND", type: "HEAD ACCESSORY", price: 300, color: "#ff4444", desc: "Crimson forehead cloth streaming dynamically with every sprint.", owned: false },
+    { id: "acc_gloves", cat: "accessory", name: "BOXING GLOVES", type: "HAND ACCESSORY", price: 400, color: "#dd2222", desc: "Padded red leather gloves delivering satisfying visual weight to strikes.", owned: false },
+    { id: "acc_belt", cat: "accessory", name: "CHAMPION BELT", type: "WAIST ACCESSORY", price: 500, color: "#ffd531", desc: "Gold-buckled master belt worn proudly around the waist.", owned: false },
+
+    // Move Packs
+    { id: "move_uppercut", cat: "move", name: "DRAGON UPPERCUT", type: "TEMPLATE MOVE", price: 450, color: "#087f9b", desc: "High-power lifting punch that drives opponents into the air.", owned: false },
+    { id: "move_tornado", cat: "move", name: "TORNADO KICK", type: "TEMPLATE MOVE", price: 600, color: "#087f9b", desc: "360-degree sweep kick with broad horizontal reach and launch force.", owned: false },
+    { id: "move_ironwall", cat: "move", name: "IRON WALL GUARD", type: "TEMPLATE GUARD", price: 400, color: "#087f9b", desc: "Compact defensive stance designed to minimize movement stamina penalty.", owned: false }
+  ];
+
+  function showTab(tabId) {
+    document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view-page').forEach(p => p.classList.remove('active'));
+    
+    if (tabId === 'achievements') {
+      document.querySelector('.nav-tabs button:nth-child(1)').classList.add('active');
+      document.getElementById('tab-achievements').classList.add('active');
+    } else if (tabId === 'history') {
+      document.querySelector('.nav-tabs button:nth-child(2)').classList.add('active');
+      document.getElementById('tab-history').classList.add('active');
+    } else if (tabId === 'shop') {
+      document.querySelector('.nav-tabs button:nth-child(3)').classList.add('active');
+      document.getElementById('tab-shop').classList.add('active');
+    } else if (tabId === 'customize') {
+      document.querySelector('.nav-tabs button:nth-child(4)').classList.add('active');
+      document.getElementById('tab-customize').classList.add('active');
+      renderCustomHub('moves');
+    } else if (tabId === 'home') {
+      document.querySelector('.nav-tabs button:nth-child(5)').classList.add('active');
+      document.getElementById('tab-home').classList.add('active');
+    }
+  }
+
+  function filterCustomHub(cat, btn) {
+    document.querySelectorAll('#tab-customize .filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCustomHub(cat);
+  }
+
+  function renderCustomHub(cat) {
+    const container = document.getElementById('customHubContent');
+    if (!container) return;
+    if (cat === 'moves') {
+      container.innerHTML = `
+        <div style="background:white; border-radius:12px; padding:24px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div style="font-size:22px; font-weight:900; color:var(--navy);">MOVE LOADOUT (A–D GESTURES & GUARD)</div>
+            <button class="btn btn-yellow" onclick="showToast('Opened Gesture Bindings Panel')">ASSIGN COMBOS</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+            <div style="background:var(--mist); padding:16px; border-radius:10px;">
+              <div style="font-weight:900; color:var(--navy);">SLOT A</div>
+              <div style="font-size:18px; font-weight:800; color:var(--teal); margin:6px 0;">Straight Punch</div>
+              <div style="font-size:12px; color:var(--slate);">Tap A · 0.64s duration</div>
+            </div>
+            <div style="background:var(--mist); padding:16px; border-radius:10px;">
+              <div style="font-weight:900; color:var(--navy);">SLOT B</div>
+              <div style="font-size:18px; font-weight:800; color:var(--teal); margin:6px 0;">Front Kick</div>
+              <div style="font-size:12px; color:var(--slate);">Tap B · 0.70s duration</div>
+            </div>
+            <div style="background:var(--mist); padding:16px; border-radius:10px;">
+              <div style="font-weight:900; color:var(--navy);">SLOT C</div>
+              <div style="font-size:18px; font-weight:800; color:var(--teal); margin:6px 0;">Dragon Uppercut</div>
+              <div style="font-size:12px; color:var(--slate);">Tap C · 0.58s duration</div>
+            </div>
+            <div style="background:var(--mist); padding:16px; border-radius:10px;">
+              <div style="font-weight:900; color:var(--navy);">GUARD (D)</div>
+              <div style="font-size:18px; font-weight:800; color:var(--teal); margin:6px 0;">Compact Guard</div>
+              <div style="font-size:12px; color:var(--slate);">Hold D · Low drain</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (cat === 'skins') {
+      const ownedSkins = shopItems.filter(i => i.cat === 'skin' && i.owned);
+      let html = `<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;">`;
+      ownedSkins.forEach(s => {
+        const isEq = s.id === equippedSkin;
+        html += `
+          <div class="shop-card ${isEq ? 'selected' : ''}" style="cursor:pointer;" onclick="equipSkin('${s.id}')">
+            <div class="shop-thumb">
+              <svg viewBox="0 0 240 340">${getStickmanSvg(s.color, 'guard')}</svg>
+            </div>
+            <div class="item-title">${s.name}</div>
+            <div class="item-type">${s.type}</div>
+            <div class="item-bottom">
+              <span class="item-badge ${isEq ? 'badge-equipped' : 'badge-owned'}">${isEq ? 'EQUIPPED' : 'CLICK TO EQUIP'}</span>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    } else if (cat === 'accessories') {
+      container.innerHTML = `
+        <div style="background:white; border-radius:12px; padding:24px; text-align:center;">
+          <div style="font-size:22px; font-weight:900; color:var(--navy); margin-bottom:8px;">ACCESSORIES & GEAR SLOTS</div>
+          <p style="color:var(--slate); max-width:600px; margin:auto; margin-bottom:20px;">
+            Headbands, boxing gloves, and champion belts purchased in the Pro Shop appear here for instant loadout equip.
+          </p>
+          <div style="display:inline-flex; gap:16px;">
+            <div style="background:var(--mist); padding:16px 24px; border-radius:10px; font-weight:800; color:var(--navy);">HEAD: Ninja Headband</div>
+            <div style="background:var(--mist); padding:16px 24px; border-radius:10px; font-weight:800; color:var(--navy);">HANDS: Boxing Gloves</div>
+            <div style="background:var(--mist); padding:16px 24px; border-radius:10px; font-weight:800; color:var(--navy);">WAIST: Default Belt</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function equipSkin(id) {
+    equippedSkin = id;
+    renderCustomHub('skins');
+    updateBooth();
+    showToast(`✓ Equipped ${shopItems.find(i=>i.id===id).name}!`);
+  }
+
+  function renderFeats(catFilter = 'all') {
+    const grid = document.getElementById('featsGrid');
+    grid.innerHTML = '';
+    featsData.forEach(f => {
+      if (catFilter !== 'all' && f.cat !== catFilter) return;
+      const isComplete = f.ratio >= 1;
+      grid.innerHTML += `
+        <div class="achieve-card">
+          <div class="achieve-icon">
+            <svg viewBox="0 0 240 340" style="width:50px;height:70px;">
+              ${getStickmanSvg(f.claimed ? '#087f9b' : '#061d49', f.pose)}
+            </svg>
+          </div>
+          <div class="achieve-body">
+            <div class="achieve-title">${f.title}</div>
+            <div class="achieve-desc">${f.desc}</div>
+            <div class="prog-wrap">
+              <div class="prog-bar"><div class="prog-fill ${isComplete ? 'full' : ''}" style="width:${f.ratio * 100}%"></div></div>
+              <div class="prog-text">${f.prog}</div>
+            </div>
+          </div>
+          <div class="achieve-action">
+            <div class="reward-pill">+${f.reward} 🪙</div>
+            ${f.claimed ? `<button class="btn btn-claimed">CLAIMED</button>` 
+              : isComplete ? `<button class="btn btn-yellow" onclick="claimFeat(${f.id})">CLAIM</button>`
+              : `<button class="btn btn-claimed">${f.prog}</button>`}
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function filterFeats(cat, btn) {
+    document.querySelectorAll('#tab-achievements .filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFeats(cat);
+  }
+
+  function claimFeat(id) {
+    const f = featsData.find(item => item.id === id);
+    if (!f || f.claimed) return;
+    f.claimed = true;
+    coins += f.reward;
+    updateCoins();
+    renderFeats();
+    showToast(`Claimed +${f.reward} Coins from "${f.title}"!`);
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    historyData.forEach(h => {
+      const cls = h.type === 'win' ? 'res-win' : h.type === 'loss' ? 'res-loss' : 'res-draw';
+      list.innerHTML += `
+        <div class="history-card">
+          <div class="hist-res ${cls}">${h.res}</div>
+          <div class="hist-info">
+            <div class="hist-title">${h.mode}</div>
+            <div class="hist-meta">${h.time} · Persisted in Match Database</div>
+            <div class="hist-stats">Duration: ${h.duration} · Remaining HP: ${h.hp} · Combo: ${h.combo}</div>
+          </div>
+          <div class="hist-coins">+${h.coins} 🪙</div>
+        </div>
+      `;
+    });
+  }
+
+  function renderShop(catFilter = 'skin') {
+    const grid = document.getElementById('catalogGrid');
+    grid.innerHTML = '';
+    shopItems.forEach(item => {
+      if (item.cat !== catFilter) return;
+      const isSel = item.id === selectedItemId;
+      const isEq = item.id === equippedSkin;
+      grid.innerHTML += `
+        <div class="shop-card ${isSel ? 'selected' : ''}" onclick="selectShopItem('${item.id}')">
+          <div class="shop-thumb">
+            <svg viewBox="0 0 240 340">
+              ${getStickmanSvg(item.color || '#061d49', 'guard')}
+            </svg>
+          </div>
+          <div class="item-title">${item.name}</div>
+          <div class="item-type">${item.type}</div>
+          <div class="item-bottom">
+            <div class="item-price">${item.owned ? 'OWNED' : `${item.price} 🪙`}</div>
+            <div>
+              ${isEq ? `<span class="item-badge badge-equipped">EQUIPPED</span>`
+                : item.owned ? `<span class="item-badge badge-owned">OWNED</span>`
+                : `<span class="item-badge" style="background:var(--yellow); color:var(--navy);">BUY</span>`}
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    updateBooth();
+  }
+
+  function filterShop(cat, btn) {
+    document.querySelectorAll('#tab-shop .filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderShop(cat);
+  }
+
+  function selectShopItem(id) {
+    selectedItemId = id;
+    renderShop(shopItems.find(i => i.id === id).cat);
+  }
+
+  function updateBooth() {
+    const item = shopItems.find(i => i.id === selectedItemId) || shopItems[0];
+    document.getElementById('boothName').innerText = item.name;
+    document.getElementById('boothTag').innerText = item.type;
+    document.getElementById('boothDesc').innerText = item.desc;
+    
+    // Draw Stickman in booth
+    document.getElementById('boothStickman').innerHTML = getStickmanSvg(item.color || '#061d49', 'guard');
+
+    const btn = document.getElementById('boothBtn');
+    if (item.id === equippedSkin) {
+      btn.className = "btn btn-navy";
+      btn.innerText = "EQUIPPED";
+      btn.disabled = true;
+    } else if (item.owned) {
+      btn.className = "btn btn-white";
+      btn.innerText = "EQUIP NOW";
+      btn.disabled = false;
+    } else {
+      btn.className = "btn btn-yellow";
+      btn.innerText = `BUY · ${item.price} 🪙`;
+      btn.disabled = false;
+    }
+  }
+
+  function handleBoothAction() {
+    const item = shopItems.find(i => i.id === selectedItemId);
+    if (!item) return;
+
+    if (!item.owned) {
+      if (coins < item.price) {
+        showToast("⚠️ Insufficient Coins! Win more matches to earn Coins.");
+        return;
+      }
+      coins -= item.price;
+      item.owned = true;
+      equippedSkin = item.id;
+      updateCoins();
+      renderShop(item.cat);
+      showToast(`🎉 Successfully purchased "${item.name}" and equipped!`);
+    } else {
+      equippedSkin = item.id;
+      renderShop(item.cat);
+      showToast(`✓ Equipped "${item.name}" for combat!`);
+    }
+  }
+
+  function updateCoins() {
+    document.getElementById('coinCount').innerText = coins.toLocaleString();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function getStickmanSvg(color, pose = 'guard') {
+    let pHand1 = 'cx="156" cy="137"', pHand2 = 'cx="184" cy="93"';
+    let leg1 = 'M104 205 L73 270 L33 326', leg2 = 'M104 205 L158 266 L202 326';
+    if (pose === 'punch') {
+      pHand2 = 'cx="224" cy="120"';
+    } else if (pose === 'kick') {
+      leg2 = 'M104 205 L178 190 L228 178';
+    }
+    return `
+      <g stroke="${color}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M114 110 L104 205" stroke-width="25" />
+        <path d="M114 110 L73 155 L96 173" />
+        <path d="M114 110 L156 137 ${pose === 'punch' ? 'L224 120' : 'L184 93'}" />
+        <path d="${leg1}" />
+        <path d="${leg2}" />
+      </g>
+      <circle cx="118" cy="56" r="38" fill="${color}" />
+      <circle cx="138" cy="52" r="6" fill="#ffffff" />
+    `;
+  }
+
+  // Initial load
+  renderFeats();
+  renderHistory();
+  renderShop();
+</script>
+
+</body>
+</html>

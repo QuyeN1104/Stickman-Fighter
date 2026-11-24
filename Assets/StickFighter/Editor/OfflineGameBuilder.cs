@@ -67,6 +67,16 @@ namespace StickFighter.Editor
                 foreach (string id in StickFighter.UIReview.Editor.UiReviewBuilder.ScreenIds)
                 {
                     var screen = design.Find(id);
+                    if (screen == null)
+                    {
+                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UIReview/Prefabs/" + id + ".prefab");
+                        if (prefab != null)
+                        {
+                            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, design);
+                            inst.name = id;
+                            screen = inst.transform;
+                        }
+                    }
                     if (screen == null) throw new InvalidOperationException("Existing UI screen is missing: " + id);
                     screens.Add(screen.gameObject);
                     screen.gameObject.SetActive(id == "Home");

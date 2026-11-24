@@ -31,7 +31,7 @@ namespace StickFighter.UIReview.Editor
 
             MenuButton(root, "FIGHT", 104f, 148f, Ui.Yellow, "FightModes", "fight");
             MenuButton(root, "CREATE A MOVE", 274f, 118f, Ui.White, "Templates", "create");
-            MenuButton(root, "MY MOVES", 414f, 118f, Ui.White, "Library", "moves");
+            MenuButton(root, "CUSTOMIZE", 414f, 118f, Ui.White, "Library", "moves");
             MenuButton(root, "TRAINING", 554f, 118f, Ui.Navy, "Training", "target");
 
             var resume = Ui.Button(root, "", 64f, 772f, 600f, 92f, Ui.White, "SimpleEditor");
@@ -41,7 +41,9 @@ namespace StickFighter.UIReview.Editor
             Ui.Text(resume.transform, ">", 538f, 16f, 40f, 55f, 42f, Ui.Navy, true,
                 TextAlignmentOptions.Center);
 
-            Ui.Button(root, "SETTINGS", 1314f, 780f, 222f, 76f, Ui.White, "Settings");
+            Ui.Button(root, "SHOP", 690f, 780f, 280f, 76f, Ui.Yellow, "Shop");
+            Ui.Button(root, "ACHIEVEMENTS", 990f, 780f, 290f, 76f, Ui.White, "Achievements");
+            Ui.Button(root, "SETTINGS", 1300f, 780f, 236f, 76f, Ui.White, "Settings");
             return root;
         }
 

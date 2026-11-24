@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "Docs/Design-v2/ART_DIRECTION_BRIEF.md",
+  "assets": [
+    {
+      "id": "icon-coin",
+      "role": "Universal currency icon (Wallet, Shop prices, Achievement rewards)",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Currency/icon-coin.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "yellow-gold-palette",
+        "top-left-light",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "icon-trophy",
+      "role": "Achievements header & completion badge",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Achievements/icon-trophy.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "yellow-gold-palette",
+        "top-left-light",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "skin-classic-navy",
+      "role": "Shop & Customize portrait: Classic Navy fighter",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Skins/skin-classic-navy.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "stickman-proportions",
+        "navy-palette",
+        "white-eye",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "skin-neon-cyan",
+      "role": "Shop & Customize portrait: Neon Cyan fighter (Hero Seed)",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Skins/skin-neon-cyan.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "stickman-proportions",
+        "aqua-cyan-palette",
+        "navy-outline",
+        "white-eye",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "skin-crimson-fury",
+      "role": "Shop & Customize portrait: Crimson Fury fighter",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Skins/skin-crimson-fury.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "stickman-proportions",
+        "crimson-palette",
+        "navy-outline",
+        "white-eye",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "skin-shadow-ninja",
+      "role": "Shop & Customize portrait: Shadow Ninja fighter",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Skins/skin-shadow-ninja.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "stickman-proportions",
+        "shadow-charcoal-palette",
+        "white-eye",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "skin-golden-master",
+      "role": "Shop & Customize portrait: Golden Master fighter",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Skins/skin-golden-master.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "stickman-proportions",
+        "yellow-gold-palette",
+        "navy-outline",
+        "white-eye",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "acc-ninja-headband",
+      "role": "Shop & Customize icon: Ninja Headband",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Accessories/acc-ninja-headband.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "coral-red-palette",
+        "top-left-light",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "acc-boxing-gloves",
+      "role": "Shop & Customize icon: Red Boxing Gloves",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Accessories/acc-boxing-gloves.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "crimson-palette",
+        "top-left-light",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "acc-champion-belt",
+      "role": "Shop & Customize icon: Champion Belt",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Accessories/acc-champion-belt.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "yellow-gold-palette",
+        "top-left-light",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "move-dragon-uppercut",
+      "role": "Shop icon: Dragon Uppercut Move Pack",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Moves/move-dragon-uppercut.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "coral-yellow-swoosh",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "move-tornado-kick",
+      "role": "Shop icon: Tornado Kick Move Pack",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Moves/move-tornado-kick.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "aqua-yellow-swoosh",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "move-iron-wall",
+      "role": "Shop icon: Iron Wall Guard Pack",
+      "path": "Assets/StickFighter/Content/Sprites/UI/Moves/move-iron-wall.png",
+      "status": "produced",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "bilinear"
+      },
+      "visual_locks": [
+        "navy-outline",
+        "teal-shield-palette",
+        "no-text"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "image-generator",
+        "license": "project-owned"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}

@@ -47,6 +47,12 @@ namespace StickFighter
         private RenderTexture arenaTexture;
         private RectTransform arenaViewport;
         private Camera uiDisplayCamera;
+        private MatchHistoryDatabase matchHistory;
+        private CurrencyWallet wallet;
+        private AchievementManager achievementManager;
+        private ShopManager shopManager;
+        private AchievementsViewController achievementsController;
+        private ShopViewController shopController;
 
         public void Configure(GameObject[] screenObjects, Transform world, Camera camera, Sprite shape, Sprite headShape, GameObject prototype, TextMeshProUGUI noticeLabel)
         {
@@ -147,6 +153,20 @@ namespace StickFighter
             notice.rectTransform.anchorMin = Vector2.zero; notice.rectTransform.anchorMax = Vector2.one;
             notice.rectTransform.offsetMin = new Vector2(12, 2); notice.rectTransform.offsetMax = new Vector2(-12, -2);
             notice.enableAutoSizing = true; notice.fontSizeMin = 18; notice.fontSizeMax = 22;
+            wallet = new CurrencyWallet(Path.Combine(Application.persistentDataPath, "economy-v1.json"));
+            matchHistory = new MatchHistoryDatabase(Path.Combine(Application.persistentDataPath, "match-history-v1.json"));
+            achievementManager = new AchievementManager(Path.Combine(Application.persistentDataPath, "achievements-v1.json"));
+            shopManager = new ShopManager(Path.Combine(Application.persistentDataPath, "inventory-v1.json"));
+            if (views.ContainsKey("Achievements"))
+            {
+                achievementsController = gameObject.AddComponent<AchievementsViewController>();
+                achievementsController.Initialize(views["Achievements"].transform, achievementManager, matchHistory, wallet, cue => feedback.Cue(cue));
+            }
+            if (views.ContainsKey("Shop"))
+            {
+                shopController = gameObject.AddComponent<ShopViewController>();
+                shopController.Initialize(views["Shop"].transform, shopManager, wallet, cue => feedback.Cue(cue));
+            }
             Show("Home");
         }
 
@@ -380,9 +400,11 @@ namespace StickFighter
                 }
                 Show(history.Count > 0 ? history.Pop() : "Home"); return;
             }
-            if (destination == "Home" || destination == "FightModes" || destination == "Templates" || destination == "Library" || destination == "SimpleEditor")
+            if (destination == "Home" || destination == "FightModes" || destination == "Templates" || destination == "Library" || destination == "SimpleEditor" || destination == "Shop" || destination == "Achievements")
                 StopMatch();
             if (destination == "Library") RefreshLibrary();
+            if (destination == "Achievements") achievementsController?.Refresh();
+            if (destination == "Shop") shopController?.Refresh();
             if (!views.ContainsKey(destination)) return;
             if (destination == "Home") history.Clear();
             else if (destination != current && !IsOverlay(current)) history.Push(current);
@@ -440,6 +462,7 @@ namespace StickFighter
             bool hasSelection = Array.Exists(selection, value => value);
             bool assigned = !hasSelection || store.SaveGestureBindings(nextSkills, nextGuards, out error);
             ReloadLibrary(); RefreshLibrary(move.id); RefreshCombatLabels();
+            achievementManager?.OnMoveSaved(library.Count);
             if (!assigned) { savePanel.Error("Move saved; controls unchanged. " + error); return; }
             savePanel.Close(); feedback.Cue("save");
             Show("Library");
@@ -528,7 +551,7 @@ namespace StickFighter
             if (!practice) testMove = null;
             training = practice;
             arena.gameObject.SetActive(true);
-            player = CreateFighter("Player", new Vector2(-1.2f, 1.15f), 1, new Color(.024f, .114f, .286f));
+            player = CreateFighter("Player", new Vector2(-1.2f, 1.15f), 1, shopManager != null ? shopManager.GetEquippedSkinColor() : new Color(.024f, .114f, .286f));
             opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.15f), -1, new Color(1f, .42f, .34f));
             player.Exchange = opponent.Exchange = exchange;
             exchange.Clear();
@@ -595,6 +618,25 @@ namespace StickFighter
             Find(views["Results"].transform, "Text YOU  1  :  0  COMPUTER").GetComponent<TextMeshProUGUI>().text
                 = draw ? "BOTH FIGHTERS KNOCKED OUT" : "YOU  1  :  0  COMPUTER";
             feedback.Cue(draw ? "ko" : won ? "victory" : "defeat");
+            int coinsEarned = won ? 100 : draw ? 50 : 20;
+            wallet?.AddCoins(coinsEarned);
+
+            int playerHpPct = Mathf.RoundToInt(player.Health * 100f);
+            int opponentHpPct = Mathf.RoundToInt(opponent.Health * 100f);
+            string outcomeStr = won ? "VICTORY" : draw ? "DOUBLE KO" : "DEFEAT";
+
+            int currentStreak = 0;
+            if (matchHistory != null)
+            {
+                matchHistory.GetStats(out _, out _, out currentStreak, out _);
+            }
+            if (won) currentStreak++; else if (!draw) currentStreak = 0;
+
+            var record = new MatchRecord(null, "VS COMPUTER", "Bot", outcomeStr,
+                matchTime, playerHpPct, opponentHpPct, 3, 100 - opponentHpPct, 0, coinsEarned);
+            matchHistory?.RecordMatch(record);
+
+            achievementManager?.OnMatchFinished(won, player.Health >= 1f, 3, 0, currentStreak);
             Show(draw || won ? "Results" : "Defeat");
         }
 
@@ -727,6 +769,7 @@ namespace StickFighter
         private void StopMatch()
         {
             ReleaseControls();
+            if (training && matchTime > 0) achievementManager?.OnTrainingElapsed(matchTime);
             matchActive = paused = ended = physicsFaulted = knockoutPending = false;
             if (bindingPanel != null) bindingPanel.Close();
             if (savePanel != null) savePanel.Close();

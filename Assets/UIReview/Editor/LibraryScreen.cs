@@ -9,7 +9,7 @@ namespace StickFighter.UIReview.Editor
         public static RectTransform Build()
         {
             var root = Ui.Root("Library", Ui.Mist);
-            Ui.Header(root, "MY MOVES", "Home");
+            Ui.Header(root, "CUSTOMIZE FIGHTER", "Home");
             Ui.Button(root, "+ CREATE", 1300f, 28f, 236f, 70f, Ui.Yellow, "Templates");
 
             var all = Ui.Button(root, "ALL", 64f, 122f, 154f, 60f, Ui.White);

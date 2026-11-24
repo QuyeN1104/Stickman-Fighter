@@ -20,7 +20,7 @@ namespace StickFighter.UIReview.Editor
         {
             "Home", "FightModes", "Templates", "SimpleEditor", "AdvancedEditor", "Library",
             "Training", "Battle", "Settings", "Pause", "Results", "SaveDialog", "UnsavedDialog", "Unavailable",
-            "Ready", "Defeat", "SaveError", "EmptyLibrary"
+            "Ready", "Defeat", "SaveError", "EmptyLibrary", "Achievements", "Shop"
         };
 
         [MenuItem("Tools/Stick Fighter/UI Review/Build review assets")]
@@ -92,7 +92,8 @@ namespace StickFighter.UIReview.Editor
                     AdvancedEditorScreen.Build, LibraryScreen.Build, TrainingScreen.Build, BattleScreen.Build,
                     SettingsScreen.Build, OverlayScreens.BuildPause, OverlayScreens.BuildResults,
                     OverlayScreens.BuildSaveDialog, OverlayScreens.BuildUnsavedDialog, OverlayScreens.BuildUnavailable,
-                    AdditionalStates.BuildReady, AdditionalStates.BuildDefeat, AdditionalStates.BuildSaveError, AdditionalStates.BuildEmptyLibrary
+                    AdditionalStates.BuildReady, AdditionalStates.BuildDefeat, AdditionalStates.BuildSaveError, AdditionalStates.BuildEmptyLibrary,
+                    AchievementsScreen.Build, ShopScreen.Build
                 };
                 var screens = new List<GameObject>();
                 foreach (var make in builders)
@@ -145,6 +146,106 @@ namespace StickFighter.UIReview.Editor
             {
                 if (previousScene.IsValid()) SceneManager.SetActiveScene(previousScene);
                 EditorSceneManager.CloseScene(scratch, true);
+            }
+        }
+
+        [MenuItem("Tools/Stick Fighter/UI Review/Sync Achievements & Shop UI")]
+        public static void SyncAchievementsAndShop()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("UI assets are authored in Edit Mode only.");
+            EnsureUiSpritesImported();
+            var previousScene = SceneManager.GetActiveScene();
+            Ui.PrepareAssets();
+            var scratch = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scratch);
+            try
+            {
+                foreach (var build in new Func<RectTransform>[] { HomeScreen.Build, LibraryScreen.Build, AchievementsScreen.Build, ShopScreen.Build })
+                {
+                    var screen = build();
+                    PrefabUtility.SaveAsPrefabAsset(screen.gameObject, PrefabPath + "/" + screen.name + ".prefab");
+                    UnityEngine.Object.DestroyImmediate(screen.gameObject);
+                }
+                AssetDatabase.SaveAssets();
+            }
+            finally
+            {
+                if (previousScene.IsValid()) SceneManager.SetActiveScene(previousScene);
+                EditorSceneManager.CloseScene(scratch, true);
+            }
+
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.IsValid() || !scene.isLoaded)
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+
+            var canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
+            var design = canvas != null ? canvas.transform.Find("Safe Area/Design Frame") as RectTransform : null;
+            if (design == null) throw new InvalidOperationException("Safe Area/Design Frame missing in UIReview.unity");
+
+            foreach (string id in new[] { "Home", "Library", "Achievements", "Shop" })
+            {
+                var existing = design.Find(id);
+                int siblingIndex = existing != null ? existing.GetSiblingIndex() : design.childCount;
+                if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath + "/" + id + ".prefab");
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, design);
+                instance.name = id;
+                instance.transform.SetSiblingIndex(siblingIndex);
+                instance.SetActive(id == "Home");
+            }
+
+            var game = canvas.GetComponent<OfflineGameController>();
+            if (game != null)
+            {
+                var screensList = new List<GameObject>();
+                foreach (string id in ScreenIds)
+                {
+                    var scr = design.Find(id);
+                    if (scr != null) screensList.Add(scr.gameObject);
+                }
+                var serialized = new SerializedObject(game);
+                var prop = serialized.FindProperty("screens");
+                prop.arraySize = screensList.Count;
+                for (int i = 0; i < screensList.Count; i++)
+                {
+                    prop.GetArrayElementAtIndex(i).objectReferenceValue = screensList[i];
+                }
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Synced Home, Library, Achievements, and Shop UI into UIReview.unity!");
+        }
+
+        private static void EnsureUiSpritesImported()
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
+            const string spritesRoot = "Assets/StickFighter/Content/Sprites/UI";
+            if (!Directory.Exists(spritesRoot)) return;
+            foreach (var file in Directory.GetFiles(spritesRoot, "*.png", SearchOption.AllDirectories))
+            {
+                string assetPath = file.Replace('\\', '/');
+                var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                if (importer == null)
+                {
+                    AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
+                    importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                }
+                if (importer != null && (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single))
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.alphaIsTransparency = true;
+                    importer.mipmapEnabled = false;
+                    importer.sRGBTexture = true;
+                    importer.filterMode = FilterMode.Bilinear;
+                    importer.maxTextureSize = 256;
+                    importer.SaveAndReimport();
+                }
             }
         }
 
