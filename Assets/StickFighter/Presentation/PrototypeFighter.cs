@@ -96,6 +96,45 @@ namespace StickFighter
             foreach (var renderer in GetComponentsInChildren<SpriteRenderer>()) renderer.color = color;
         }
 
+        public void EquipAccessory(string accessoryId, Sprite sprite)
+        {
+            if (string.IsNullOrEmpty(accessoryId) || sprite == null || rig == null) return;
+            if (accessoryId == "acc_headband")
+            {
+                MountAccessory("Neck", sprite, new Vector3(0f, 0.14f, 0f), 0.16f, 12);
+            }
+            else if (accessoryId == "acc_gloves")
+            {
+                MountAccessory("LeftElbow", sprite, new Vector3(0f, -0.22f, 0f), 0.14f, 12);
+                MountAccessory("RightElbow", sprite, new Vector3(0f, -0.22f, 0f), 0.14f, 12);
+            }
+            else if (accessoryId == "acc_belt")
+            {
+                MountAccessory("Waist", sprite, new Vector3(0f, 0.02f, 0f), 0.16f, 12);
+            }
+        }
+
+        private void MountAccessory(string boneName, Sprite sprite, Vector3 localOffset, float scale, int sortingOrder)
+        {
+            Transform target = null;
+            for (int i = 0; i < rig.Length; i++)
+            {
+                if (rig[i].name.IndexOf(boneName, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    target = rig[i];
+                    break;
+                }
+            }
+            if (target == null) return;
+            var obj = new GameObject("Accessory_" + boneName);
+            obj.transform.SetParent(target, false);
+            obj.transform.localPosition = localOffset;
+            obj.transform.localScale = Vector3.one * scale;
+            var sr = obj.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = sortingOrder;
+        }
+
         public void Move(float value) { axis = ControlsEnabled && Alive && Finite(value) ? Mathf.Clamp(value, -1, 1) : 0; }
         public void SetJumpHeld(bool value) { jumpHeld = value; }
         public void Face(float x) { if (ControlsEnabled && Alive && Finite(x)) controller.FaceHosted(x); }

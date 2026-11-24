@@ -166,8 +166,25 @@ namespace StickFighter
             {
                 shopController = gameObject.AddComponent<ShopViewController>();
                 shopController.Initialize(views["Shop"].transform, shopManager, wallet, cue => feedback.Cue(cue));
+                shopController.MovePackPurchased += OnShopMovePackPurchased;
             }
             Show("Home");
+        }
+
+        private void OnShopMovePackPurchased(string packId)
+        {
+            if (store == null) return;
+            MoveKind kind = packId == "move_tornado" ? MoveKind.Kick : packId == "move_ironwall" ? MoveKind.Guard : MoveKind.Punch;
+            var move = MoveFactory.CreateDefault(kind);
+            move.name = packId == "move_uppercut" ? "Dragon Uppercut"
+                : packId == "move_tornado" ? "Tornado Kick"
+                : "Iron Wall Guard";
+            if (store.Create(move, out _))
+            {
+                ReloadLibrary();
+                achievementManager?.OnMoveSaved(library.Count);
+                Notify($"Unlocked {move.name} in CUSTOMIZE!");
+            }
         }
 
         private void ReloadLibrary()
@@ -552,6 +569,11 @@ namespace StickFighter
             training = practice;
             arena.gameObject.SetActive(true);
             player = CreateFighter("Player", new Vector2(-1.2f, 1.15f), 1, shopManager != null ? shopManager.GetEquippedSkinColor() : new Color(.024f, .114f, .286f));
+            if (shopManager != null && !string.IsNullOrEmpty(shopManager.EquippedAccessoryId) && views.ContainsKey("Shop"))
+            {
+                var accSprite = views["Shop"].GetComponent<ShopSpriteLibrary>()?.GetSprite(shopManager.EquippedAccessoryId);
+                if (accSprite != null) player.EquipAccessory(shopManager.EquippedAccessoryId, accSprite);
+            }
             opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.15f), -1, new Color(1f, .42f, .34f));
             player.Exchange = opponent.Exchange = exchange;
             exchange.Clear();

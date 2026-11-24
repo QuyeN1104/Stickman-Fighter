@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +18,9 @@ namespace StickFighter
         private GameObject historyContainer;
         private TextMeshProUGUI walletLabel;
         private TextMeshProUGUI badgeLabel;
-        private TextMeshProUGUI statsBanner;
+        private RectTransform filterLine;
+
+        private string activeCategory = "All";
 
         public void Initialize(Transform screenRoot, AchievementManager achievements,
             MatchHistoryDatabase history, CurrencyWallet currencyWallet, Action<string> feedbackCallback)
@@ -29,7 +32,10 @@ namespace StickFighter
             onFeedback = feedbackCallback;
 
             walletLabel = root.Find("WalletBadge")?.GetComponentInChildren<TextMeshProUGUI>();
-            badgeLabel = root.Find("Badge 4 / 12 COMPLETED  ·  33%")?.GetComponentInChildren<TextMeshProUGUI>();
+            var compBadge = root.Find("CompletionBadge");
+            badgeLabel = compBadge != null
+                ? compBadge.Find("CompletionText")?.GetComponent<TextMeshProUGUI>()
+                : root.Find("Badge 0 / 8 COMPLETED  ·  0%")?.GetComponentInChildren<TextMeshProUGUI>();
 
             tasksContainer = root.Find("TasksContainer")?.gameObject;
             historyContainer = root.Find("HistoryContainer")?.gameObject;
@@ -62,8 +68,37 @@ namespace StickFighter
                 });
             }
 
-            BindFeatClaimButtons();
+            BindCategoryFilters();
             Refresh();
+        }
+
+        private void BindCategoryFilters()
+        {
+            if (tasksContainer == null) return;
+            var t = tasksContainer.transform;
+            filterLine = t.Find("FilterAllLine")?.GetComponent<RectTransform>();
+
+            BindFilterButton(t.Find("Button ALL"), "All", 0f, 140f);
+            BindFilterButton(t.Find("Button COMBAT"), "Combat", 150f, 170f);
+            BindFilterButton(t.Find("Button CREATION"), "Creation", 330f, 180f);
+            BindFilterButton(t.Find("Button TRAINING"), "Training", 520f, 180f);
+        }
+
+        private void BindFilterButton(Transform btnTransform, string category, float lineX, float lineW)
+        {
+            var btn = btnTransform != null ? btnTransform.GetComponent<Button>() : null;
+            if (btn == null) return;
+            btn.onClick.AddListener(() =>
+            {
+                activeCategory = category;
+                onFeedback?.Invoke("select");
+                if (filterLine != null)
+                {
+                    filterLine.anchoredPosition = new Vector2(lineX, -46f);
+                    filterLine.sizeDelta = new Vector2(lineW, 4f);
+                }
+                RefreshFeatCards();
+            });
         }
 
         public void Refresh()
@@ -82,70 +117,88 @@ namespace StickFighter
             RefreshHistory();
         }
 
-        private void BindFeatClaimButtons()
+        private List<AchievementDefinition> GetFilteredFeats()
         {
-            if (tasksContainer == null || achievementManager == null) return;
-            var feats = achievementManager.GetAll();
-            for (int i = 0; i < feats.Count; i++)
+            var list = new List<AchievementDefinition>();
+            if (achievementManager == null) return list;
+            foreach (var a in achievementManager.GetAll())
             {
-                var card = tasksContainer.transform.Find("Card_" + i);
-                if (card == null) continue;
-                string featId = feats[i].id;
-                var claimBtn = card.Find("Button CLAIM")?.GetComponent<Button>();
-                if (claimBtn != null)
-                {
-                    claimBtn.onClick.RemoveAllListeners();
-                    claimBtn.onClick.AddListener(() =>
-                    {
-                        if (achievementManager.TryClaim(featId, wallet))
-                        {
-                            onFeedback?.Invoke("reward");
-                            Refresh();
-                        }
-                    });
-                }
+                if (activeCategory == "All" || string.Equals(a.category, activeCategory, StringComparison.OrdinalIgnoreCase))
+                    list.Add(a);
             }
+            return list;
         }
 
         private void RefreshFeatCards()
         {
             if (tasksContainer == null || achievementManager == null) return;
-            var feats = achievementManager.GetAll();
-            for (int i = 0; i < feats.Count; i++)
+            var filtered = GetFilteredFeats();
+
+            for (int i = 0; i < 8; i++)
             {
                 var card = tasksContainer.transform.Find("Card_" + i);
                 if (card == null) continue;
-                var feat = feats[i];
 
-                var progText = card.Find("Text " + feat.progress)?.GetComponent<TextMeshProUGUI>();
-                if (progText == null) progText = card.Find("ProgText")?.GetComponent<TextMeshProUGUI>();
-                if (progText == null)
+                if (i >= filtered.Count)
                 {
-                    foreach (Transform child in card)
-                    {
-                        if (child.name.StartsWith("Text ", StringComparison.Ordinal) && child.name.Contains("/"))
-                        {
-                            progText = child.GetComponent<TextMeshProUGUI>();
-                            break;
-                        }
-                    }
+                    card.gameObject.SetActive(false);
+                    continue;
                 }
+
+                card.gameObject.SetActive(true);
+                var feat = filtered[i];
+
+                var titleTxt = card.Find("TitleText")?.GetComponent<TextMeshProUGUI>();
+                if (titleTxt != null) titleTxt.text = feat.title;
+
+                var descTxt = card.Find("DescText")?.GetComponent<TextMeshProUGUI>();
+                if (descTxt != null) descTxt.text = feat.description;
+
+                var progText = card.Find("ProgText")?.GetComponent<TextMeshProUGUI>();
                 if (progText != null) progText.text = $"{feat.current} / {feat.target}";
+
+                var rewardPill = card.Find("RewardPill");
+                var rewardTxt = rewardPill != null ? rewardPill.Find("RewardText")?.GetComponent<TextMeshProUGUI>() : null;
+                if (rewardTxt != null) rewardTxt.text = $"+{feat.reward}";
 
                 var progBg = card.Find("ProgBg");
                 if (progBg != null)
                 {
                     var fill = progBg.Find("ProgFill")?.GetComponent<RectTransform>();
-                    if (fill != null) fill.sizeDelta = new Vector2(Mathf.Clamp01(feat.Ratio) * 320f, 22f);
+                    if (fill != null)
+                    {
+                        fill.sizeDelta = new Vector2(Mathf.Clamp01(feat.Ratio) * 310f, 22f);
+                        var fillImg = fill.GetComponent<Image>();
+                        if (fillImg != null)
+                            fillImg.color = feat.IsCompleted ? new Color(1f, .91f, .23f) : new Color(.031f, .498f, .608f);
+                    }
                 }
 
-                var claimBtn = card.Find("Button CLAIM")?.gameObject;
+                var claimBtnObj = card.Find("Button CLAIM")?.gameObject;
                 var claimedBadge = card.Find("ClaimedBadge")?.gameObject;
                 var progBadge = card.Find("ProgBadge")?.gameObject;
 
+                if (claimBtnObj != null)
+                {
+                    var btn = claimBtnObj.GetComponent<Button>();
+                    if (btn != null)
+                    {
+                        string featId = feat.id;
+                        btn.onClick.RemoveAllListeners();
+                        btn.onClick.AddListener(() =>
+                        {
+                            if (achievementManager.TryClaim(featId, wallet))
+                            {
+                                onFeedback?.Invoke("reward");
+                                Refresh();
+                            }
+                        });
+                    }
+                }
+
                 if (feat.claimed)
                 {
-                    if (claimBtn != null) claimBtn.SetActive(false);
+                    if (claimBtnObj != null) claimBtnObj.SetActive(false);
                     if (progBadge != null) progBadge.SetActive(false);
                     if (claimedBadge != null) claimedBadge.SetActive(true);
                 }
@@ -153,11 +206,11 @@ namespace StickFighter
                 {
                     if (claimedBadge != null) claimedBadge.SetActive(false);
                     if (progBadge != null) progBadge.SetActive(false);
-                    if (claimBtn != null) claimBtn.SetActive(true);
+                    if (claimBtnObj != null) claimBtnObj.SetActive(true);
                 }
                 else
                 {
-                    if (claimBtn != null) claimBtn.SetActive(false);
+                    if (claimBtnObj != null) claimBtnObj.SetActive(false);
                     if (claimedBadge != null) claimedBadge.SetActive(false);
                     if (progBadge != null)
                     {
@@ -179,10 +232,13 @@ namespace StickFighter
             var banner = historyContainer.transform.Find("StatsBanner")?.GetComponentInChildren<TextMeshProUGUI>();
             if (banner != null)
             {
-                banner.text = $"TOTAL MATCHES: {total}    |    WINS: {wins} ({winRate}% WIN RATE)    |    WIN STREAK: {streak}    |    COINS EARNED: +{coins:N0} 🪙";
+                banner.text = $"TOTAL MATCHES: {total}    |    WINS: {wins} ({winRate}% WIN RATE)    |    WIN STREAK: {streak}    |    COINS EARNED: +{coins:N0}";
             }
 
             var records = historyDb.GetAll();
+            var emptyPanel = historyContainer.transform.Find("EmptyHistoryPanel")?.gameObject;
+            if (emptyPanel != null) emptyPanel.SetActive(records.Count == 0);
+
             for (int i = 0; i < 5; i++)
             {
                 var hCard = historyContainer.transform.Find("Match_" + i);
@@ -202,17 +258,18 @@ namespace StickFighter
                             : new Color(.21f, .35f, .45f);
                     }
 
-                    var titleText = hCard.Find("Text " + r.mode)?.GetComponent<TextMeshProUGUI>();
+                    var titleText = hCard.Find("ModeText")?.GetComponent<TextMeshProUGUI>();
                     if (titleText != null) titleText.text = r.mode;
 
-                    var timeText = hCard.Find("Text " + r.dateString)?.GetComponent<TextMeshProUGUI>();
+                    var timeText = hCard.Find("TimeText")?.GetComponent<TextMeshProUGUI>();
                     if (timeText != null) timeText.text = r.dateString;
 
                     var statsText = hCard.Find("StatsDetails")?.GetComponent<TextMeshProUGUI>();
                     if (statsText != null) statsText.text = $"{r.durationSeconds:F0}s   ·   HP: {r.playerHpPercent}%   ·   Combo: {r.maxCombo} Hits";
 
-                    var coinText = hCard.Find("CoinPill")?.GetComponentInChildren<TextMeshProUGUI>();
-                    if (coinText != null) coinText.text = $"+{r.coinsEarned} 🪙";
+                    var coinPill = hCard.Find("CoinPill");
+                    var coinText = coinPill != null ? coinPill.Find("CoinText")?.GetComponent<TextMeshProUGUI>() : null;
+                    if (coinText != null) coinText.text = $"+{r.coinsEarned}";
                 }
                 else
                 {

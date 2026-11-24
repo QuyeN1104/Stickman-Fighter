@@ -25,6 +25,8 @@ namespace StickFighter
         private string currentSelectedId = "skin_cyan";
         private string activeCategory = "Skin";
 
+        public event Action<string> MovePackPurchased;
+
         public void Initialize(Transform screenRoot, ShopManager shop,
             CurrencyWallet currencyWallet, Action<string> feedbackCallback)
         {
@@ -49,7 +51,6 @@ namespace StickFighter
                 if (boothDesc == null) boothDesc = booth.Find("BoothDesc")?.GetComponent<TextMeshProUGUI>();
 
                 boothActionBtn = booth.Find("Button BUY · 500 COINS")?.GetComponent<Button>();
-                if (boothActionBtn == null) boothActionBtn = booth.Find("Button BUY · 500 🪙")?.GetComponent<Button>();
                 if (boothActionBtn == null) boothActionBtn = booth.Find("BoothActionBtn")?.GetComponent<Button>();
                 if (boothActionBtn != null)
                 {
@@ -303,6 +304,7 @@ namespace StickFighter
                 if (shopManager.TryPurchase(item.id, wallet))
                 {
                     onFeedback?.Invoke("reward");
+                    if (item.category == "MovePack") MovePackPurchased?.Invoke(item.id);
                 }
                 else
                 {
