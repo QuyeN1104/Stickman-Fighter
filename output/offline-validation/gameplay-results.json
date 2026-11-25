@@ -1,89 +1,24 @@
 [
   {
     "check": "Single UI owner and disposable storage",
-    "passed": true,
-    "result": {
-      "directory": "/tmp/DefaultCompany/Game-Test/OfflineSmoke-8247ea34155a421cb8eeb9d01ad29008",
-      "frame": 12
-    },
-    "error": null
-  },
-  {
-    "check": "Press right control",
-    "passed": true,
-    "result": -1.2,
-    "error": null
-  },
-  {
-    "check": "Move and cancel held input",
-    "passed": true,
-    "result": "(1.37, 1.11)",
-    "error": null
-  },
-  {
-    "check": "Press left control",
-    "passed": true,
-    "result": 1.67249787,
-    "error": null
-  },
-  {
-    "check": "Move left and release",
-    "passed": true,
-    "result": true,
-    "error": null
-  },
-  {
-    "check": "Stop after release",
-    "passed": true,
-    "result": true,
-    "error": null
-  },
-  {
-    "check": "Reset and jump control",
-    "passed": true,
-    "result": 100,
-    "error": null
-  },
-  {
-    "check": "Press jump",
-    "passed": true,
-    "result": true,
-    "error": null
-  },
-  {
-    "check": "Jump and pause release",
-    "passed": true,
-    "result": true,
-    "error": null
-  },
-  {
-    "check": "Joint handle drag, undo and redo",
-    "passed": true,
-    "result": true,
-    "error": null
-  },
-  {
-    "check": "Reach-limited IK and timeline timing",
-    "passed": true,
-    "result": true,
-    "error": null
-  },
-  {
-    "check": "Test draft snapshot and return",
-    "passed": true,
-    "result": "Smoke <Punch>",
-    "error": null
-  },
-  {
-    "check": "Match actors, pause, rematch and cleanup",
-    "passed": true,
-    "result": true,
-    "error": null
+    "passed": false,
+    "result": null,
+    "error": [
+      {
+        "code": "COMMAND_FAILED",
+        "message": "Runtime Error\n  Start an owned offline Play session first."
+      }
+    ]
   },
   {
     "check": "Release controls and return Home",
-    "passed": true,
-    "result": true,
-    "error": null
+    "passed": false,
+    "result": null,
+    "error": [
+      {
+        "code": "COMMAND_FAILED",
+        "message": "Runtime Error\n  Start an owned offline Play session first."
+      }
+    ]
   }
 ]
