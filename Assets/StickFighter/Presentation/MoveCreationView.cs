@@ -21,7 +21,7 @@ namespace StickFighter
             {
                 int index = i; var move = MoveFactory.CreateDefault((MoveKind)i);
                 types[i] = GameplayUi.Button(body, "Create " + move.kind, "", 40 + i * 470, 130, 450, 470, font, Color.white, shape);
-                var drawing = new MoveEditorController.PoseDrawing(types[i].transform, "Template pose", 65,
+                var drawing = new PoseDrawing(types[i].transform, "Template pose", 65,
                     new Vector2(225, -170), GameplayUi.Navy);
                 for (int joint = 0; joint < angles.Length; joint++) angles[joint] = MoveEvaluator.Sample(move, (JointId)joint, move.duration * .5f);
                 MovePoseMath.Evaluate(angles, points, proportions); drawing.DrawWithProfile(points, proportions);

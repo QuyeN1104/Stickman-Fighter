@@ -15,12 +15,12 @@ namespace StickFighter
         private readonly List<MoveDefinition> filtered = new List<MoveDefinition>();
         private readonly Transform[] cards = new Transform[4];
         private readonly TextMeshProUGUI[] names = new TextMeshProUGUI[4], durations = new TextMeshProUGUI[4], kinds = new TextMeshProUGUI[4];
-        private readonly MoveEditorController.PoseDrawing[] drawings = new MoveEditorController.PoseDrawing[4];
+        private readonly PoseDrawing[] drawings = new PoseDrawing[4];
         private readonly float[] angles = new float[12];
         private readonly Vector2[] points = new Vector2[11];
         private Transform screen, detail;
         private TextMeshProUGUI summary, detailName, detailKind, detailDuration, assignedLabel, guardStats;
-        private MoveEditorController.PoseDrawing detailDrawing;
+        private PoseDrawing detailDrawing;
         private UnityEngine.UI.Button nextPage;
         private UnityEngine.UI.Button copyButton;
         private string[] skillIds, guardIds;
@@ -49,7 +49,7 @@ namespace StickFighter
                 kinds[i] = Text(button.transform, i < 2 ? "TEMPLATE" : "YOUR MOVE");
                 foreach (Transform child in button.transform)
                     if (child.name.StartsWith("Stickman ", StringComparison.Ordinal)) child.gameObject.SetActive(false);
-                drawings[i] = new MoveEditorController.PoseDrawing(button.transform, "Move Pose", 38,
+                drawings[i] = new PoseDrawing(button.transform, "Move Pose", 38,
                     new Vector2(72, -100), new Color32(6, 29, 73, 255));
                 if (i > 0) screen.Find(originalNames[i] + "Details").gameObject.SetActive(false);
             }
@@ -61,7 +61,7 @@ namespace StickFighter
                 if (child.name.StartsWith("Stickman ", StringComparison.Ordinal)) child.gameObject.SetActive(false);
             float width = ((RectTransform)detail).rect.width;
             if (width <= 0f) width = 520f;
-            detailDrawing = new MoveEditorController.PoseDrawing(detail, "Selected Move Pose", 30,
+            detailDrawing = new PoseDrawing(detail, "Selected Move Pose", 30,
                 new Vector2(width * .5f, -65), GameplayUi.Navy);
             PlaceText(detailName, 20, 108, width - 40, 42, 28);
             PlaceText(detailKind, 20, 150, 110, 28, 18);
@@ -202,7 +202,7 @@ namespace StickFighter
             DrawPose(detailDrawing, Selected);
         }
 
-        private void DrawPose(MoveEditorController.PoseDrawing drawing, MoveDefinition definition)
+        private void DrawPose(PoseDrawing drawing, MoveDefinition definition)
         {
             for (int i = 0; i < 12; i++) angles[i] = MoveEvaluator.Sample(definition, (JointId)i, definition.duration * .5f);
             MovePoseMath.Evaluate(angles, points, proportions); drawing.DrawWithProfile(points, proportions);

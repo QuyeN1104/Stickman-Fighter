@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'Assets/Scripts/StickmanController.cs'
 original = subprocess.check_output(
     ['git', 'show', '4bdc348:Assets/Scripts/StickmanController.cs'], cwd=root, text=True)
-current = source.read_text()
+current = '\n'.join(path.read_text() for path in [source, *sorted(source.parent.glob('StickmanController.*.cs'))])
 
 def method(text, name):
     pattern = r'^    private (?:static )?[\w<>,.\[\]?]+\s+' + name + r'\(.*?^    \}'

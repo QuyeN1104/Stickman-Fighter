@@ -30,7 +30,10 @@ demo = json.loads((OUT / 'demo-review.json').read_text())
 soak = json.loads((OUT / 'soak-summary.json').read_text())
 assert demo['state'] == 'Completed' and soak['durationSeconds'] >= 600
 patch = subprocess.check_output(['git', 'diff', baseline, '--',
-    'Assets/UIReview/Runtime/UiReviewSafeArea.cs', 'Assets/StickFighter/Presentation/OfflineGameController.cs'], cwd=ROOT)
+    'Assets/UIReview/Runtime/UiReviewSafeArea.cs',
+    'Assets/StickFighter/Presentation/OfflineGameController.cs',
+    ':(glob)Assets/StickFighter/Presentation/OfflineGameController.*.cs',
+    ':(glob)Assets/StickFighter/Presentation/OfflineGameController.*.cs.meta'], cwd=ROOT)
 manifest = {'sourceRevision': revision, 'baselineForPatch': baseline,
             'workingTreeDirty': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT).strip()),
             'artifactType': 'Editor candidate review pack, not an installable Android game',
