@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stick Fighter · Save New Move Review</title>
+<style>
+@font-face{font-family:Lilita;src:url('../../Assets/UIReview/Art/LilitaOne-Regular.ttf')}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#35445d;color:#061d49;font:20px 'Segoe UI',sans-serif}
+dialog{margin:auto;width:min(512px,calc(100vw - 32px));padding:24px 29px 20px;border:0;border-radius:12px;background:#eafbfc;color:inherit;box-shadow:0 15px 48px #061d4933}
+dialog::backdrop{background:#061d4960}
+h1{margin:0 0 16px;font:27px Lilita,sans-serif}
+label{display:block;margin-bottom:6px;font:17px Lilita,sans-serif}
+input{width:100%;height:49px;padding:0 12px;border:1px solid #b1cdcf;border-radius:8px;background:white;color:inherit;font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #087f9b;outline-offset:2px}
+.message{min-height:30px;margin:5px 0 8px;color:#991f2d;font-size:15px}
+footer{display:flex;justify-content:flex-end;gap:10px}
+button{padding:9px 20px;min-width:114px;border:0;border-radius:8px;background:white;color:inherit;font:18px Lilita,sans-serif;cursor:pointer}
+button[type=submit]{min-width:133px;background:#ffd531}
+button:active{filter:brightness(.92)}
+.done{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:white}
+</style>
+<div class="done"><p id="result" role="status"></p><button id="reopen" type="button">Review dialog</button></div>
+<dialog aria-labelledby="title">
+  <form novalidate>
+    <h1 id="title">SAVE NEW MOVE</h1>
+    <label for="name">MOVE NAME</label>
+    <input id="name" value="Power Punch" maxlength="32" autocomplete="off" aria-describedby="message" autofocus>
+    <p class="message" id="message" aria-live="polite"></p>
+    <footer>
+      <button id="cancel" type="button">CANCEL</button>
+      <button type="submit">SAVE</button>
+    </footer>
+  </form>
+</dialog>
+<script>
+const dialog = document.querySelector('dialog');
+const input = document.querySelector('input');
+const message = document.querySelector('#message');
+const result = document.querySelector('#result');
+function openDialog() {
+    message.textContent = '';
+    input.removeAttribute('aria-invalid');
+    dialog.showModal();
+    input.select();
+}
+document.querySelector('#reopen').addEventListener('click', openDialog);
+document.querySelector('#cancel').addEventListener('click', () => dialog.close());
+document.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (!name) {
+        message.textContent = 'Enter a name for this move.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+    }
+    result.textContent = 'Preview saved “' + name + '”.';
+    dialog.close();
+});
+openDialog();
+</script>
+</html>

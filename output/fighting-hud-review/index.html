@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick Fighter · Fighting HUD review</title>
+<style>
+@font-face {font-family:Lilita;src:url('../../Assets/UIReview/Art/LilitaOne-Regular.ttf')}
+* {box-sizing:border-box}
+body {margin:0;background:#061d49;font-family:Lilita,sans-serif;color:#061d49}
+main {position:relative;margin:auto;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);container-type:inline-size;overflow:hidden;background:#1bd4e3 url('../../Assets/UIReview/Art/Gym.png') center/cover no-repeat}
+.hud {position:absolute;top:1.5cqw;width:32.5cqw;height:8cqw;padding:.55cqw 2.5cqw;background:rgba(235,250,252,.94);border-radius:.8cqw}
+.you {left:2.5cqw}.opponent {right:2.5cqw}
+.head,.recovery {display:flex;align-items:center;justify-content:space-between}
+.head {font-size:1.62cqw}.head span{font-size:1.26cqw}
+.meter {height:1.25cqw;background:#061d4929;margin:.5cqw 0 .58cqw}
+.meter b{display:block;width:var(--fill);height:100%;background:#e83c4c}
+.stamina {height:.69cqw}.stamina b{background:#ffd531}
+.recovery {font-size:1.03cqw}
+.bar-label {position:absolute;left:.7cqw;top:4.98cqw;font-size:1.02cqw}
+.match-nav {position:absolute;top:1.5cqw;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.87cqw}
+.plate {display:grid;place-items:center;background:rgba(6,29,73,.86);color:white;border-radius:.7cqw}
+.icon {width:3.75cqw;height:3.75cqw;background:rgba(235,250,252,.90)}
+.icon img {width:2.25cqw;height:2.25cqw;object-fit:contain}
+.timer {width:8cqw;height:3.75cqw;font-size:2.15cqw}
+.controls {position:absolute;bottom:1.5cqw;display:flex;gap:.75cqw}
+.left {left:1.5cqw}.right{right:1.5cqw}
+.key {width:8.25cqw;height:4.625cqw;font-size:1.45cqw;padding:.25cqw .5cqw;text-align:center;line-height:1.12}
+.left .key {width:6cqw}.left .jump {width:7.125cqw}
+.guard {background:rgba(255,214,48,.91);color:#061d49}
+.fighter {position:absolute;width:16cqw;bottom:24%;object-fit:contain;filter:drop-shadow(0 .2cqw .15cqw #061d4966)}
+.fighter.you-art {left:31%}.fighter.opponent-art{left:52%;transform:scaleX(-1)}
+</style>
+<main aria-label="Battle layout preview using mock health and sample fighter artwork">
+  <div class="hud you"><div class="head">YOU <span>HP 14 / 100</span></div><div class="meter" style="--fill:14%"><b></b></div><span class="bar-label">ST</span><div class="meter stamina" style="--fill:100%"><b></b></div><div class="recovery">+12.00 ST/s / RELEASED <span>100</span></div></div>
+  <div class="hud opponent"><div class="head">OPPONENT <span>HP 100 / 100</span></div><div class="meter" style="--fill:100%"><b></b></div><span class="bar-label">ST</span><div class="meter stamina" style="--fill:15%"><b></b></div><div class="recovery">+12.00 ST/s / RELEASED <span>15</span></div></div>
+  <div class="match-nav"><div class="plate icon"><img alt="Back" src="../../Assets/StickFighter/Content/Sprites/UI/Icons/icon-back.png"></div><div class="plate timer">00:10</div><div class="plate icon"><img alt="Pause" src="../../Assets/StickFighter/Content/Sprites/UI/Icons/icon-pause.png"></div></div>
+  <img class="fighter you-art" alt="" src="../../Assets/StickFighter/Content/Sprites/UI/Skins/skin-classic-navy.png">
+  <img class="fighter opponent-art" alt="" src="../../Assets/StickFighter/Content/Sprites/UI/Skins/skin-crimson-fury.png">
+  <div class="controls left"><div class="plate key">LEFT</div><div class="plate key">RIGHT</div><div class="plate key jump">JUMP</div></div>
+  <div class="controls right"><div class="plate key">A · Power Punch</div><div class="plate key">B · Rocket Kick</div><div class="plate key">C · Power Punch</div><div class="plate key guard">D · GUARD</div></div>
+</main>

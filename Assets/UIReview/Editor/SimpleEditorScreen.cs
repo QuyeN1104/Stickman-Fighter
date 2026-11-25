@@ -58,24 +58,30 @@ namespace StickFighter.UIReview.Editor
             Ui.Button(root, "Test", 1268, 20, 140, 52, Ui.Navy, "Training");
             Ui.Button(root, "Save", 1424, 20, 156, 52, Ui.Yellow, "SaveDialog");
 
-            Ui.Text(root, "POSE STUDIO", 126, 97, 330, 34, 21, Ui.Slate, true);
             Ui.Button(root, "Joints", 676, 94, 116, 46, Ui.Yellow);
-            Ui.Button(root, "Grid", 804, 94, 96, 46, Ui.White);
-            Ui.Button(root, "100%", 912, 94, 112, 46, Ui.White);
-            Ui.Button(root, "Fit", 1036, 94, 112, 46, Ui.White);
+            if (advanced)
+            {
+                Ui.Text(root, "POSE STUDIO", 126, 97, 330, 34, 21, Ui.Slate, true);
+                Ui.Button(root, "Grid", 804, 94, 96, 46, Ui.White);
+                Ui.Button(root, "100%", 912, 94, 112, 46, Ui.White);
+                Ui.Button(root, "Fit", 1036, 94, 112, 46, Ui.White);
+            }
 
             Ui.Panel(root, "Artboard Shadow", 230, 154, 864, 450, new Color(Ui.Navy.r, Ui.Navy.g, Ui.Navy.b, 0.08f), false);
             Ui.Panel(root, "Artboard Edge", 222, 146, 868, 454, new Color(Ui.Teal.r, Ui.Teal.g, Ui.Teal.b, 0.22f), false);
             canvas = Ui.Panel(root, "PoseCanvas", 224, 148, 864, 450, Ui.White, false);
-            Ui.Text(canvas, "Pose preview", 16, 12, 260, 28, 18, Ui.Slate);
-            Ui.Text(canvas, "Fixed bone lengths", 568, 12, 280, 28, 18, Ui.Slate, false, TextAlignmentOptions.MidlineRight);
+            if (advanced)
+            {
+                Ui.Text(canvas, "Pose preview", 16, 12, 260, 28, 18, Ui.Slate);
+                Ui.Text(canvas, "Fixed bone lengths", 568, 12, 280, 28, 18, Ui.Slate, false, TextAlignmentOptions.MidlineRight);
+            }
 
             var tools = Ui.Panel(root, "Floating Pose Tools", 20, 220, 124, 306, Ui.White);
             Ui.Text(tools, "TOOLS", 8, 8, 108, 28, 16, Ui.Slate, true, TextAlignmentOptions.Center);
             Ui.Button(tools, "Select", 8, 44, 108, 54, Ui.Yellow);
             Ui.Button(tools, "Rotate", 8, 110, 108, 54, Ui.Mist);
             Ui.Button(tools, "IK", 8, 176, 108, 54, Ui.Mist);
-            Ui.Button(tools, "Pan", 8, 242, 108, 54, Ui.Mist);
+            if (advanced) Ui.Button(tools, "Pan", 8, 242, 108, 54, Ui.Mist);
 
             Ui.Circle(root, 246, 605, 12, Ui.Coral);
             Ui.Text(root, "Joint", 268, 598, 88, 26, 17, Ui.Slate);
@@ -90,19 +96,22 @@ namespace StickFighter.UIReview.Editor
         {
             Ui.Panel(root, "Timeline Surface", 0, 630, 1600, 270, Ui.White, false);
             Ui.Panel(root, "Timeline Border", 0, 628, 1600, 2, new Color(Ui.Teal.r, Ui.Teal.g, Ui.Teal.b, 0.15f), false);
-            Ui.Button(root, "Simple", 16, 636, 132, 46, advanced ? Ui.Mist : Ui.Yellow, advanced ? "SimpleEditor" : null);
-            Ui.Button(root, "Advanced", 160, 636, 160, 46, advanced ? Ui.Yellow : Ui.Mist, advanced ? null : "AdvancedEditor");
+            if (advanced)
+            {
+                Ui.Button(root, "Simple", 16, 636, 132, 46, Ui.Mist, "SimpleEditor");
+                Ui.Button(root, "Advanced", 160, 636, 160, 46, Ui.Yellow);
+            }
             Ui.Button(root, advanced ? "+ Key" : "+ Frame", 344, 636, 148, 46, Ui.Mist);
             Ui.Button(root, "<", 646, 636, 56, 46, Ui.Mist);
             Ui.Button(root, "Play", 714, 636, 96, 46, Ui.Navy);
             Ui.Button(root, ">", 822, 636, 56, 46, Ui.Mist);
             Ui.Text(root, advanced ? "0.28 / 0.80 s" : "0.24 / 0.64 s", 916, 640, 212, 36, 24, Ui.Navy, true);
             Ui.Button(root, "Loop", 1150, 636, 104, 46, Ui.Mist);
-            Ui.Text(root, "60 fps", 1290, 644, 114, 30, 20, Ui.Slate);
+            if (advanced) Ui.Text(root, "60 fps", 1290, 644, 114, 30, 20, Ui.Slate);
             Ui.Badge(root, "DRAFT", 1430, 639, 150, Ui.Mist);
         }
 
-        internal static void DrawJointFigure(RectTransform canvas, RectTransform inspector, string pose, string selectedName)
+        internal static void DrawJointFigure(RectTransform canvas, RectTransform inspector, string pose, string selectedName, bool advanced = false)
         {
             var origin = new Vector2(284, 44);
             const float scale = 1.02f;
@@ -112,8 +121,11 @@ namespace StickFighter.UIReview.Editor
             Ui.Line(figure, new Vector2(114, 92), new Vector2(114, 110), 20, Ui.Navy);
 
             Ui.Text(inspector, "PROPERTIES", 18, 14, 288, 38, 28, Ui.Navy, true);
-            Ui.Button(inspector, "Joint", 18, 62, 134, 48, Ui.Yellow);
-            Ui.Button(inspector, "Move", 168, 62, 138, 48, Ui.Mist);
+            if (advanced)
+            {
+                Ui.Button(inspector, "Joint", 18, 62, 134, 48, Ui.Yellow);
+                Ui.Button(inspector, "Move", 168, 62, 138, 48, Ui.Mist);
+            }
             Ui.Panel(inspector, "Selected Joint", 18, 126, 288, 58, Ui.Mist);
             Ui.Circle(inspector, 34, 146, 18, Ui.Coral);
             var selectionLabel = Ui.Text(inspector, selectedName, 66, 132, 232, 46, 26, Ui.Navy, true);

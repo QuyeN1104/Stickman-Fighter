@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stick Fighter · Equipment and Records Review</title>
+<link rel="stylesheet" href="review.css">
+<header class="top">
+  <div class="brand">STICK FIGHTER <small>WINDOWS UI REVIEW</small></div>
+  <nav aria-label="Screens"><button data-screen="shop" aria-current="page">Shop</button><button data-screen="locker">Locker</button><button data-screen="records">Records</button></nav>
+  <div class="wallet"><img src="../../Assets/StickFighter/Content/Sprites/UI/Currency/icon-coin.png" alt=""><strong id="coins">900</strong> Coins</div>
+</header>
+<main>
+  <div class="intro"><div><h1 id="title" tabindex="-1">STICK SHOP</h1><p id="subtitle">Try gear on your fighter before you spend coins.</p></div><button id="simulate">Review states</button></div>
+  <section id="shop" aria-label="Stick Shop" class="shop-layout">
+    <aside id="shop-fit" class="panel" aria-label="Fitting booth"></aside>
+    <div class="shop-catalog">
+      <div class="shop-tabs" aria-label="Shop categories">
+        <button data-category="skin" aria-pressed="true">Skins</button>
+        <button data-category="accessory" aria-pressed="false">Accessories</button>
+        <button data-category="move" aria-pressed="false">Move packs</button>
+      </div>
+      <div id="items" class="shop-items"></div>
+    </div>
+  </section>
+  <section id="locker" aria-label="Locker" class="layout" hidden>
+    <div class="panel catalog"><h2>Equipment slots</h2><div id="slots" class="items"></div></div><aside id="locker-fit" class="panel" aria-label="Equipped fighter"></aside>
+  </section>
+  <section id="records" class="panel" aria-label="Player records" hidden>
+    <div class="record-head"><div class="switch" aria-label="Record view"><button data-record="history" aria-pressed="true">Match history</button><button data-record="achievements" aria-pressed="false">Achievements</button></div><span>Vs Computer</span></div>
+    <div id="result-save" class="save-state" hidden><p>Match 022 is waiting to be saved. Its reward will appear after recovery.</p><button id="retry">Retry save</button></div>
+    <div id="records-content" class="records-content"></div>
+  </section>
+  <p class="foot">Sample data for visual review. Changes reset when you reload.</p>
+</main>
+<div id="status" role="status" aria-live="polite"></div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form method="dialog"><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-options"></div>
+  <div class="dialog-actions"><button value="cancel" autofocus>Back</button><button id="confirm" value="confirm" class="primary">Confirm</button></div></form>
+</dialog>
+<script src="review.js"></script>
+</html>

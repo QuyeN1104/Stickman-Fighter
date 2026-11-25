@@ -1,6 +1,6 @@
 # Offline game candidate
 
-Current feature installation: [Round 6 implementation and Vietnamese usage guide](../../Docs/Design-v2/ROUND6_IMPLEMENTATION.md). Held Guard now switches between center and four directions; both fighters have red HP/yellow stamina, save supports all 25 combinations, and contact/KO use a shared slow-motion sequence with heavy, mostly horizontal recoil. Restart Play to initialize new components. This revision passed static compilation and 332 external rule/data checks; Unity tests/playtests were not run.
+Use **Save** in the move editor to name and save a move. Open **Customize Fighter** to assign it to controls. See the [Round 6 notes](../../Docs/Design-v2/ROUND6_IMPLEMENTATION.md) for the original Guard, stamina, and slow-motion changes.
 
 Use the existing `Assets/UIReview/Scenes/UIReview.unity` scene for the game. Press **Play** with that scene open. The retired StickmanPrototype scene has been removed; the game instantiates its reusable fighter prefab directly. Play uses your open scene setup, with no automatic redirect to a separate scene. **Tools > Stick Fighter > Offline > Use open scenes for Play** clears any explicit start override.
 

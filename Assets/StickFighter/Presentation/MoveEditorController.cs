@@ -50,10 +50,7 @@ namespace StickFighter
         private FighterProportions proportions = new FighterProportions();
         private UnityEngine.UI.Button addFrameButton;
         private readonly UnityEngine.UI.Button[] typeButtons = new UnityEngine.UI.Button[3];
-        private TextMeshProUGUI guardCostLabel;
-        private GuardSettings guardSettings = new GuardSettings();
         public void SetProportions(FighterProportions value) { proportions = value ?? new FighterProportions(); }
-        public void SetGuardSettings(GuardSettings value) { guardSettings = value ?? new GuardSettings(); }
 
         public void Initialize(Transform simpleScreen)
         {
@@ -115,9 +112,7 @@ namespace StickFighter
             Bind(screen, "Play", () => { EndEdit(); playing = !playing; playTime = times[frame]; Feedback?.Invoke("play"); });
             Bind(screen, "Loop", () => { looping = !looping; Caption("Loop", looping ? "Loop on" : "Loop off"); Feedback?.Invoke("select"); });
             Bind(screen, "Smooth", CycleInterpolation);
-            Bind(screen, "Fit", () => { board.localScale = Vector3.one; });
             Bind(screen, "Joints", ToggleHandles);
-            Bind(screen, "Advanced", () => { hintLabel.text = "Advanced editing is planned for a later release."; });
             Bind(screen.Find("Floating Pose Tools"), "Select", () => SetTool(0));
             Bind(screen.Find("Floating Pose Tools"), "Rotate", () => SetTool(1));
             Bind(screen.Find("Floating Pose Tools"), "IK", () => SetTool(2));
@@ -127,7 +122,6 @@ namespace StickFighter
             hintLabel = FindText(screen, "Select handles to preview");
             hintLabel.text = "Rotate: drag around a joint · IK: drag a hand or foot · drag time to scrub";
             SetText(screen, "UI PREVIEW", "MOVE EDITOR");
-            SetText(screen, "60 fps", "POSE PREVIEW");
             var scrub = clockLabel.gameObject.AddComponent<MoveEditorDrag>();
             clockLabel.raycastTarget = true;
             float scrubStart = 0, pointerStart = 0;
@@ -143,7 +137,6 @@ namespace StickFighter
                     990 + i * 88, 22, 82, 48, titleLabel.font, GameplayUi.Mist);
                 typeButtons[i].onClick.AddListener(() => { if (move != null) Change(() => move.kind = kind); });
             }
-            guardCostLabel = GameplayUi.Text(screen, "Guard Movement Cost", "", 1160, 628, 405, 60, titleLabel.font, 18);
             for (int i = 0; i < frameButtons.Length; i++)
             {
                 int slot = i;
@@ -231,14 +224,6 @@ namespace StickFighter
             if (addFrameButton != null) addFrameButton.interactable = times.Count < MoveValidator.MaxFrames;
             for (int i = 0; i < typeButtons.Length; i++)
                 if (typeButtons[i] != null) typeButtons[i].GetComponent<UnityEngine.UI.Image>().color = (int)move.kind == i ? GameplayUi.Yellow : GameplayUi.Mist;
-            if (guardCostLabel != null)
-            {
-                float complexity = move.kind == MoveKind.Guard ? GuardRules.Complexity(move, proportions) : 0;
-                guardCostLabel.text = move.kind != MoveKind.Guard ? "" : float.IsInfinity(complexity)
-                    ? "Reduce this move to 20 frames before use." : "ENTRY ~"
-                        + (complexity * guardSettings.StaminaPerUnit).ToString("0.00") + " ST FROM NEUTRAL\nHOLD +"
-                        + GuardRules.HeldRecovery(complexity, guardSettings).ToString("0.00") + " ST/s / HEAD 100%";
-            }
             float hold = frame < times.Count - 1 ? times[frame + 1] - times[frame] : 0;
             timeInput.SetTextWithoutNotify(hold.ToString("0.00", CultureInfo.InvariantCulture));
             timeInput.interactable = frame < times.Count - 1;

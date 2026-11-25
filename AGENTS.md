@@ -1,5 +1,12 @@
 # Repository Guidelines
 
+## Release Priorities
+
+1. **Windows first.** Finish and validate the Windows x64 standalone player (`.exe`) with keyboard controls. Prioritize keyboard movement and combat, desktop UI usability, and the core loop from creating and assigning a move through Training and Vs Computer. Verify that the packaged Windows player launches and supports that loop before starting mobile optimization.
+2. **Mobile after Windows.** Defer Android release work and mobile-specific changes, including an on-screen joystick, touch control redesign, and device performance tuning, until the Windows release milestone is complete.
+
+Use this release order where older plans in `Docs/Design-v2/` describe Android as the first target.
+
 ## Project Structure & Module Organization
 
 This is a Unity 6.3 LTS project targeting a physics-driven, side-view stick-fighter game.
@@ -13,8 +20,8 @@ This is a Unity 6.3 LTS project targeting a physics-driven, side-view stick-figh
 
 Use Unity Editor **6000.3.16f1**, matching `ProjectSettings/ProjectVersion.txt`.
 
-- Open the repository through Unity Hub, load `SampleScene`, and enter Play Mode for the current prototype.
-- Use **File > Build Profiles** to configure an Android build and build/run on a physical device. No custom build command exists yet.
+- Open the repository through Unity Hub and load `Assets/UIReview/Scenes/UIReview.unity`, the current gameplay entry scene.
+- Use **File > Build Profiles** to configure the Windows x64 standalone player. Verify the `.exe` on Windows when build and playtest work is authorized.
 - When explicitly requested by the user, use **Window > General > Test Runner** for EditMode and PlayMode tests.
 - Run `git diff --check` before submitting to catch whitespace errors; use `git status --short` to review changed files.
 
@@ -34,7 +41,7 @@ Keep input, skill evaluation, physics actuation, combat resolution, and presenta
 
 Do not run tests in Unity unless the user explicitly requests them. This includes EditMode and PlayMode tests, batch-mode test runs, and scripted verification or playtests driven through the Unity Editor or CLI. A general request to implement, fix, or verify a change does not authorize Unity test execution. Writing tests and performing non-Unity static checks remain allowed; report any Unity checks that were not run.
 
-Unity Test Framework `1.6.0` is installed; no project tests or coverage threshold currently exist. Add meaningful tests for nontrivial rules. Use EditMode tests for interpolation, validation, gestures, and damage; PlayMode tests for lifecycle, reset, and contact integration. Name tests descriptively, for example `SkillEvaluatorTests` and `Evaluate_AtKeyTime_ReturnsKeyAngle`. Follow the device and playtest gates in `Docs/13-qa-playtest.md`; Editor results alone do not establish mobile performance.
+Unity Test Framework `1.6.0` is installed. Existing tests live in `Assets/StickFighter/Tests/Editor/`. Add meaningful tests for nontrivial rules. Use EditMode tests for interpolation, validation, gestures, and damage, and PlayMode tests for lifecycle, reset, and contact integration. Name tests descriptively, for example `SkillEvaluatorTests` and `Evaluate_AtKeyTime_ReturnsKeyAngle`. For the Windows release, validate keyboard input and the core loop in the packaged player. Use the device gates in `Docs/Design-v2/ACCEPTANCE_CHECKLIST.md` during the later Android phase.
 
 ## Commit & Pull Request Guidelines
 

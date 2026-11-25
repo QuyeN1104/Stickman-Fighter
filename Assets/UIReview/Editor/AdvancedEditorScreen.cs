@@ -8,7 +8,7 @@ namespace StickFighter.UIReview.Editor
         public static RectTransform Build()
         {
             var root = SimpleEditorScreen.BuildShell("AdvancedEditor", "Custom kick", true, out var canvas, out var inspector);
-            SimpleEditorScreen.DrawJointFigure(canvas, inspector, "kick", "Right knee");
+            SimpleEditorScreen.DrawJointFigure(canvas, inspector, "kick", "Right knee", advanced: true);
             SimpleEditorScreen.BuildTransport(root, true);
 
             var selection = Ui.Panel(root, "TrackProperties", 0, 686, 300, 214, Ui.White, false);

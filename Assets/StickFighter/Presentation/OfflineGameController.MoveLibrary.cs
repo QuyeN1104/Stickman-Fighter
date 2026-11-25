@@ -7,6 +7,8 @@ namespace StickFighter
 {
     public sealed partial class OfflineGameController
     {
+        private string editorReturnScreen = "Home";
+
         private void InitializeMoveDialogs()
         {
             var bindingTemplate = Find(views["Battle"].transform, "Button A  /  JAB").GetComponentInChildren<TextMeshProUGUI>();
@@ -36,7 +38,6 @@ namespace StickFighter
             proportions.Validate();
             editor.SetProportions(proportions);
             var guardProfile = prototypePrefab.GetComponent<PrototypeFighter>().GuardProfileSettings;
-            editor.SetGuardSettings(guardProfile);
             editor.Initialize(views["SimpleEditor"].transform);
             LoadEditorMove(slotA);
             editor.TestRequested += TestDraft;
@@ -100,6 +101,8 @@ namespace StickFighter
             try
             {
                 LoadEditorMove(move);
+                string source = current == "UnsavedDialog" ? background : current;
+                editorReturnScreen = source == "Library" ? "Library" : "Home";
                 testMove = null;
                 Navigate("SimpleEditor");
             }
@@ -132,10 +135,7 @@ namespace StickFighter
         {
             if (!TrySnapshot(out var move)) return;
             move.name = savePanel.IsOpen ? savePanel.MoveName : views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true).text.Trim();
-            var selection = savePanel.IsOpen ? savePanel.Selection : new bool[SkillLoadout.TotalCount];
-            if (!SkillLoadout.ApplySelection(move.id, move.kind, selection, bindingIds, guardIds, out var nextSkills, out var nextGuards))
-            { savePanel.Error("Choose Guard moves only for guard directions."); return; }
-            if (move.kind != MoveKind.Guard && Array.Exists(nextGuards, id => id == move.id))
+            if (move.kind != MoveKind.Guard && Array.Exists(guardIds, id => id == move.id))
             { savePanel.Error("This move is assigned to D. Reassign those guard slots before changing its type."); return; }
             string error;
             bool saved = editorSavedVersion == null ? store.Create(move, out error) : store.Update(editorSavedVersion, move, out error);
@@ -147,21 +147,24 @@ namespace StickFighter
             }
             editor.Open(move);
             editorSavedVersion = MoveFactory.Clone(move);
-            bool hasSelection = Array.Exists(selection, value => value);
-            bool assigned = !hasSelection || store.SaveGestureBindings(nextSkills, nextGuards, out error);
             ReloadLibrary(); RefreshLibrary(move.id); RefreshCombatLabels();
             achievementManager?.OnMoveSaved(library.Count);
-            if (!assigned) { savePanel.Error("Move saved; controls unchanged. " + error); return; }
             savePanel.Close(); feedback.Cue("save");
             Show("Library");
-            Notify("Saved " + move.name + (hasSelection ? " and selected combinations." : "."));
+            Notify("Saved " + move.name + ".");
         }
 
         private void LeaveEditor()
         {
             pendingDraft = null;
             if (editor.IsDirty) Show("UnsavedDialog");
-            else Navigate("Templates");
+            else ReturnFromEditor();
+        }
+
+        private void ReturnFromEditor()
+        {
+            if (editorReturnScreen == "Library") Show("Library");
+            else Navigate("Home");
         }
 
         private void TestDraft()

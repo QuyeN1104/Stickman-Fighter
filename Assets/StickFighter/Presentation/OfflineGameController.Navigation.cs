@@ -56,7 +56,7 @@ namespace StickFighter
                     pendingDraft = null;
                     OpenDraft(next);
                 }
-                else { LoadEditorMove(slotA); Show("Templates"); }
+                else { LoadEditorMove(slotA); ReturnFromEditor(); }
             }, "Button DISCARD", "Button LEAVE PREVIEW");
             BindAny("UnsavedDialog", () => { pendingDraft = null; Show("SimpleEditor"); }, "Button KEEP EDITING");
             BindAny("Pause", Resume, "Button RESUME", "Button RESUME PREVIEW");
@@ -152,7 +152,8 @@ namespace StickFighter
             if (destination == "Shop") shopController?.Refresh();
             if (!views.ContainsKey(destination)) return;
             if (destination == "Home") history.Clear();
-            else if (destination != current && !IsOverlay(current) && !IsOverlay(destination)) history.Push(current);
+            else if (destination != "SimpleEditor" && destination != current && !IsOverlay(current) && !IsOverlay(destination))
+                history.Push(current);
             Show(destination);
         }
 

@@ -21,7 +21,7 @@ namespace StickFighter
             Bind(id, "Button JUMP", () => { });
             var controls = root.gameObject.AddComponent<CombatControls>();
             controls.Initialize(root, Attack, OnTouchGuard,
-                OpenBindings, (button, gesture) => button == 0 && gesture == SkillGesture.Tap && testMove != null
+                (button, gesture) => button == 0 && gesture == SkillGesture.Tap && testMove != null
                     ? testMove.name : gestureMoves[SkillLoadout.Index(button, gesture)].name,
                 gesture => guardLoadouts[(int)gesture].name);
             combatControls.Add(controls);

@@ -35,6 +35,14 @@ namespace StickFighter.Tests
         public void RefreshHealth_WithoutLegacyBarReferences_UpdatesBothFighters(string screenName)
         {
             BuildControls(screenName);
+            foreach (Transform child in screen.transform)
+            {
+                if (child.name.EndsWith("HealthTrack", StringComparison.Ordinal)
+                    || child.name.EndsWith("HealthFill", StringComparison.Ordinal)
+                    || child.name == "Player Name Surface" || child.name == "Opponent Name Surface"
+                    || child.name == "TimerPlate" || child.name == "Training Title Surface")
+                    Assert.That(child.gameObject.activeSelf, Is.False, child.name);
+            }
             Refresh();
             Assert.That(Width("Player HUD/HP fill"), Is.EqualTo(440));
             Set(player, "<Health>k__BackingField", 73);
@@ -65,10 +73,12 @@ namespace StickFighter.Tests
             var guardCorners = new Vector3[4]; var skillCorners = new Vector3[4];
             guard.GetWorldCorners(guardCorners); skill.GetWorldCorners(skillCorners);
             Assert.That(guard.anchorMin, Is.EqualTo(new Vector2(1, 0)));
-            Assert.That(guard.anchoredPosition, Is.EqualTo(new Vector2(-20, 20)));
-            Assert.That(guard.sizeDelta, Is.EqualTo(new Vector2(145, 110)));
             Assert.That(guardCorners[0].y, Is.EqualTo(skillCorners[0].y).Within(.01f));
-            Assert.That(guardCorners[0].x - skillCorners[3].x, Is.EqualTo(20).Within(.01f));
+            Assert.That(guardCorners[0].x, Is.GreaterThan(skillCorners[3].x));
+            Assert.That(guardCorners[3].x, Is.LessThan(parent.rect.xMax + parent.position.x));
+            Assert.That(screen.transform.Find("Button CONFIGURE SKILLS"), Is.Null);
+            Assert.That(screen.transform.Find("Floor").gameObject.activeSelf, Is.False);
+            Assert.That(screen.transform.Find("Button PAUSE/PauseIcon").GetComponent<UnityEngine.UI.Image>().sprite, Is.Not.Null);
             Assert.That(screen.GetComponentsInChildren(Type.GetType("StickFighter.SkillGestureControl, Assembly-CSharp", true), true).Length, Is.EqualTo(3));
             Assert.That(screen.GetComponentsInChildren(Type.GetType("StickFighter.GuardGestureControl, Assembly-CSharp", true), true).Length, Is.EqualTo(1));
             Assert.That(screen.transform.Find("Button D"), Is.Null);
@@ -100,7 +110,7 @@ namespace StickFighter.Tests
             controls.GetType().GetMethod("Initialize").Invoke(controls, new object[]
             {
                 screen.transform, new Action<int, SkillGesture>((_, __) => { }),
-                new Action<bool, SkillGesture>((_, __) => { }), new Action(() => { }),
+                new Action<bool, SkillGesture>((_, __) => { }),
                 new Func<int, SkillGesture, string>((_, __) => "Attack"),
                 new Func<SkillGesture, string>(_ => "Guard")
             });

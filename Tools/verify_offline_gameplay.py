@@ -123,6 +123,37 @@ g.Navigate("Home");
 e.Open(StickFighter.MoveFactory.Punch()); Call(e, "SetTool", 1); g.Navigate("SimpleEditor");
 return true;
 ''')
+    evaluate('Template editor Back exits without a navigation loop', '''
+g.Navigate("Home"); g.Navigate("Templates");
+Button("Templates", "Back from create").onClick.Invoke();
+Require((string)Read(g, "current") == "Home", "Template Cancel did not return home");
+g.Navigate("Templates");
+Button("Templates", "Create selected type").onClick.Invoke();
+Require((string)Read(g, "current") == "SimpleEditor" && !e.IsDirty, "Template did not open a clean draft");
+Button("SimpleEditor", "Button < Back").onClick.Invoke();
+Require((string)Read(g, "current") == "Home", "Clean template draft did not return home");
+g.Navigate("Back");
+Require((string)Read(g, "current") == "Home", "Back reopened the exited editor");
+g.Navigate("Templates");
+Button("Templates", "Create selected type").onClick.Invoke();
+Button("SimpleEditor", "Button + Frame").onClick.Invoke();
+Require(e.IsDirty, "Adding a frame did not mark the draft dirty");
+g.Navigate("Back");
+Require((string)Read(g, "current") == "UnsavedDialog", "Dirty template draft did not ask before leaving");
+Button("UnsavedDialog", "Button KEEP EDITING").onClick.Invoke();
+Require((string)Read(g, "current") == "SimpleEditor" && e.IsDirty, "Keep Editing lost the draft");
+g.Navigate("Back");
+Button("UnsavedDialog", "Button DISCARD").onClick.Invoke();
+Require((string)Read(g, "current") == "Home", "Discard did not return home");
+g.Navigate("Library");
+Call(g, "OpenDraft", StickFighter.MoveFactory.Punch());
+g.Navigate("Back");
+Require((string)Read(g, "current") == "Library", "Library editor did not return to Customize Fighter");
+g.Navigate("Back");
+Require((string)Read(g, "current") == "Home", "Library Back reopened the exited editor");
+g.Navigate("SimpleEditor");
+return true;
+''')
     evaluate('Joint handle drag, undo and redo', '''
 var handle = views["SimpleEditor"].transform.Find("PoseCanvas/Right wrist Handle").GetComponent<RectTransform>();
 var drag = handle.GetComponent<StickFighter.MoveEditorDrag>();
