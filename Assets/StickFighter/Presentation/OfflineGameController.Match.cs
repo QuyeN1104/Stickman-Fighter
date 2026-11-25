@@ -15,7 +15,7 @@ namespace StickFighter
             player = CreateFighter("Player", new Vector2(-1.2f, 1.15f), 1, shopManager != null ? shopManager.GetEquippedSkinColor() : new Color(.024f, .114f, .286f));
             if (shopManager != null && !string.IsNullOrEmpty(shopManager.EquippedAccessoryId) && views.ContainsKey("Shop"))
             {
-                var accSprite = views["Shop"].GetComponent<ShopSpriteLibrary>()?.GetSprite(shopManager.EquippedAccessoryId);
+                var accSprite = views["Shop"].GetComponent<ShopSpriteLibrary>()?.GetWornAccessorySprite(shopManager.EquippedAccessoryId);
                 if (accSprite != null) player.EquipAccessory(shopManager.EquippedAccessoryId, accSprite);
             }
             opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.15f), -1, new Color(1f, .42f, .34f));

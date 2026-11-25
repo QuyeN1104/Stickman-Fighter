@@ -7,7 +7,7 @@ This is a development candidate. Installation, gameplay, audio quality and devic
 Open the app to reach Home. Choose Training to practice, or Fight → Vs Computer → Start Fight. Local 1v1, Online and Advanced editing are planned for later.
 
 - Hold Left/Right to move. Press and hold Jump for a higher jump; release for a shorter one.
-- Use A and B for equipped moves. Keyboard: the prototype's configured movement/jump bindings, plus J/K attacks and Escape for Back/Pause. The prototype's configured gamepad movement/jump bindings also remain available.
+- Press J, K, or L for Skill 1, 2, or 3. Hold Left Shift for Guard. Rebind these four controls in **Customize Fighter → Keyboard Controls**. Esc opens Pause during a regular match.
 - Pause stops the round. Returning from the background keeps the pause screen until you resume.
 - Reset restarts Training; after a match, choose Rematch, Edit Move or Home.
 
@@ -17,7 +17,7 @@ Open the app to reach Home. Choose Training to practice, or Fight → Vs Compute
 2. Select a joint handle. Rotate changes its angle; IK lets you drag a wrist or ankle while preserving bone lengths. The root stays fixed.
 3. Select a frame to edit its pose/hold time. Add Frame duplicates a pose; Copy/Paste transfers it. Delete removes a middle frame. Undo/Redo reverses edits.
 4. Play previews the timeline. Drag the time label to scrub. Test opens Training with a separate **Test Draft** button (**U**) alongside the equipped loadout. Use Back or **Esc** to return to the draft.
-5. Save names the move. An unchanged existing name updates that move; renaming creates a copy. My Moves lists local saves and equips them to A or B.
+5. Save names the move in the library. In **Customize Fighter → Moves & Loadout**, select a saved move to edit or delete it. Use **+** to fill a skill slot or the trash icon to clear its assignment. **Appearance** lets you preview and equip owned cosmetics.
 
 The existing prototype owns movement and native punch/kick animation. Edited moves retarget the reference skeleton's angles onto its visual rig, whose proportions differ slightly from the editor preview. Each attack can damage a target once in its active window.
 

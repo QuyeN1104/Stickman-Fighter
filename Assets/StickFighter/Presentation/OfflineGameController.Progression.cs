@@ -30,8 +30,7 @@ namespace StickFighter
             {
                 var shopSprites = views.ContainsKey("Shop") ? views["Shop"].GetComponent<ShopSpriteLibrary>() : null;
                 customizeGearController = gameObject.AddComponent<CustomizeGearController>();
-                customizeGearController.Initialize(views["Library"].transform, shopManager, shopSprites,
-                    cue => feedback.Cue(cue), Navigate, RefreshCustomizeGear);
+                customizeGearController.Initialize(libraryView, shopManager, shopSprites, cue => feedback.Cue(cue));
             }
             RefreshHomeWallet();
             RefreshCustomizeGear();
@@ -44,34 +43,7 @@ namespace StickFighter
             if (wTxt != null) wTxt.text = $"{wallet.Coins:N0}";
         }
 
-        private void RefreshCustomizeGear()
-        {
-            if (shopManager == null || !views.ContainsKey("Library")) return;
-            var gearPill = Find(views["Library"].transform, "EquippedGearPill");
-            if (gearPill == null) return;
-            var spriteLib = views.ContainsKey("Shop") ? views["Shop"].GetComponent<ShopSpriteLibrary>() : null;
-            var skinImg = gearPill.Find("EquippedSkinIcon")?.GetComponent<Image>();
-            if (skinImg != null && spriteLib != null)
-            {
-                var sp = spriteLib.GetSprite(shopManager.EquippedSkinId);
-                if (sp != null) skinImg.sprite = sp;
-            }
-            var accObj = gearPill.Find("EquippedAccIcon")?.gameObject;
-            if (accObj != null && spriteLib != null)
-            {
-                bool hasAcc = !string.IsNullOrEmpty(shopManager.EquippedAccessoryId);
-                accObj.SetActive(hasAcc);
-                if (hasAcc) accObj.GetComponent<Image>().sprite = spriteLib.GetSprite(shopManager.EquippedAccessoryId);
-            }
-            var gearTxt = gearPill.Find("EquippedGearText")?.GetComponent<TextMeshProUGUI>();
-            if (gearTxt != null)
-            {
-                string label = shopManager.EquippedSkinId.Replace("skin_", "").ToUpperInvariant();
-                if (!string.IsNullOrEmpty(shopManager.EquippedAccessoryId))
-                    label += " + " + shopManager.EquippedAccessoryId.Replace("acc_", "").ToUpperInvariant();
-                gearTxt.text = label;
-            }
-        }
+        private void RefreshCustomizeGear() => customizeGearController?.Refresh();
 
         private void OnShopMovePackPurchased(string packId)
         {

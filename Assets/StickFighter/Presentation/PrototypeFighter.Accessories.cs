@@ -10,7 +10,9 @@ namespace StickFighter
             if (string.IsNullOrEmpty(accessoryId) || sprite == null || rig == null) return;
             if (accessoryId == "acc_headband")
             {
-                MountAccessory("Head", sprite, new Vector3(0f, 0.08f, 0f), 0.14f, 12);
+                float head = controller.Proportions.Head;
+                MountAccessory("Neck", sprite, new Vector3(-head * .17f, head * .71f, 0f),
+                    head * 1.23f / sprite.bounds.size.x, 12);
             }
             else if (accessoryId == "acc_gloves")
             {
@@ -19,7 +21,10 @@ namespace StickFighter
             }
             else if (accessoryId == "acc_belt")
             {
-                MountAccessory("Torso", sprite, new Vector3(0f, -0.18f, 0f), 0.14f, 12);
+                var proportions = controller.Proportions;
+                // Match the belt-to-head ratio in the Appearance preview.
+                MountAccessory("Waist", sprite, new Vector3(0f, proportions.Width * .3f, 0f),
+                    proportions.Head * .875f / sprite.bounds.size.x, 12);
             }
         }
 

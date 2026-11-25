@@ -32,5 +32,8 @@ namespace StickFighter
             }
             return null;
         }
+
+        public Sprite GetWornAccessorySprite(string id) =>
+            id == "acc_headband" ? Resources.Load<Sprite>("WornHeadband") : GetSprite(id);
     }
 }

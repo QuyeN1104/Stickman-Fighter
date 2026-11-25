@@ -63,7 +63,7 @@ namespace StickFighter.Tests
         [TestCase(1600, 900)]
         [TestCase(2340, 900)]
         [TestCase(1600, 1200)]
-        public void Controls_HaveThreeAttackButtonsAndDGuardInTheFourthCorner(float width, float height)
+        public void Controls_HaveThreeTapSkillsAndHeldGuardWithoutDirections(float width, float height)
         {
             BuildControls("Battle");
             var parent = (RectTransform)screen.transform;
@@ -79,10 +79,12 @@ namespace StickFighter.Tests
             Assert.That(screen.transform.Find("Button CONFIGURE SKILLS"), Is.Null);
             Assert.That(screen.transform.Find("Floor").gameObject.activeSelf, Is.False);
             Assert.That(screen.transform.Find("Button PAUSE/PauseIcon").GetComponent<UnityEngine.UI.Image>().sprite, Is.Not.Null);
-            Assert.That(screen.GetComponentsInChildren(Type.GetType("StickFighter.SkillGestureControl, Assembly-CSharp", true), true).Length, Is.EqualTo(3));
-            Assert.That(screen.GetComponentsInChildren(Type.GetType("StickFighter.GuardGestureControl, Assembly-CSharp", true), true).Length, Is.EqualTo(1));
-            Assert.That(screen.transform.Find("Button D"), Is.Null);
-            Assert.That(screen.transform.Find("Guard five directions").gameObject.activeSelf, Is.False);
+            Assert.That(screen.GetComponentsInChildren(Type.GetType("StickFighter.SkillGestureControl, Assembly-CSharp", true), true), Is.Empty);
+            Assert.That(guard.GetComponent(Type.GetType("StickFighter.HeldControl, Assembly-CSharp", true)), Is.Not.Null);
+            Assert.That(screen.transform.Find("Skill Direction Selector"), Is.Null);
+            Assert.That(screen.transform.Find("Guard five directions"), Is.Null);
+            skill.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(lastTap, Is.EqualTo(2));
         }
 
         [TestCase("Training")]
@@ -109,13 +111,14 @@ namespace StickFighter.Tests
             controls = Add("CombatControls", screen);
             controls.GetType().GetMethod("Initialize").Invoke(controls, new object[]
             {
-                screen.transform, new Action<int, SkillGesture>((_, __) => { }),
-                new Action<bool, SkillGesture>((_, __) => { }),
-                new Func<int, SkillGesture, string>((_, __) => "Attack"),
-                new Func<SkillGesture, string>(_ => "Guard")
+                screen.transform, new Action<int>(slot => lastTap = slot),
+                new Action<bool>(_ => { }), new Func<int, string>(_ => "Attack"),
+                new Func<string>(() => "Guard"), new Func<int, string>(_ => "J")
             });
             ((IList)game.GetType().GetField("combatControls", Fields).GetValue(game)).Add(controls);
         }
+
+        private int lastTap = -1;
 
         private Component Fighter(string name)
         {

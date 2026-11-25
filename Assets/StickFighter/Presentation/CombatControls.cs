@@ -7,14 +7,13 @@ namespace StickFighter
     public sealed class CombatControls : MonoBehaviour
     {
         private readonly UnityEngine.UI.Button[] buttons = new UnityEngine.UI.Button[SkillLoadout.AttackButtons];
-        private readonly TextMeshProUGUI[] choices = new TextMeshProUGUI[5], guardChoices = new TextMeshProUGUI[5];
         private readonly RectTransform[] health = new RectTransform[2], stamina = new RectTransform[2];
         private readonly TextMeshProUGUI[] hpLabels = new TextMeshProUGUI[2], stLabels = new TextMeshProUGUI[2], recoveryLabels = new TextMeshProUGUI[2];
-        private Func<int, SkillGesture, string> names;
-        private Func<SkillGesture, string> guardNames;
-        private RectTransform popup, guardPopup, knockoutPanel;
-        private TextMeshProUGUI guardText, popupTitle, roundClock, speedLabel, knockoutText;
-        private GuardGestureControl guardInput;
+        private Func<int, string> names, keyLabels;
+        private Func<string> guardName;
+        private RectTransform knockoutPanel;
+        private TextMeshProUGUI guardText, roundClock, speedLabel, knockoutText;
+        private HeldControl guardInput;
         private UnityEngine.UI.Button guardButton;
         private UnityEngine.UI.Button draftButton;
         private TextMeshProUGUI draftLabel;
@@ -24,10 +23,10 @@ namespace StickFighter
         private static readonly Color ControlPlate = new Color(.024f, .114f, .286f, .86f);
         private static readonly Color GuardPlate = new Color(1f, .84f, .19f, .91f);
 
-        public void Initialize(Transform root, Action<int, SkillGesture> attack, Action<bool, SkillGesture> guard,
-            Func<int, SkillGesture, string> nameProvider, Func<SkillGesture, string> guardNameProvider)
+        public void Initialize(Transform root, Action<int> attack, Action<bool> guard,
+            Func<int, string> nameProvider, Func<string> guardNameProvider, Func<int, string> keyboardLabel)
         {
-            names = nameProvider; guardNames = guardNameProvider;
+            names = nameProvider; guardName = guardNameProvider; keyLabels = keyboardLabel;
             HidePreviewChrome(root);
             var a = OfflineGameController.Find(root, "Button A  /  JAB").GetComponent<UnityEngine.UI.Button>();
             var b = OfflineGameController.Find(root, "Button B  /  KICK").GetComponent<UnityEngine.UI.Button>();
@@ -43,10 +42,7 @@ namespace StickFighter
                 PlaceControl(button, new Vector2(-24 - (3 - i) * 144, 24), new Vector2(132, 74), true, ControlPlate);
                 var caption = button.GetComponentInChildren<TextMeshProUGUI>();
                 caption.textWrappingMode = TextWrappingModes.Normal;
-                var input = button.gameObject.AddComponent<SkillGestureControl>();
-                input.Selected += gesture => attack(slot, gesture);
-                input.Preview += gesture => Preview(slot, gesture);
-                input.Closed += () => { if (popup != null) popup.gameObject.SetActive(false); };
+                button.onClick.AddListener(() => attack(slot));
             }
             for (int i = 0; i < 2; i++)
             {
@@ -79,45 +75,13 @@ namespace StickFighter
                 var button = OfflineGameController.Find(root, "Button " + movement[i]).GetComponent<UnityEngine.UI.Button>();
                 PlaceControl(button, new Vector2(24 + 108 * i, 24), new Vector2(i == 2 ? 114 : 96, 74), false, ControlPlate);
             }
-            guardButton = GameplayUi.Button(root, "Button GUARD", "D · GUARD", 0, 0, 132, 74, font, GuardPlate, shape);
+            guardButton = GameplayUi.Button(root, "Button GUARD", "GUARD", 0, 0, 132, 74, font, GuardPlate, shape);
             PlaceControl(guardButton, new Vector2(-24, 24), new Vector2(132, 74), true, GuardPlate);
-            guardInput = guardButton.gameObject.AddComponent<GuardGestureControl>();
-            guardPopup = GameplayUi.Panel(root, "Guard five directions", 0, 0, 330, 290, GameplayUi.Navy, shape);
-            GameplayUi.Bottom(guardPopup, new Vector2(-24, 112), new Vector2(330, 290));
-            Vector2[] guardPositions = { new Vector2(100, 105), new Vector2(110, 8), new Vector2(220, 105), new Vector2(110, 205), new Vector2(0, 105) };
-            for (int i = 0; i < guardChoices.Length; i++)
-            {
-                guardChoices[i] = GameplayUi.Text(guardPopup, "Guard " + i, "", guardPositions[i].x, guardPositions[i].y, 110, 70, font, 17);
-                guardChoices[i].color = Color.white;
-            }
-            guardPopup.gameObject.SetActive(false);
+            guardInput = guardButton.gameObject.AddComponent<HeldControl>();
+            guardInput.Changed += held => guard(held);
             guardText = GameplayUi.Text(root, "Actual guard state", "", 0, 0, 500, 35, font, 20);
             TopCenter(guardText.rectTransform, new Vector2(0, -150), new Vector2(500, 35));
-            guardInput.Changed += (held, choice) =>
-            {
-                guardPopup.gameObject.SetActive(held);
-                if (held)
-                {
-                    guardPopup.SetAsLastSibling();
-                    if (popup != null) popup.gameObject.SetActive(false);
-                }
-                for (int i = 0; i < guardChoices.Length; i++)
-                    guardChoices[i].color = held && (int)choice == i ? GameplayUi.Yellow : Color.white;
-                guard(held, choice);
-            };
 
-            popup = GameplayUi.Panel(root, "Skill Direction Selector", 0, 0, 330, 290, GameplayUi.Navy, shape);
-            GameplayUi.Bottom(popup, new Vector2(-24, 112), new Vector2(330, 290));
-            popupTitle = GameplayUi.Text(popup, "Selected button", "A", 125, 100, 80, 70, font, 35); popupTitle.color = Color.white;
-            Vector2[] positions = { new Vector2(55, 250), new Vector2(95, 8), new Vector2(215, 105), new Vector2(95, 180), new Vector2(0, 105) };
-            for (int i = 1; i < 5; i++)
-            {
-                choices[i] = GameplayUi.Text(popup, "Direction " + i, "", positions[i].x, positions[i].y, 115, 70, font, 18);
-                choices[i].color = Color.white;
-            }
-            choices[0] = GameplayUi.Text(popup, "Tap instruction", "Release to select", 55, 250, 220, 30, font, 16);
-            choices[0].color = Color.white;
-            popup.gameObject.SetActive(false);
             knockoutPanel = GameplayUi.Rect(root, "KO overlay", 0, 0, 900, 210);
             knockoutPanel.anchorMin = knockoutPanel.anchorMax = knockoutPanel.pivot = new Vector2(.5f, .5f);
             knockoutPanel.anchoredPosition = new Vector2(0, 20);
@@ -214,23 +178,11 @@ namespace StickFighter
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1);
             rect.anchoredPosition = position; rect.sizeDelta = size;
         }
-        private void Preview(int button, SkillGesture selected)
-        {
-            if (guardPopup.gameObject.activeSelf) return;
-            popup.gameObject.SetActive(true); popup.SetAsLastSibling();
-            popupTitle.text = ((char)('A' + button)).ToString();
-            for (int i = 1; i < 5; i++)
-            {
-                choices[i].text = ((SkillGesture)i).ToString().ToUpperInvariant() + "\n" + names(button, (SkillGesture)i);
-                choices[i].color = (int)selected == i ? GameplayUi.Yellow : Color.white;
-            }
-        }
         public void Refresh()
         {
             for (int i = 0; i < buttons.Length; i++)
-                buttons[i].GetComponentInChildren<TextMeshProUGUI>().text = (char)('A' + i) + " · " + names(i, SkillGesture.Tap);
-            for (int i = 0; i < guardChoices.Length; i++)
-                guardChoices[i].text = (i == 0 ? "D / CENTER" : ((SkillGesture)i).ToString().ToUpperInvariant()) + "\n" + guardNames((SkillGesture)i);
+                buttons[i].GetComponentInChildren<TextMeshProUGUI>().text = $"Skill {i + 1} · {keyLabels(i)}\n{names(i)}";
+            guardButton.GetComponentInChildren<TextMeshProUGUI>().text = $"Guard · {keyLabels(3)}\n{guardName()}";
         }
         public void SetState(PrototypeFighter player, PrototypeFighter opponent, float speed, string ko, float time, bool canFight)
         {
@@ -259,21 +211,11 @@ namespace StickFighter
                 knockoutText.outlineColor = GameplayUi.Navy;
             }
             guardText.gameObject.SetActive(string.IsNullOrEmpty(ko));
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                buttons[i].interactable = canFight;
-                buttons[i].GetComponent<SkillGestureControl>().enabled = canFight;
-            }
-            guardButton.interactable = canFight; guardInput.enabled = canFight;
+            foreach (var button in buttons) button.interactable = canFight;
+            guardButton.interactable = canFight;
+            guardInput.enabled = canFight;
             if (draftButton != null) draftButton.interactable = canFight;
-            if (!canFight) guardPopup.gameObject.SetActive(false);
         }
-        public void Release()
-        {
-            foreach (var input in GetComponentsInChildren<SkillGestureControl>(true)) input.Cancel();
-            if (guardInput != null) guardInput.Release();
-            if (guardPopup != null) guardPopup.gameObject.SetActive(false);
-            if (popup != null) popup.gameObject.SetActive(false);
-        }
+
     }
 }

@@ -16,19 +16,14 @@ namespace StickFighter
             var modalRoot = views["Battle"].transform.parent;
             bindingPanel.Initialize(modalRoot, bindingTemplate.font,
                 Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Image>().sprite,
-                index => gestureMoves[index].name, direction => guardLoadouts[direction].name, SaveBinding);
+                SaveBinding, RefreshSkillKeys, prototypePrefab.GetComponent<PrototypeFighter>().GuardProfileSettings,
+                prototypePrefab.GetComponent<Rigidbody2D>().mass);
             savePanel = gameObject.AddComponent<MoveSavePanel>();
             savePanel.Initialize(modalRoot, views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true),
                 Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Image>().sprite, SaveDraft);
             managementPanel = gameObject.AddComponent<MoveManagementPanel>();
             managementPanel.Initialize(modalRoot, views["SaveDialog"].GetComponentInChildren<TMP_InputField>(true),
                 Find(views["Battle"].transform, "Button A  /  JAB").GetComponent<Image>().sprite, ApplyMoveAction);
-            var loadoutPanel = views["Library"].transform.Find("TrainingLoadout");
-            foreach (string oldSlot in new[] { "SlotA", "SlotB", "Text A  ·  Quick jab", "Text B  ·  Front kick" })
-                loadoutPanel.Find(oldSlot).gameObject.SetActive(false);
-            var bindingButton = GameplayUi.Button(loadoutPanel, "Button GESTURE BINDINGS",
-                "SET A-C / D GUARD", 264, 20, 724, 70, bindingTemplate.font, GameplayUi.Yellow);
-            bindingButton.onClick.AddListener(OpenBindings);
         }
 
         private void InitializeMoveViews()
@@ -37,7 +32,6 @@ namespace StickFighter
             proportions = prototypePrefab.GetComponent<StickmanController>().Proportions.Copy();
             proportions.Validate();
             editor.SetProportions(proportions);
-            var guardProfile = prototypePrefab.GetComponent<PrototypeFighter>().GuardProfileSettings;
             editor.Initialize(views["SimpleEditor"].transform);
             LoadEditorMove(slotA);
             editor.TestRequested += TestDraft;
@@ -45,14 +39,10 @@ namespace StickFighter
             editor.BackRequested += LeaveEditor;
             editor.Feedback += cue => feedback.Cue(cue);
             libraryView = gameObject.AddComponent<MoveLibraryController>();
-            libraryView.SetProportions(proportions);
-            libraryView.SetGuardSettings(guardProfile);
-            libraryView.Initialize(views["Library"].transform);
+            var art = views["Shop"].GetComponent<ShopSpriteLibrary>();
+            libraryView.Initialize(views["Library"].transform, art, bindingPanel, Navigate);
             libraryView.EditRequested += NewDraft;
-            libraryView.AssignRequested += move => OpenMoveAction(MoveManagementAction.Assign, move);
-            libraryView.CopyRequested += move => OpenMoveAction(MoveManagementAction.Copy, move);
             libraryView.DeleteRequested += move => OpenMoveAction(MoveManagementAction.Delete, move);
-            libraryView.Feedback += cue => feedback.Cue(cue);
         }
 
         private void ReloadLibrary()
@@ -211,10 +201,10 @@ namespace StickFighter
             return true;
         }
 
-        private void OpenBindings()
+        private void RefreshSkillKeys()
         {
-            if (matchActive && !ended) Pause();
-            bindingPanel.Open(library);
+            libraryView?.RefreshKeys();
+            RefreshCombatLabels();
         }
 
         private bool SaveBinding(int index, string id)
@@ -233,6 +223,7 @@ namespace StickFighter
 
         private void RefreshLibrary(string focusId = null)
         {
+            if (focusId != null) customizeGearController?.ShowMoves();
             libraryView.Refresh(library, bindingIds, guardIds, focusId);
         }
     }

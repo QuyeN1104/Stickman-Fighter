@@ -35,7 +35,6 @@ namespace StickFighter
         private CombatTimeEffects timeEffects;
         private CombatExchange exchange;
         private bool knockoutPending, touchGuardHeld, keyboardGuardHeld;
-        private SkillGesture heldGuardDirection;
         private SkillBindingsPanel bindingPanel;
         private FighterProportions proportions;
         private string current = "Home", background = "Home", beforeSettings = "Home", settingsBackground = "Home";
@@ -85,6 +84,7 @@ namespace StickFighter
             store = new MoveStore(Path.Combine(Application.persistentDataPath, "moves-v1"));
             ReloadLibrary();
             BindScreenRoutes();
+            InitializeMoveDialogs();
             InitializeMoveViews();
             BindTemplates();
             BindDialogs();
@@ -92,7 +92,6 @@ namespace StickFighter
             SetupArenaView("Training");
             SetupArenaView("Battle");
             foreach (string id in new[] { "Training", "Battle" }) BindCombat(id);
-            InitializeMoveDialogs();
             Relabel();
             ConfigureNotice();
             InitializeProgression();

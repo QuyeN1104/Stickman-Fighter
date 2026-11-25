@@ -2,118 +2,243 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace StickFighter
 {
-    public sealed class SkillBindingsPanel : MonoBehaviour
+    public sealed partial class SkillBindingsPanel : MonoBehaviour
     {
-        private sealed class Choice { public string id; public MoveDefinition move; }
-        private readonly List<Choice> choices = new List<Choice>(), filtered = new List<Choice>();
-        private readonly UnityEngine.UI.Button[] bindings = new UnityEngine.UI.Button[SkillLoadout.AttackCount], pickers = new UnityEngine.UI.Button[8];
-        private RectTransform blocker, grid, picker;
-        private readonly UnityEngine.UI.Button[] guardButtons = new UnityEngine.UI.Button[SkillLoadout.GuardCount];
-        private UnityEngine.UI.Button previous, next;
-        private TextMeshProUGUI heading, pageLabel;
-        private Func<int, string> bindingName;
-        private Func<int, string> guardName;
-        private Func<int, string, bool> save;
-        private int selected, page;
-        public bool IsOpen => blocker != null && blocker.gameObject.activeSelf;
+        private const string Preference = "stickfighter.skill-key.";
+        private static readonly Key[] Defaults = { Key.J, Key.K, Key.L, Key.LeftShift };
+        private readonly Key[] keys = (Key[])Defaults.Clone();
+        private readonly Button[] rows = new Button[8];
+        private readonly List<MoveDefinition> available = new List<MoveDefinition>();
+        private RectTransform blocker, body;
+        private const int RowTop = 111, RowStep = 49;
+        private TextMeshProUGUI title, message;
+        private Button cancel, confirm, previous, next;
+        private Func<int, string, bool> saveMove;
+        private Action keyChanged;
+        private int slot, page, capturing = -1;
+        private Key candidate;
 
-        public void Initialize(Transform parent, TMP_FontAsset font, Sprite shape,
-            Func<int, string> getBindingName, Func<int, string> getGuardName, Func<int, string, bool> saveBinding)
+        public bool IsOpen => blocker != null && blocker.gameObject.activeSelf;
+        public Key KeyFor(int skill) => keys[skill];
+        public static string Label(int skill) => skill == 3 ? "Guard" : $"Skill {skill + 1}";
+        public string KeyLabel(int skill) => FormatKey(keys[skill]);
+        private static string FormatKey(Key key) => key == Key.LeftShift ? "Left Shift"
+            : key >= Key.Digit1 && key <= Key.Digit0 ? key.ToString().Substring(5) : key.ToString();
+        public static int StorageSlot(int skill) => skill == 3 ? SkillLoadout.Count : SkillLoadout.Index(skill, SkillGesture.Tap);
+        public static string DefaultMove(int skill) => skill == 3 ? SkillLoadout.Guard : SkillLoadout.DefaultId(StorageSlot(skill));
+
+        public void Initialize(Transform parent, TMP_FontAsset font, Sprite shape, Func<int, string, bool> assign,
+            Action bindingsChanged, GuardSettings guardProfile, float targetMass)
         {
-            bindingName = getBindingName; guardName = getGuardName; save = saveBinding;
-            blocker = GameplayUi.Panel(parent, "Skill bindings overlay", 0, 0, 1600, 900, new Color(.02f, .08f, .2f, .96f));
-            blocker.anchorMin = Vector2.zero; blocker.anchorMax = Vector2.one; blocker.offsetMin = blocker.offsetMax = Vector2.zero;
-            blocker.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
-            var body = GameplayUi.Panel(blocker, "Skill bindings", 0, 0, 1480, 800, GameplayUi.Mist, shape);
-            body.anchorMin = body.anchorMax = new Vector2(.5f, .5f); body.pivot = new Vector2(.5f, .5f); body.anchoredPosition = Vector2.zero;
-            heading = GameplayUi.Text(body, "Heading", "A-C / 15 SKILLS + D / 5 HELD GUARDS", 40, 20, 1110, 60, font, 32);
-            var close = GameplayUi.Button(body, "Close", "CLOSE", 1260, 25, 180, 55, font, GameplayUi.Yellow, shape);
-            close.onClick.AddListener(Close);
-            grid = GameplayUi.Rect(body, "Bindings grid", 25, 110, 1430, 660);
-            for (int button = 0; button < SkillLoadout.AttackButtons; button++)
+            saveMove = assign;
+            keyChanged = bindingsChanged;
+            for (int i = 0; i < keys.Length; i++) keys[i] = (Key)PlayerPrefs.GetInt(Preference + i, (int)Defaults[i]);
+            for (int i = 0; i < keys.Length; i++)
             {
-                GameplayUi.Text(grid, "Button " + button, ((char)('A' + button)).ToString(), button * 355, 0, 335, 48, font, 34);
-                for (int gesture = 0; gesture < 5; gesture++)
-                {
-                    int index = button * 5 + gesture;
-                    bindings[index] = GameplayUi.Button(grid, "Binding " + index, "", button * 355, 65 + gesture * 82, 335, 70, font, Color.white, shape);
-                    bindings[index].onClick.AddListener(() => Select(index));
-                }
+                if (CanUseKey(keys[i], i, keys)) continue;
+                Array.Copy(Defaults, keys, keys.Length);
+                break;
             }
-            GameplayUi.Text(grid, "Button D Guard", "D / GUARD", 1065, 0, 335, 48, font, 34);
-            for (int i = 0; i < guardButtons.Length; i++)
-            {
-                int direction = i;
-                guardButtons[i] = GameplayUi.Button(grid, "Guard choice " + i, "", 1065, 65 + i * 82, 335, 70, font, GameplayUi.Yellow, shape);
-                guardButtons[i].onClick.AddListener(() => Select(SkillLoadout.Count + direction));
-            }
-            picker = GameplayUi.Rect(body, "Move picker", 35, 110, 1410, 650);
-            for (int i = 0; i < 8; i++)
-            {
-                int slot = i;
-                pickers[i] = GameplayUi.Button(picker, "Move " + i, "", i % 2 * 700, i / 2 * 118, 675, 100, font, Color.white, shape);
-                pickers[i].onClick.AddListener(() => Choose(page * 8 + slot));
-            }
-            previous = GameplayUi.Button(picker, "Previous", "< PREVIOUS", 0, 520, 240, 60, font, Color.white, shape);
-            next = GameplayUi.Button(picker, "Next", "NEXT >", 1160, 520, 240, 60, font, Color.white, shape);
+
+            blocker = GameplayUi.Panel(parent, "Customize modal overlay", 0, 0, 1600, 900, new Color(.02f, .08f, .2f, .78f));
+            blocker.anchorMin = Vector2.zero;
+            blocker.anchorMax = Vector2.one;
+            blocker.offsetMin = blocker.offsetMax = Vector2.zero;
+            blocker.GetComponent<Image>().raycastTarget = true;
+            body = GameplayUi.Panel(blocker, "Customize modal", 0, 0, 588, 198, GameplayUi.Mist, shape);
+            body.anchorMin = body.anchorMax = body.pivot = Vector2.one * .5f;
+            body.anchoredPosition = Vector2.zero;
+            title = GameplayUi.Text(body, "Heading", "", 24, 16, 540, 44, font, 32);
+            message = GameplayUi.Text(body, "Message", "", 24, 62, 540, 42, font, 21);
+            for (int i = 0; i < rows.Length; i++)
+                rows[i] = GameplayUi.Button(body, "Option " + i, "", 24, RowTop + i * RowStep, 540, 43, font, Color.white, shape);
+            previous = GameplayUi.Button(body, "Previous", "PREVIOUS", 24, 0, 145, 42, font, Color.white, shape);
+            next = GameplayUi.Button(body, "Next", "NEXT", 419, 0, 145, 42, font, Color.white, shape);
             previous.onClick.AddListener(() => { page--; DrawPicker(); });
             next.onClick.AddListener(() => { page++; DrawPicker(); });
-            pageLabel = GameplayUi.Text(picker, "Page", "", 380, 520, 600, 60, font, 24);
-            var back = GameplayUi.Button(picker, "Back", "BACK TO BINDINGS", 490, 600, 430, 50, font, GameplayUi.Yellow, shape);
-            back.onClick.AddListener(ShowGrid);
+            cancel = GameplayUi.Button(body, "Close", "CANCEL", 260, 0, 140, 46, font, Color.white, shape);
+            cancel.onClick.AddListener(Close);
+            confirm = GameplayUi.Button(body, "Confirm", "", 414, 0, 150, 46, font, GameplayUi.Yellow, shape);
+            InitializeMoveDetails(font, shape, guardProfile, targetMass);
+            GameplayUi.EnableMenuButtons(blocker.gameObject);
             Close();
         }
 
-        public void Open(List<MoveDefinition> library)
+        public void OpenKeyboard()
         {
-            choices.Clear();
-            foreach (string id in new[] { SkillLoadout.Punch, SkillLoadout.Kick, SkillLoadout.Guard, SkillLoadout.GuardUp, SkillLoadout.GuardRight, SkillLoadout.GuardDown, SkillLoadout.GuardLeft })
-                choices.Add(new Choice { id = id, move = SkillLoadout.Builtin(id) });
-            foreach (var move in library)
-                if (MoveValidator.Validate(move) == null) choices.Add(new Choice { id = move.id, move = move });
-            blocker.gameObject.SetActive(true); blocker.SetAsLastSibling(); ShowGrid();
+            Begin("KEYBOARD CONTROLS", "Choose Change beside the skill you want to bind.");
+            Caption(cancel, "DONE");
+            DrawKeys();
+            GameplayUi.EnsureMenuFocus(blocker.gameObject, rows[0]);
         }
-        public void Close() { if (blocker != null) blocker.gameObject.SetActive(false); }
-        private void ShowGrid()
+
+        private void DrawKeys()
         {
-            grid.gameObject.SetActive(true); picker.gameObject.SetActive(false);
-            heading.text = "A-C ATTACKS / D HELD GUARD";
+            for (int i = 0; i < keys.Length; i++)
+            {
+                int index = i;
+                Row(i, $"{Label(i)}     ·     {KeyLabel(i)}     ·     CHANGE", () =>
+                {
+                    capturing = index;
+                    candidate = Key.None;
+                    DrawKeys();
+                    Caption(rows[index], $"{Label(index)}     ·     PRESS A KEY");
+                    message.text = "Press a letter, number, or Left Shift.";
+                });
+            }
+            ActionButton("SET KEY", () =>
+            {
+                if (capturing < 0 || !CanUseKey(candidate, capturing, keys)) return;
+                keys[capturing] = candidate;
+                PlayerPrefs.SetInt(Preference + capturing, (int)candidate);
+                PlayerPrefs.Save();
+                capturing = -1;
+                candidate = Key.None;
+                message.text = "Key saved.";
+                DrawKeys();
+                keyChanged?.Invoke();
+            });
+            confirm.interactable = capturing >= 0 && candidate != Key.None;
+            Fit(keys.Length);
+        }
+
+        public void ReadKey(Keyboard keyboard)
+        {
+            if (capturing < 0 || keyboard == null) return;
+            foreach (var control in keyboard.allKeys)
+            {
+                if (!control.wasPressedThisFrame) continue;
+                Key key = control.keyCode;
+                candidate = CanUseKey(key, capturing, keys) ? key : Key.None;
+                confirm.interactable = candidate != Key.None;
+                message.text = candidate == Key.None ? "Choose an unused key. Movement, Guard and draft keys are reserved." : "Choose Set Key to confirm.";
+                Caption(rows[capturing], $"{Label(capturing)}     ·     {(candidate == Key.None ? "PRESS A KEY" : FormatKey(candidate))}");
+                break;
+            }
+        }
+
+        public static bool CanUseKey(Key key, int slot, Key[] bindings)
+        {
+            bool supported = key >= Key.A && key <= Key.Z || key >= Key.Digit1 && key <= Key.Digit0 || key == Key.LeftShift;
+            if (!supported || key == Key.A || key == Key.D || key == Key.W || key == Key.S || key == Key.I || key == Key.U)
+                return false;
             for (int i = 0; i < bindings.Length; i++)
-                bindings[i].GetComponentInChildren<TextMeshProUGUI>().text = ((SkillGesture)(i % 5)).ToString().ToUpperInvariant() + "\n" + bindingName(i);
-            for (int i = 0; i < guardButtons.Length; i++)
-                guardButtons[i].GetComponentInChildren<TextMeshProUGUI>().text = "GUARD / " + SkillLoadout.GuardLabel((SkillGesture)i) + "\n" + guardName(i);
+                if (i != slot && bindings[i] == key) return false;
+            return true;
         }
-        private void Select(int index)
+
+        public void OpenSlot(int skill, MoveDefinition current, IReadOnlyList<MoveDefinition> library)
         {
-            selected = index; page = 0; filtered.Clear();
-            foreach (var choice in choices) if (index < SkillLoadout.Count || choice.move.kind == MoveKind.Guard) filtered.Add(choice);
-            grid.gameObject.SetActive(false); picker.gameObject.SetActive(true);
-            heading.text = index >= SkillLoadout.Count ? "CHOOSE GUARD / " + SkillLoadout.GuardLabel((SkillGesture)(index - SkillLoadout.Count))
-                : "ASSIGN " + (char)('A' + index / 5) + " / " + ((SkillGesture)(index % 5)).ToString().ToUpperInvariant();
+            slot = skill;
+            if (current != null)
+            {
+                Begin(Label(skill).ToUpperInvariant(), $"Remove {current.name} from this slot? It stays in your library.");
+                ActionButton("REMOVE", () => Apply(DefaultMove(slot)));
+                Fit(0);
+                return;
+            }
+
+            Begin("EQUIP " + Label(skill).ToUpperInvariant(), "");
+            available.Clear();
+            foreach (var move in library)
+                if ((skill < 3 || move.kind == MoveKind.Guard) && MoveValidator.Validate(move) == null)
+                    available.Add(move);
+            page = 0;
             DrawPicker();
         }
+
         private void DrawPicker()
         {
-            int count = Mathf.Max(1, (filtered.Count + 7) / 8);
-            page = Mathf.Clamp(page, 0, count - 1);
-            for (int i = 0; i < pickers.Length; i++)
+            int pages = Mathf.Max(1, (available.Count + rows.Length - 1) / rows.Length);
+            page = Mathf.Clamp(page, 0, pages - 1);
+            message.text = available.Count == 0 ? "No compatible saved moves."
+                : $"Choose a saved move · Page {page + 1} of {pages}";
+            for (int i = 0; i < rows.Length; i++)
             {
-                int index = page * 8 + i; pickers[i].gameObject.SetActive(index < filtered.Count);
-                if (index < filtered.Count)
+                int index = page * rows.Length + i;
+                rows[i].gameObject.SetActive(index < available.Count);
+                if (index < available.Count)
                 {
-                    var move = filtered[index].move;
-                    pickers[i].GetComponentInChildren<TextMeshProUGUI>().text = move.name + "\n" + move.kind.ToString().ToUpperInvariant() + " / " + move.duration.ToString("0.00") + " s";
+                    var move = available[index];
+                    Row(i, $"{move.name}  ·  {move.kind}", () => Apply(move.id));
                 }
             }
-            previous.interactable = page > 0; next.interactable = page < count - 1;
-            pageLabel.text = (page + 1) + " / " + count;
+            previous.gameObject.SetActive(pages > 1);
+            next.gameObject.SetActive(pages > 1);
+            previous.interactable = page > 0;
+            next.interactable = page + 1 < pages;
+            Fit(Mathf.Min(rows.Length, available.Count - page * rows.Length), pages > 1);
         }
-        private void Choose(int index)
+
+        private float Fit(int rowCount, bool paginated = false)
         {
-            if (index >= 0 && index < filtered.Count && save(selected, filtered[index].id)) ShowGrid();
+            float footer = RowTop + rowCount * RowStep + 9;
+            if (paginated)
+            {
+                SetPosition(previous, 24, footer);
+                SetPosition(next, 419, footer);
+                footer += 52;
+            }
+            SetPosition(cancel, confirm.gameObject.activeSelf ? 260 : 424, footer);
+            SetPosition(confirm, 414, footer);
+            body.sizeDelta = new Vector2(588, footer + 66);
+            return footer;
+        }
+
+        private static void SetPosition(Button button, float x, float y)
+            => ((RectTransform)button.transform).anchoredPosition = new Vector2(x, -y);
+
+        private void Apply(string id)
+        {
+            if (saveMove(StorageSlot(slot), id)) Close();
+            else message.text = "Could not update this slot. Try again.";
+        }
+
+        private void Begin(string heading, string hint)
+        {
+            capturing = -1;
+            candidate = Key.None;
+            title.text = heading;
+            message.text = hint;
+            foreach (var row in rows) row.gameObject.SetActive(false);
+            confirm.gameObject.SetActive(false);
+            previous.gameObject.SetActive(false);
+            next.gameObject.SetActive(false);
+            moveDetails.gameObject.SetActive(false);
+            Caption(cancel, "CANCEL");
+            blocker.gameObject.SetActive(true);
+            blocker.SetAsLastSibling();
+        }
+
+        private void Row(int index, string text, Action click)
+        {
+            var row = rows[index];
+            row.gameObject.SetActive(true);
+            Caption(row, text);
+            row.onClick = new Button.ButtonClickedEvent();
+            row.onClick.AddListener(() => click());
+        }
+
+        private void ActionButton(string text, Action click)
+        {
+            confirm.gameObject.SetActive(true);
+            confirm.interactable = true;
+            Caption(confirm, text);
+            confirm.onClick = new Button.ButtonClickedEvent();
+            confirm.onClick.AddListener(() => click());
+        }
+
+        private static void Caption(Button button, string text) => button.GetComponentInChildren<TextMeshProUGUI>(true).text = text;
+
+        public void Close()
+        {
+            capturing = -1;
+            if (blocker != null) blocker.gameObject.SetActive(false);
         }
     }
 }

@@ -200,7 +200,7 @@ Require(!object.ReferenceEquals(test, draft) && JsonUtility.ToJson(test) == Json
 var draftButton = Button("Training", "Button EDIT MOVE");
 Require(draftButton.gameObject.activeInHierarchy && draftButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text.Contains(draft.name), "Draft control missing");
 var slotA = (StickFighter.MoveDefinition)Read(g, "slotA");
-Require(Button("Training", "Button A  /  JAB").GetComponentInChildren<TMPro.TextMeshProUGUI>().text == "A · " + slotA.name, "Draft replaced slot A");
+Require(Button("Training", "Button A  /  JAB").GetComponentInChildren<TMPro.TextMeshProUGUI>().text.StartsWith("Skill 1 · ") && Button("Training", "Button A  /  JAB").GetComponentInChildren<TMPro.TextMeshProUGUI>().text.EndsWith("\n" + slotA.name), "Draft replaced slot A");
 if (test.kind != StickFighter.MoveKind.Guard)
 {
     draftButton.onClick.Invoke();

@@ -8,173 +8,180 @@ namespace StickFighter
 {
     public sealed class CustomizeGearController : MonoBehaviour
     {
-        private Transform root;
-        private ShopManager shopManager;
-        private ShopSpriteLibrary spriteLibrary;
-        private Action<string> onFeedback;
-        private Action<string> onNavigate;
-        private Action onGearChanged;
+        private readonly List<ShopItemDefinition> owned = new List<ShopItemDefinition>();
+        private readonly Button[] cards = new Button[5], tabs = new Button[2], gearTabs = new Button[2];
+        private readonly Image[] icons = new Image[5];
+        private readonly TextMeshProUGUI[] captions = new TextMeshProUGUI[5];
+        private ShopManager shop;
+        private ShopSpriteLibrary sprites;
+        private MoveLibraryController library;
+        private RectTransform appearance, figure;
+        private TextMeshProUGUI count, previewName, previewState;
+        private Image baseFigure, headband, belt, leftGlove, rightGlove;
+        private Button equip, flipButton;
+        private Action<string> feedback;
+        private string category = "Skin", selectedId;
+        private bool gearShown, flipped;
 
-        private GameObject gearContainer;
-        private GameObject galleryObj;
-        private GameObject detailObj;
-        private RectTransform tabIndicator;
-        private readonly List<GameObject> moveFilterObjs = new List<GameObject>();
-
-        private string activeTab = "Moves"; // "Moves", "Skin", "Accessory"
-
-        public void Initialize(Transform libraryRoot, ShopManager shop, ShopSpriteLibrary sprites,
-            Action<string> feedbackCallback, Action<string> navigateCallback, Action gearChangedCallback)
+        public void Initialize(MoveLibraryController moveLibrary, ShopManager manager, ShopSpriteLibrary artwork, Action<string> onFeedback)
         {
-            root = libraryRoot;
-            shopManager = shop;
-            spriteLibrary = sprites;
-            onFeedback = feedbackCallback;
-            onNavigate = navigateCallback;
-            onGearChanged = gearChangedCallback;
-
-            gearContainer = root.Find("GearTabContainer")?.gameObject;
-            galleryObj = root.Find("Gallery")?.gameObject;
-            tabIndicator = root.Find("CustomizeTabIndicator")?.GetComponent<RectTransform>();
-
-            foreach (Transform child in root)
+            library = moveLibrary;
+            shop = manager;
+            sprites = artwork;
+            feedback = onFeedback;
+            var root = library.Workspace;
+            tabs[0] = ButtonAt(root, "Moves & loadout", "MOVES & LOADOUT", 0, 0, 285, 60, () => Show(false));
+            tabs[1] = ButtonAt(root, "Appearance", "APPEARANCE", 299, 0, 235, 60, () => Show(true));
+            appearance = GameplayUi.Rect(root, "Appearance content", 0, 82, 1472, 666);
+            var collection = Panel(appearance, "Owned gear", 0, 0, 854, 666, Color.white);
+            var preview = Panel(appearance, "Fighter preview", 874, 0, 598, 666, Color.white);
+            Text(collection, "Gear title", "OWNED GEAR", 24, 20, 430, 52, 33);
+            count = Text(collection, "Owned count", "", 630, 20, 200, 52, 23);
+            count.alignment = TextAlignmentOptions.MidlineRight;
+            gearTabs[0] = ButtonAt(collection, "Skins", "SKINS", 24, 90, 152, 52, () => SelectCategory("Skin"));
+            gearTabs[1] = ButtonAt(collection, "Accessories", "ACCESSORIES", 190, 90, 204, 52, () => SelectCategory("Accessory"));
+            for (int i = 0; i < cards.Length; i++)
             {
-                if (child.name.EndsWith("Details", StringComparison.Ordinal) && child.gameObject.activeSelf)
+                int index = i;
+                cards[i] = ButtonAt(collection, "Owned item " + i, "", 24 + i % 2 * 408, 164 + i / 2 * 155, 394, 139, () =>
                 {
-                    detailObj = child.gameObject;
-                    break;
-                }
+                    if (index >= owned.Count) return;
+                    selectedId = owned[index].id;
+                    Refresh();
+                    feedback?.Invoke("select");
+                });
+                icons[i] = MakeImage(cards[i].transform, "Icon", 12, 16, 90, 107);
+                captions[i] = Text(cards[i].transform, "Gear label", "", 112, 16, 260, 107, 24);
+                captions[i].textWrappingMode = TextWrappingModes.Normal;
             }
-
-            foreach (string name in new[] { "Button ALL", "Button PUNCHES", "Button KICKS", "Button GUARD", "AllSelected", "PunchesSelected", "KicksSelected", "Button + CREATE" })
+            Text(preview, "Preview heading", "FIGHTER PREVIEW", 24, 20, 360, 52, 33);
+            flipButton = ButtonAt(preview, "Flip fighter", "FACE LEFT", 418, 22, 156, 52, () =>
             {
-                var found = root.Find(name);
-                if (found != null) moveFilterObjs.Add(found.gameObject);
-            }
-
-            var btnMoves = root.Find("Button TAB_MOVES")?.GetComponent<Button>();
-            var btnSkins = root.Find("Button TAB_SKINS")?.GetComponent<Button>();
-            var btnAcc = root.Find("Button TAB_ACCESSORIES")?.GetComponent<Button>();
-
-            if (btnMoves != null) btnMoves.onClick.AddListener(() => SelectTab("Moves", 920f, 190f));
-            if (btnSkins != null) btnSkins.onClick.AddListener(() => SelectTab("Skin", 1124f, 190f));
-            if (btnAcc != null) btnAcc.onClick.AddListener(() => SelectTab("Accessory", 1328f, 208f));
-
-            SelectTab("Moves", 920f, 190f, silent: true);
+                flipped = !flipped;
+                DrawPreview();
+            });
+            var stage = Panel(preview, "Fitting stage", 24, 90, 550, 430, GameplayUi.Mist);
+            figure = GameplayUi.Rect(stage, "Fighter artwork", 0, 0, 390, 390);
+            figure.anchorMin = figure.anchorMax = figure.pivot = Vector2.one * .5f;
+            figure.anchoredPosition = Vector2.zero;
+            baseFigure = MakeImage(figure, "Skin sprite", 0, 0, 390, 390);
+            headband = Accessory("Headband", .485f, .14f, 113, sprites?.GetWornAccessorySprite("acc_headband"));
+            belt = Accessory("Belt", .45f, .53f, 78, sprites?.GetWornAccessorySprite("acc_belt"));
+            var glove = Resources.Load<Sprite>("CustomizeGlove");
+            leftGlove = Accessory("Left glove", .47f, .37f, 44, glove);
+            leftGlove.rectTransform.localRotation = Quaternion.Euler(0, 0, -24);
+            rightGlove = Accessory("Right glove", .76f, .32f, 44, glove);
+            previewName = Text(preview, "Preview name", "", 24, 530, 350, 37, 29);
+            previewState = Text(preview, "Preview state", "", 24, 575, 350, 42, 21);
+            equip = ButtonAt(preview, "Equip", "EQUIP", 404, 550, 170, 58, EquipSelected);
+            Show(false);
         }
 
         public void Refresh()
         {
-            if (activeTab == "Moves") return;
-            RefreshGearCards();
+            if (!gearShown) return;
+            owned.Clear();
+            foreach (var item in shop.GetCatalog())
+                if (item.category == category && shop.IsOwned(item.id)) owned.Add(item);
+            if (!owned.Exists(item => item.id == selectedId))
+                selectedId = owned.Count > 0 ? owned[0].id : null;
+            count.text = $"{owned.Count} OWNED";
+            for (int i = 0; i < cards.Length; i++)
+            {
+                cards[i].gameObject.SetActive(i < owned.Count);
+                if (i >= owned.Count) continue;
+                var item = owned[i];
+                cards[i].GetComponent<Image>().color = item.id == selectedId ? GameplayUi.Yellow : GameplayUi.Mist;
+                icons[i].sprite = sprites?.GetSprite(item.id);
+                icons[i].enabled = icons[i].sprite != null;
+                string state = IsEquipped(item.id) ? "EQUIPPED" : item.typeTag;
+                captions[i].text = item.name + "\n" + state;
+            }
+            DrawPreview();
         }
 
-        private void SelectTab(string tab, float indX, float indW, bool silent = false)
+        public void ShowMoves() => Show(false);
+
+        private void Show(bool appearanceSelected)
         {
-            activeTab = tab;
-            if (!silent) onFeedback?.Invoke("select");
-
-            if (tabIndicator != null)
-            {
-                tabIndicator.anchoredPosition = new Vector2(indX, -178f);
-                tabIndicator.sizeDelta = new Vector2(indW, 5f);
-            }
-
-            bool showMoves = tab == "Moves";
-            if (galleryObj != null) galleryObj.SetActive(showMoves);
-            if (detailObj != null) detailObj.SetActive(showMoves);
-            if (gearContainer != null) gearContainer.SetActive(!showMoves);
-
-            foreach (var obj in moveFilterObjs)
-            {
-                if (obj != null) obj.SetActive(showMoves);
-            }
-
-            if (!showMoves) RefreshGearCards();
+            gearShown = appearanceSelected;
+            library.SetVisible(!gearShown);
+            appearance.gameObject.SetActive(gearShown);
+            Tint(tabs[0], !gearShown);
+            Tint(tabs[1], gearShown);
+            if (gearShown) SelectCategory(category);
         }
 
-        private void RefreshGearCards()
+        private void SelectCategory(string value)
         {
-            if (gearContainer == null || shopManager == null) return;
+            category = value;
+            selectedId = category == "Skin" ? shop.EquippedSkinId : shop.EquippedAccessoryId;
+            Tint(gearTabs[0], value == "Skin");
+            Tint(gearTabs[1], value == "Accessory");
+            Refresh();
+        }
 
-            var items = new List<ShopItemDefinition>();
-            foreach (var item in shopManager.GetCatalog())
-            {
-                if (item.category == activeTab) items.Add(item);
-            }
+        private void EquipSelected()
+        {
+            if (string.IsNullOrEmpty(selectedId) || !shop.IsOwned(selectedId)) return;
+            shop.Equip(selectedId);
+            feedback?.Invoke("equip");
+        }
 
-            for (int i = 0; i < 5; i++)
-            {
-                var cardOutline = gearContainer.transform.Find("GearCard_" + i);
-                if (cardOutline == null) continue;
+        private void DrawPreview()
+        {
+            var item = owned.Find(entry => entry.id == selectedId);
+            string skin = category == "Skin" && item != null ? item.id : shop.EquippedSkinId;
+            string accessory = category == "Accessory" && item != null ? item.id : shop.EquippedAccessoryId;
+            baseFigure.sprite = sprites?.GetSprite(skin);
+            baseFigure.enabled = baseFigure.sprite != null;
+            headband.enabled = accessory == "acc_headband" && headband.sprite != null;
+            belt.enabled = accessory == "acc_belt" && belt.sprite != null;
+            leftGlove.enabled = rightGlove.enabled = accessory == "acc_gloves" && leftGlove.sprite != null;
+            figure.localScale = new Vector3(flipped ? -1 : 1, 1, 1);
+            flipButton.GetComponentInChildren<TextMeshProUGUI>().text = flipped ? "FACE RIGHT" : "FACE LEFT";
+            bool equipped = item != null && IsEquipped(item.id);
+            previewName.text = item?.name ?? (category == "Skin" ? "NO OWNED SKINS" : "NO OWNED ACCESSORIES");
+            previewState.text = item == null ? "" : equipped ? "EQUIPPED" : "PREVIEW";
+            equip.gameObject.SetActive(item != null && !equipped);
+        }
 
-                if (i >= items.Count)
-                {
-                    cardOutline.gameObject.SetActive(false);
-                    continue;
-                }
+        private bool IsEquipped(string id) => shop.EquippedSkinId == id || shop.EquippedAccessoryId == id;
+        private static void Tint(Button button, bool selected) => button.GetComponent<Image>().color = selected ? GameplayUi.Yellow : Color.white;
 
-                cardOutline.gameObject.SetActive(true);
-                var item = items[i];
-                bool isOwned = shopManager.IsOwned(item.id);
-                bool isEquipped = shopManager.EquippedSkinId == item.id || shopManager.EquippedAccessoryId == item.id;
+        private Image Accessory(string name, float x, float y, float size, Sprite sprite)
+        {
+            var image = MakeImage(figure, name, 0, 0, size, size);
+            var rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(x, 1 - y);
+            rect.pivot = Vector2.one * .5f;
+            rect.anchoredPosition = Vector2.zero;
+            image.sprite = sprite;
+            return image;
+        }
 
-                var outlineImg = cardOutline.GetComponent<Image>();
-                if (outlineImg != null)
-                    outlineImg.color = isEquipped ? new Color(1f, .91f, .23f) : Color.white;
+        private RectTransform Panel(Transform parent, string name, float x, float y, float width, float height, Color color)
+            => GameplayUi.Panel(parent, name, x, y, width, height, color, library.Shape);
 
-                var inner = cardOutline.Find("CardInner");
-                if (inner == null) continue;
+        private TextMeshProUGUI Text(Transform parent, string name, string value, float x, float y, float w, float h, float size)
+        {
+            var label = GameplayUi.Text(parent, name, value, x, y, w, h, library.Font, size);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            return label;
+        }
 
-                var nameTxt = inner.Find("GearName")?.GetComponent<TextMeshProUGUI>();
-                if (nameTxt != null) nameTxt.text = item.name;
+        private Button ButtonAt(Transform parent, string name, string value, float x, float y, float w, float h, Action click)
+        {
+            var button = GameplayUi.Button(parent, name, value, x, y, w, h, library.Font, GameplayUi.Mist, library.Shape);
+            button.onClick.AddListener(() => click());
+            return button;
+        }
 
-                var tagTxt = inner.Find("GearTag")?.GetComponent<TextMeshProUGUI>();
-                if (tagTxt != null) tagTxt.text = item.typeTag;
-
-                var swatchImg = inner.Find("Swatch/SwatchImage")?.GetComponent<Image>();
-                if (swatchImg != null && spriteLibrary != null)
-                {
-                    var sp = spriteLibrary.GetSprite(item.id);
-                    if (sp != null) swatchImg.sprite = sp;
-                }
-
-                var btn = inner.Find("GearActionBtn")?.GetComponent<Button>();
-                var btnImg = inner.Find("GearActionBtn")?.GetComponent<Image>();
-                var btnTxt = btn != null ? btn.GetComponentInChildren<TextMeshProUGUI>() : null;
-
-                if (btn != null && btnTxt != null)
-                {
-                    btn.onClick.RemoveAllListeners();
-                    string itemId = item.id;
-                    if (isEquipped)
-                    {
-                        btnTxt.text = "EQUIPPED";
-                        if (btnImg != null) btnImg.color = new Color(.024f, .114f, .286f);
-                        btnTxt.color = Color.white;
-                    }
-                    else if (isOwned)
-                    {
-                        btnTxt.text = "EQUIP";
-                        if (btnImg != null) btnImg.color = new Color(1f, .91f, .23f);
-                        btnTxt.color = new Color(.024f, .114f, .286f);
-                        btn.onClick.AddListener(() =>
-                        {
-                            shopManager.Equip(itemId);
-                            onFeedback?.Invoke("select");
-                            onGearChanged?.Invoke();
-                            RefreshGearCards();
-                        });
-                    }
-                    else
-                    {
-                        btnTxt.text = "IN SHOP";
-                        if (btnImg != null) btnImg.color = new Color(.918f, .984f, .988f);
-                        btnTxt.color = new Color(.212f, .345f, .447f);
-                        btn.onClick.AddListener(() => onNavigate?.Invoke("Shop"));
-                    }
-                }
-            }
+        private static Image MakeImage(Transform parent, string name, float x, float y, float w, float h)
+        {
+            var image = GameplayUi.Panel(parent, name, x, y, w, h, Color.white).GetComponent<Image>();
+            image.preserveAspect = true;
+            return image;
         }
     }
 }
