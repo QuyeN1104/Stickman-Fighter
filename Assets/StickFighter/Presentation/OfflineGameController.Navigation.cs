@@ -139,8 +139,11 @@ namespace StickFighter
                 }
                 if (matchActive)
                 {
-                    string next = training ? testMove != null ? "SimpleEditor" : "Home" : "FightModes";
-                    StopMatch(); Show(next); return;
+                    string next = IsDraftTraining ? "SimpleEditor" : training ? "Home" : "FightModes";
+                    StopMatch();
+                    testMove = null;
+                    Show(next);
+                    return;
                 }
                 Show(history.Count > 0 ? history.Pop() : "Home"); return;
             }

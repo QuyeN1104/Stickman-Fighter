@@ -36,7 +36,7 @@ namespace StickFighter
             Show(practice ? "Training" : "Battle");
             RefreshHealth();
             RefreshCombatLabels();
-            Notify(practice ? "Training — A uses " + (testMove ?? slotA).name : "Fight!");
+            Notify(practice ? "Training" : "Fight!");
         }
 
         private PrototypeFighter CreateFighter(string label, Vector2 position, int facing, Color color)
@@ -175,7 +175,11 @@ namespace StickFighter
 
         private void RefreshCombatLabels()
         {
-            foreach (var controls in combatControls) controls.Refresh();
+            foreach (var controls in combatControls)
+            {
+                controls.Refresh();
+                controls.SetTrainingDraft(IsDraftTraining ? testMove.name : null);
+            }
         }
     }
 }

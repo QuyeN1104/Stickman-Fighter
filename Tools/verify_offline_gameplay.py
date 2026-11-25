@@ -197,14 +197,32 @@ return true;
 Call(g, "TestDraft");
 var draft = e.Snapshot(); var test = (StickFighter.MoveDefinition)Read(g, "testMove");
 Require(!object.ReferenceEquals(test, draft) && JsonUtility.ToJson(test) == JsonUtility.ToJson(draft), "Test snapshot differs");
-g.Navigate("Back"); Require((string)Read(g, "current") == "SimpleEditor" && e.IsDirty, "Test lost draft or return route");
+var draftButton = Button("Training", "Button EDIT MOVE");
+Require(draftButton.gameObject.activeInHierarchy && draftButton.GetComponentInChildren<TMPro.TextMeshProUGUI>().text.Contains(draft.name), "Draft control missing");
+var slotA = (StickFighter.MoveDefinition)Read(g, "slotA");
+Require(Button("Training", "Button A  /  JAB").GetComponentInChildren<TMPro.TextMeshProUGUI>().text == "A · " + slotA.name, "Draft replaced slot A");
+if (test.kind != StickFighter.MoveKind.Guard)
+{
+    draftButton.onClick.Invoke();
+    var fighter = Read(g, "player");
+    var played = (StickFighter.MoveDefinition)(Read(fighter, "attack") ?? Read(fighter, "pending"));
+    Require(played != null && JsonUtility.ToJson(played) == JsonUtility.ToJson(test), "Draft button did not execute the draft");
+}
+Button("Training", "Button HOME").onClick.Invoke();
+Require((string)Read(g, "current") == "SimpleEditor" && e.IsDirty && JsonUtility.ToJson(e.Snapshot()) == JsonUtility.ToJson(draft), "Test lost draft or return route");
+g.Navigate("Training");
+Require(!draftButton.gameObject.activeSelf && Read(g, "testMove") == null, "Normal Training exposed a draft");
+Button("Training", "Button HOME").onClick.Invoke();
+Require((string)Read(g, "current") == "Home", "Normal Training opened the editor");
+g.Navigate("SimpleEditor");
 g.Navigate("Back"); Require((string)Read(g, "current") == "UnsavedDialog", "Missing unsaved prompt");
 Button("UnsavedDialog", "Button KEEP EDITING").onClick.Invoke();
 Call(g, "OpenSave");
-views["SaveDialog"].GetComponentInChildren<TMPro.TMP_InputField>(true).text = "Smoke <Punch>";
-Button("SaveDialog", "Button PREVIEW SAVE").onClick.Invoke();
+var save = views["SimpleEditor"].transform.parent.Find("Save move overlay");
+save.GetComponentInChildren<TMPro.TMP_InputField>().text = "Smoke <Punch>";
+save.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "Confirm save").onClick.Invoke();
 Require((string)Read(g, "current") == "Library" && !e.IsDirty, "Save did not open library");
-var saved = e.Snapshot(); Call(g, "Equip", saved, 0); Call(g, "ReloadLibrary");
+var saved = e.Snapshot(); Require((bool)Call(g, "SaveBinding", 0, saved.id), "Assigning the saved move failed"); Call(g, "ReloadLibrary");
 Require(((StickFighter.MoveDefinition)Read(g, "slotA")).id == saved.id, "Equip/reload lost binding");
 return saved.name;
 ''')

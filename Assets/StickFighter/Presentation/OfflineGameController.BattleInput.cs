@@ -21,11 +21,16 @@ namespace StickFighter
             Bind(id, "Button JUMP", () => { });
             var controls = root.gameObject.AddComponent<CombatControls>();
             controls.Initialize(root, Attack, OnTouchGuard,
-                (button, gesture) => button == 0 && gesture == SkillGesture.Tap && testMove != null
-                    ? testMove.name : gestureMoves[SkillLoadout.Index(button, gesture)].name,
+                (button, gesture) => gestureMoves[SkillLoadout.Index(button, gesture)].name,
                 gesture => guardLoadouts[(int)gesture].name);
             combatControls.Add(controls);
-            if (id == "Training") Bind(id, "Button RESET", ResetMatch);
+            if (id == "Training")
+            {
+                Bind(id, "Button RESET", ResetMatch);
+                var backIcon = Find(views["Battle"].transform, "BackIcon")?.GetComponent<UnityEngine.UI.Image>();
+                controls.BindTrainingDraft(PlayDraftMove, backIcon != null ? backIcon.sprite : null);
+                Bind(id, "Button HOME", () => Navigate(IsDraftTraining ? "Back" : "Home"));
+            }
             else
             {
                 var previewRes = Find(root, "Button PREVIEW RESULT");
@@ -34,6 +39,7 @@ namespace StickFighter
         }
 
         private bool CanPlay => matchActive && !paused && !ended && !knockoutPending && player != null;
+        private bool IsDraftTraining => matchActive && training && testMove != null;
 
         private void OnTouchGuard(bool held, SkillGesture direction)
         {
@@ -50,12 +56,19 @@ namespace StickFighter
         private void Attack(int slot, SkillGesture gesture)
         {
             if (!CanPlay || slot < 0 || slot >= SkillLoadout.AttackButtons) return;
-            player.Move((rightHeld ? 1 : 0) - (leftHeld ? 1 : 0));
             int index = SkillLoadout.Index(slot, gesture);
-            bool testingMove = index == 0 && testMove != null;
-            var move = testingMove ? testMove : gestureMoves[index];
-            bool accepted = testingMove || !SkillLoadout.IsBuiltin(bindingIds[index])
-                ? player.AttackAuthored(move) : player.Attack(move);
+            PlayMove(gestureMoves[index], !SkillLoadout.IsBuiltin(bindingIds[index]));
+        }
+
+        private void PlayDraftMove()
+        {
+            if (CanPlay && IsDraftTraining) PlayMove(testMove, true);
+        }
+
+        private void PlayMove(MoveDefinition move, bool authored)
+        {
+            player.Move((rightHeld ? 1 : 0) - (leftHeld ? 1 : 0));
+            bool accepted = authored ? player.AttackAuthored(move) : player.Attack(move);
             if (!accepted && move.kind == MoveKind.Guard) Notify("Not enough stamina or fighter is recovering.");
         }
 
@@ -79,6 +92,7 @@ namespace StickFighter
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
+                if (IsDraftTraining && current == "Training") { Navigate("Back"); return; }
                 if (matchActive && !paused && !ended) Pause(); else Navigate("Back");
             }
             if (knockoutPending && matchActive && !ended)
@@ -97,6 +111,7 @@ namespace StickFighter
                 if (keyboard.jKey.wasPressedThisFrame) Attack(0, SkillGesture.Tap);
                 if (keyboard.kKey.wasPressedThisFrame) Attack(1, SkillGesture.Tap);
                 if (keyboard.lKey.wasPressedThisFrame) Attack(2, SkillGesture.Tap);
+                if (keyboard.uKey.wasPressedThisFrame) PlayDraftMove();
                 bool heldGuard = keyboard.leftShiftKey.isPressed || keyboard.iKey.isPressed;
                 if (heldGuard != keyboardGuardHeld) { keyboardGuardHeld = heldGuard; ApplyGuardInput(); }
             }

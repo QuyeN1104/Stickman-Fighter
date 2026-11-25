@@ -16,6 +16,10 @@ namespace StickFighter
         private TextMeshProUGUI guardText, popupTitle, roundClock, speedLabel, knockoutText;
         private GuardGestureControl guardInput;
         private UnityEngine.UI.Button guardButton;
+        private UnityEngine.UI.Button draftButton;
+        private TextMeshProUGUI draftLabel;
+        private UnityEngine.UI.Image trainingExitIcon;
+        private Sprite trainingHomeSprite, trainingBackSprite;
         private const float BarWidth = 440f;
         private static readonly Color ControlPlate = new Color(.024f, .114f, .286f, .86f);
         private static readonly Color GuardPlate = new Color(1f, .84f, .19f, .91f);
@@ -75,15 +79,6 @@ namespace StickFighter
                 var button = OfflineGameController.Find(root, "Button " + movement[i]).GetComponent<UnityEngine.UI.Button>();
                 PlaceControl(button, new Vector2(24 + 108 * i, 24), new Vector2(i == 2 ? 114 : 96, 74), false, ControlPlate);
             }
-            var edit = OfflineGameController.Find(root, "Button EDIT MOVE");
-            if (edit != null)
-            {
-                var button = edit.GetComponent<UnityEngine.UI.Button>();
-                PlaceControl(button, new Vector2(-78, 24), new Vector2(156, 58), false, ControlPlate);
-                var rect = (RectTransform)edit;
-                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
-            }
-
             guardButton = GameplayUi.Button(root, "Button GUARD", "D · GUARD", 0, 0, 132, 74, font, GuardPlate, shape);
             PlaceControl(guardButton, new Vector2(-24, 24), new Vector2(132, 74), true, GuardPlate);
             guardInput = guardButton.gameObject.AddComponent<GuardGestureControl>();
@@ -130,6 +125,35 @@ namespace StickFighter
             knockoutText.color = GameplayUi.Yellow;
             knockoutPanel.gameObject.SetActive(false);
             Refresh();
+        }
+
+        public void BindTrainingDraft(Action playDraft, Sprite backSprite)
+        {
+            var template = OfflineGameController.Find(transform, "Button EDIT MOVE");
+            draftButton = template.GetComponent<UnityEngine.UI.Button>();
+            draftButton.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
+            draftButton.onClick.AddListener(() => playDraft());
+            PlaceControl(draftButton, new Vector2(-112, 24), new Vector2(224, 74), false, new Color(.66f, .95f, .92f));
+            var rect = (RectTransform)template;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
+            draftLabel = draftButton.GetComponentInChildren<TextMeshProUGUI>();
+            draftLabel.color = GameplayUi.Navy;
+            draftLabel.textWrappingMode = TextWrappingModes.Normal;
+            draftLabel.fontSizeMax = 22;
+            trainingExitIcon = OfflineGameController.Find(transform, "HomeIcon")?.GetComponent<UnityEngine.UI.Image>();
+            if (trainingExitIcon != null) trainingHomeSprite = trainingExitIcon.sprite;
+            trainingBackSprite = backSprite;
+            SetTrainingDraft(null);
+        }
+
+        public void SetTrainingDraft(string moveName)
+        {
+            if (draftButton == null) return;
+            bool testing = !string.IsNullOrEmpty(moveName);
+            draftButton.gameObject.SetActive(testing);
+            if (testing) draftLabel.text = "U · TEST DRAFT\n" + moveName;
+            if (trainingExitIcon != null)
+                trainingExitIcon.sprite = testing && trainingBackSprite != null ? trainingBackSprite : trainingHomeSprite;
         }
 
         private static void HidePreviewChrome(Transform root)
@@ -241,6 +265,7 @@ namespace StickFighter
                 buttons[i].GetComponent<SkillGestureControl>().enabled = canFight;
             }
             guardButton.interactable = canFight; guardInput.enabled = canFight;
+            if (draftButton != null) draftButton.interactable = canFight;
             if (!canFight) guardPopup.gameObject.SetActive(false);
         }
         public void Release()
