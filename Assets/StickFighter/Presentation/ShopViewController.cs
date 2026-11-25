@@ -81,9 +81,12 @@ namespace StickFighter
         private void SwitchCategory(string category, float indicatorX, RectTransform indicator)
         {
             activeCategory = category;
+            var filtered = GetFilteredItems();
+            if (filtered.Count > 0 && FindItem(currentSelectedId)?.category != category)
+                currentSelectedId = filtered[0].id;
             onFeedback?.Invoke("select");
             if (indicator != null) indicator.anchoredPosition = new Vector2(indicatorX, -56f);
-            RefreshCatalogCards();
+            Refresh();
         }
 
         public void Refresh()
@@ -99,8 +102,6 @@ namespace StickFighter
         {
             var catalog = root.Find("CatalogArea");
             if (catalog == null || shopManager == null) return;
-            var items = shopManager.GetCatalog();
-
             for (int i = 0; i < 6; i++)
             {
                 var cardOutline = catalog.Find("ItemCardOutline_" + i);
@@ -110,11 +111,17 @@ namespace StickFighter
                 if (clickBtn == null && cardInner != null)
                 {
                     clickBtn = cardInner.gameObject.AddComponent<Button>();
-                    clickBtn.transition = Selectable.Transition.None;
                 }
                 int index = i;
                 if (clickBtn != null)
                 {
+                    var hitArea = cardInner.GetComponent<Image>();
+                    if (hitArea != null) hitArea.raycastTarget = true;
+                    clickBtn.targetGraphic = hitArea;
+                    foreach (var badge in cardInner.GetComponentsInChildren<Button>(true))
+                    {
+                        if (badge != clickBtn) badge.enabled = false;
+                    }
                     clickBtn.onClick.RemoveAllListeners();
                     clickBtn.onClick.AddListener(() =>
                     {
@@ -316,6 +323,10 @@ namespace StickFighter
                 }
             }
             Refresh();
+            var catalog = root.Find("CatalogArea");
+            var index = GetFilteredItems().FindIndex(candidate => candidate.id == currentSelectedId);
+            var selectedCard = index >= 0 ? catalog?.Find($"ItemCardOutline_{index}/CardInner")?.GetComponent<Button>() : null;
+            GameplayUi.EnsureMenuFocus(root.gameObject, selectedCard);
         }
 
         private ShopItemDefinition FindItem(string id)

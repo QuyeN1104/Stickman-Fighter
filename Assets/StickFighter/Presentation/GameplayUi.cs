@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace StickFighter
 {
@@ -42,6 +44,48 @@ namespace StickFighter
             Text(root, "Label", value, 8, 0, w - 16, h, font).color = color == Navy ? Color.white : Navy;
             return button;
         }
+
+        internal static void EnableMenuButtons(GameObject root)
+        {
+            foreach (var button in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+            {
+                if (!button.enabled) continue;
+                var navigation = button.navigation;
+                navigation.mode = Navigation.Mode.Automatic;
+                button.navigation = navigation;
+                if (button.targetGraphic == null) continue;
+                button.transition = Selectable.Transition.ColorTint;
+                var colors = button.colors;
+                colors.highlightedColor = new Color32(239, 251, 255, 255);
+                colors.selectedColor = new Color32(148, 224, 255, 255);
+                colors.pressedColor = new Color32(150, 185, 205, 255);
+                colors.fadeDuration = .06f;
+                button.colors = colors;
+            }
+        }
+
+        internal static void EnsureMenuFocus(GameObject root, UnityEngine.UI.Button preferred = null)
+        {
+            var events = EventSystem.current;
+            if (events == null || !root.activeInHierarchy) return;
+            var current = events.currentSelectedGameObject;
+            if (current != null && current.transform.IsChildOf(root.transform)
+                && CanFocus(current.GetComponent<UnityEngine.UI.Button>())) return;
+            if (!CanFocus(preferred))
+            {
+                foreach (var button in root.GetComponentsInChildren<UnityEngine.UI.Button>())
+                {
+                    if (!CanFocus(button)) continue;
+                    preferred = button;
+                    break;
+                }
+            }
+            events.SetSelectedGameObject(CanFocus(preferred) ? preferred.gameObject : null);
+        }
+
+        private static bool CanFocus(UnityEngine.UI.Button button) => button != null && button.IsActive()
+            && button.IsInteractable() && button.navigation.mode != Navigation.Mode.None;
+
         internal static void Bottom(RectTransform rect, Vector2 offset, Vector2 size, bool right = true)
         {
             rect.anchorMin = rect.anchorMax = new Vector2(right ? 1 : .5f, 0);

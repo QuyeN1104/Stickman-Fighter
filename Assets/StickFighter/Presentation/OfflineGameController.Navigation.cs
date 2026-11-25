@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace StickFighter
@@ -158,12 +159,24 @@ namespace StickFighter
         private void Show(string id)
         {
             if (!views.ContainsKey(id)) return;
+            var events = EventSystem.current;
+            if (id != current && events != null && (current == "Home" || current == "Shop" || current == "Achievements"))
+                events.SetSelectedGameObject(null);
             bool overlay = IsOverlay(id);
             if (!overlay) background = id;
             current = id;
             foreach (var pair in views) pair.Value.SetActive(pair.Key == id || overlay && pair.Key == background);
             views[id].transform.SetAsLastSibling();
             notice.transform.parent.SetAsLastSibling();
+            string firstButton = id == "Home" ? "Button SHOP"
+                : id == "Shop" ? "Button SKINS"
+                : id == "Achievements" ? "Button ACHIEVEMENTS" : null;
+            if (firstButton != null)
+            {
+                var root = views[id];
+                GameplayUi.EnableMenuButtons(root);
+                GameplayUi.EnsureMenuFocus(root, Find(root.transform, firstButton)?.GetComponent<Button>());
+            }
         }
 
         private static bool IsOverlay(string id) => id == "Pause" || id == "Results" || id == "Defeat"

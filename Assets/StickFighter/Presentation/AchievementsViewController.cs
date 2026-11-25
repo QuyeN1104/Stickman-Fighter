@@ -190,6 +190,7 @@ namespace StickFighter
                             {
                                 onFeedback?.Invoke("reward");
                                 Refresh();
+                                GameplayUi.EnsureMenuFocus(root.gameObject, root.Find("Button ACHIEVEMENTS")?.GetComponent<Button>());
                             }
                         });
                     }

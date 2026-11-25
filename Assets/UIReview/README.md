@@ -14,6 +14,14 @@ The Canvas is Screen Space Overlay, with a 1600×900 reference and Expand scalin
 
 Gameplay behavior, controls and save/feedback limitations are documented in the [operating guide](../StickFighter/README.md). Advanced editing, local 1v1 and online remain deferred.
 
+## Windows menu buttons
+
+Home, Shop, and Achievements support arrow-key focus through the existing Unity Input System UI actions. Press **Enter** to activate the focused button or **Esc** to go back. The focused button has a blue tint, and hover and press states have their own tints. Focus starts on **Shop** from Home, **Skins** in the Shop, and **Achievements** on the records screen.
+
+In the existing Shop catalog, clicking any part of a card, including its price badge, selects the item for the fitting booth. Select **Skins**, **Accessories**, or **Move Packs** to filter the catalog and update the booth to an item in that category. The Buy or Equip action stays in the booth. When equipping disables that action, focus returns to the selected card. When claiming a reward hides its button, focus returns to the Achievements tab.
+
+Standalone C# compilation and static scene and prefab binding checks passed. For a Windows Play Mode smoke check, use the arrow keys and Enter to open the Shop, switch categories, select a card, and verify that the booth and its action describe the same item. Click both the card image and its price badge to check mouse input. Then check focus after equipping an item or claiming a reward. This interactive check is pending.
+
 ## Authoring
 
 - **Tools > Stick Fighter > Offline > Connect gameplay to existing UI scene** updates integration in place, preserving the existing screen hierarchy and overrides.
