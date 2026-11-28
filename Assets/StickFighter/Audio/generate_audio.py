@@ -11,7 +11,7 @@ import sys
 import wave
 
 RATE = 22050
-OUT = Path(__file__).parent / "Resources" / "StickFighterAudio"
+OUT = Path(__file__).resolve().parents[3] / "output" / "generated-stickfighter-audio"
 
 
 def tone(buffer, start, length, frequency, gain, end_frequency=None):

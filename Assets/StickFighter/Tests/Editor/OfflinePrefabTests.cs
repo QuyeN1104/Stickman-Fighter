@@ -23,6 +23,19 @@ namespace StickFighter.Tests
             Assert.That(fields.FindProperty("jumpSpeed").floatValue, Is.EqualTo(11f));
         }
 
+        [TestCase("block", .15f, .35f)]
+        [TestCase("ko", .40f, .70f)]
+        [TestCase("hit", .15f, .25f)]
+        [TestCase("strongpunch", .25f, .40f)]
+        [TestCase("stronghit", .25f, .40f)]
+        public void CombatCue_LoadsAsASeparateClip(string name, float minLength, float maxLength)
+        {
+            var clip = Resources.Load<AudioClip>("StickFighterAudio/" + name);
+            Assert.That(clip, Is.Not.Null);
+            Assert.That(clip, Is.Not.SameAs(Resources.Load<AudioClip>("StickFighterAudio/swing")));
+            Assert.That(clip.length, Is.InRange(minLength, maxLength));
+        }
+
         [Test]
         public void ExistingUiScene_OwnsOneOverlayCanvasAndOpaqueViewport()
         {

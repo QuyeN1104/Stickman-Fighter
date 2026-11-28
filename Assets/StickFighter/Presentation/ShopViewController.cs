@@ -314,7 +314,7 @@ namespace StickFighter
             {
                 if (shopManager.TryPurchase(item.id, wallet))
                 {
-                    onFeedback?.Invoke("reward");
+                    onFeedback?.Invoke("equip");
                     if (item.category == "MovePack") MovePackPurchased?.Invoke(item.id);
                 }
                 else

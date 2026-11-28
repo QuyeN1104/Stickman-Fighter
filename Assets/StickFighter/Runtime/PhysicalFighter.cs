@@ -268,7 +268,7 @@ namespace StickFighter
             victim.Health = Mathf.Max(0, victim.Health - profile.Damage);
             victim.Damaged?.Invoke(victim);
             victim.pelvis.AddForce(new Vector2(facing, .2f) * profile.MaxImpulse, ForceMode2D.Impulse);
-            Feedback?.Invoke(victim.IsTrainingDummy ? "dummy" : kind == MoveKind.Kick ? "stronghit" : "hit", point);
+            Feedback?.Invoke(kind == MoveKind.Kick ? "stronghit" : victim.IsTrainingDummy ? "dummy" : "hit", point);
             if (!victim.IsTrainingDummy) victim.Feedback?.Invoke("hurt", point);
             if (!victim.Alive)
             {

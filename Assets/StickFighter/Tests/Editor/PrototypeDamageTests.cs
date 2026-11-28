@@ -64,6 +64,24 @@ namespace StickFighter.Tests
             Time.timeScale = previousTimeScale;
         }
 
+        [TestCase(12, false, false, false, "hit")]
+        [TestCase(15, false, false, false, "strongpunch")]
+        [TestCase(22, true, false, false, "stronghit")]
+        [TestCase(22, true, false, true, "stronghit")]
+        [TestCase(12, false, false, true, "dummy")]
+        [TestCase(22, true, true, false, "block")]
+        public void ImpactFeedback_UsesTheStrikeAndGuardSpecificClip(int damage, bool kick, bool guarded, bool dummy, string expected)
+        {
+            victim.GetType().GetProperty("IsTrainingDummy").SetValue(victim, dummy);
+            var hitType = Type.GetType("StickFighter.CombatHit, Assembly-CSharp", true);
+            var hit = Activator.CreateInstance(hitType, attacker, victim, damage, 0f, Vector2.zero, Vector2.zero, guarded, kick);
+            string received = null;
+            attacker.GetType().GetEvent("Feedback").AddEventHandler(attacker,
+                new Action<string, Vector2>((cue, _) => received = cue));
+            Call(victim, "PublishHit", hit, false);
+            Assert.That(received, Is.EqualTo(expected));
+        }
+
         [TestCase(0.01f)]
         [TestCase(0.69f)]
         public void CustomLeftFoot_ContactOutsideOldTimingAndBodyRange_DamagesImmediately(float elapsed)

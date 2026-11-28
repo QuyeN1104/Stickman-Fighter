@@ -54,7 +54,7 @@ tick = () =>
         }
         else if (phase == 3 && Time.unscaledTime - began > 1.1f)
         {
-            Require(target.Health == 82 && cues.Count(cue => cue == "dummy") == 1,
+            Require(target.Health == 82 && cues.Count(cue => cue == "stronghit") == 1,
                 "Authored strike did not produce exactly one resolved contact");
             Passed("Authored contact deals damage once and emits one impact cue");
             game.Navigate("Pause");
