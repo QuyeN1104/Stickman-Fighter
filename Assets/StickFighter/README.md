@@ -25,7 +25,9 @@ Edit `Content/PrototypeFighter.prefab` directly in Prefab Mode to author the fig
 - Fight → Vs Computer → Start Fight. The opponent uses the same commands and trusted punch/kick profiles. Contact resolves health/KO/results/rematch. Training uses a passive physical dummy with reset.
 - Use A/D or the arrow keys to move and Space to jump. Skill 1–3 default to **J / K / L** and trigger on a tap. Hold **Left Shift** for Guard. Change these four keys through **Customize Fighter → Keyboard Controls**. Directional skill controls are disabled for this version. Pause or focus loss cancels held controls and pending jump anticipation.
 - Settings persist Master/Music/SFX, Mute, Shake and Reduced Motion. Shake starts off; Reduced Motion starts on. Original synthetic cues and two loops are candidates pending listening review. Effects and voices are capped.
-- Advanced, local 1v1 and online are explicitly unavailable. Grid/zoom/pan authoring tools remain disabled in this bounded Simple editor.
+- **Fight → Local 1v1** uses one keyboard. Player 1 browses with WASD and confirms with F. Player 2 browses with the arrows and confirms with J. Both pick a skin, then confirm each of three moves from the built-in and saved move library. The match starts after the last confirmation.
+- In Local 1v1, Player 1 moves with A/D, jumps with W, uses F/G/H for the three moves, and holds Q to guard. Player 2 moves with Left/Right, jumps with Up, uses J/K/L, and holds Right Shift to guard. Esc pauses. Rematch keeps both loadouts. Local rounds do not award solo progression rewards.
+- Advanced and online are planned. Grid/zoom/pan authoring tools remain disabled in this bounded Simple editor.
 
 ## Data and safety
 

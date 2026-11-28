@@ -123,6 +123,7 @@ namespace StickFighter
             if (destination == "Back")
             {
                 if (current == "Home") return;
+                if (current == LocalDuelScreen) { Show("FightModes"); return; }
                 if (current == "Settings")
                 {
                     background = settingsBackground;
@@ -184,7 +185,7 @@ namespace StickFighter
         }
 
         private static bool IsOverlay(string id) => id == "Pause" || id == "Results" || id == "Defeat"
-            || id == "SaveDialog" || id == "SaveError" || id == "UnsavedDialog" || id == "Unavailable" || id == "Ready";
+            || id == LocalDuelResult || id == "SaveDialog" || id == "SaveError" || id == "UnsavedDialog" || id == "Unavailable" || id == "Ready";
 
         private void Notify(string message, bool error = false)
         {
@@ -236,7 +237,7 @@ namespace StickFighter
                 { "PREVIEW ERROR", "SAVE ERROR" }, { "SAMPLE ERROR STATE", "DRAFT PRESERVED" },
                 { "An example of a recoverable error.", "Your draft is still available." },
                 { "Example: storage is unavailable.\nKeep editing or return to the save dialog.\nNo save was attempted in this preview.", "Your move could not be saved.\nSee the error message above.\nRename to save a new copy if needed." },
-                { "Local 1v1 and Online are future modes.\nThis review shows their place in the UI;\nno battle or connection will start.", "Advanced editing, Local 1v1 and Online\nare planned for a later version.\nTraining and Vs Computer are available." },
+                { "Local 1v1 and Online are future modes.\nThis review shows their place in the UI;\nno battle or connection will start.", "Advanced editing and Online\nare planned for a later version." },
                 { "BACK TO MODES", "BACK" },
                 { "Two ways to create", "Start with a template" },
                 { "Simple starts with a template. Advanced starts with you.", "Simple editing is available. Advanced editing is planned for later." }

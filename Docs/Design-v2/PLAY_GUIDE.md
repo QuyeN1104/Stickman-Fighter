@@ -4,12 +4,19 @@ This is a development candidate. Installation, gameplay, audio quality and devic
 
 ## Start and controls
 
-Open the app to reach Home. Choose Training to practice, or Fight → Vs Computer → Start Fight. Local 1v1, Online and Advanced editing are planned for later.
+Open the app to reach Home. Choose Training to practice, **Fight → Vs Computer** to face the AI, or **Fight → Local 1v1** to share a keyboard. Online and Advanced editing are planned for later.
 
 - Hold Left/Right to move. Press and hold Jump for a higher jump; release for a shorter one.
 - Press J, K, or L for Skill 1, 2, or 3. Hold Left Shift for Guard. Rebind these four controls in **Customize Fighter → Keyboard Controls**. Esc opens Pause during a regular match.
 - Pause stops the round. Returning from the background keeps the pause screen until you resume.
 - Reset restarts Training; after a match, choose Rematch, Edit Move or Home.
+
+In Local 1v1, Player 1 uses WASD to browse and F to confirm. Player 2 uses the arrow keys and J. Both confirm a skin, then choose Skills 1, 2, and 3 from the shared move roster. The match begins as soon as both confirm the third skill.
+
+| Local 1v1 | Move | Jump | Skills 1–3 | Guard |
+| --- | --- | --- | --- | --- |
+| Player 1 | A / D | W | F / G / H | Q |
+| Player 2 | Left / Right | Up | J / K / L | Right Shift |
 
 ## Create a move
 

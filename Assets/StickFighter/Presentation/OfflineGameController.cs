@@ -95,6 +95,7 @@ namespace StickFighter
             Relabel();
             ConfigureNotice();
             InitializeProgression();
+            InitializeLocalDuel();
             Show("Home");
         }
     }

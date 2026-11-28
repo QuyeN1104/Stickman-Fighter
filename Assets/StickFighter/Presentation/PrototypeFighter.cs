@@ -42,6 +42,7 @@ namespace StickFighter
         public bool GuardStaminaBlocked => guardButtonHeld && guardStaminaBlocked;
         private Vector2 spawn;
         public PrototypeFighter Target { private get; set; }
+        // Also read the prototype's shared movement and jump actions.
         public bool PlayerInput { get; set; }
         public int Health { get; private set; } = 100;
         public bool Alive => Health > 0;

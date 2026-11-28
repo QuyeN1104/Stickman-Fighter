@@ -63,7 +63,7 @@ namespace StickFighter
 
         private void OnCombatHitResolved(CombatHit hit)
         {
-            if (!matchActive || training) return;
+            if (!matchActive || training || localDuel != null) return;
             if (hit.Attacker == player)
             {
                 if (!hit.Protected)
@@ -90,6 +90,7 @@ namespace StickFighter
             RefreshHealth();
             if (training) { Notify("KO — reset the round to train again."); return; }
             var outcome = RoundResults.Evaluate(player.Health, opponent.Health);
+            if (localDuel != null) { FinishLocalDuel(outcome); return; }
             bool draw = outcome == RoundOutcome.Draw;
             bool won = outcome == RoundOutcome.PlayerWon;
             Find(views["Results"].transform, "Text VICTORY!").GetComponent<TextMeshProUGUI>().text = draw ? "DOUBLE KO / DRAW" : "VICTORY!";

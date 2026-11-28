@@ -48,14 +48,14 @@ namespace StickFighter
         }
         private void ApplyGuardInput()
         {
-            if (player == null) return;
+            if (player == null || localDuel != null) return;
             bool held = CanPlay && (touchGuardHeld || keyboardGuardHeld);
             player.SetGuardHeld(held, held ? guardLoadouts[0] : null);
         }
 
         private void Attack(int slot)
         {
-            if (!CanPlay || slot < 0 || slot >= SkillLoadout.AttackButtons) return;
+            if (!CanPlay || localDuel != null || slot < 0 || slot >= SkillLoadout.AttackButtons) return;
             int index = SkillBindingsPanel.StorageSlot(slot);
             PlayMove(gestureMoves[index], !SkillLoadout.IsBuiltin(bindingIds[index]));
         }
@@ -105,6 +105,13 @@ namespace StickFighter
             }
             if (!CanPlay) return;
             var keyboard = Keyboard.current;
+            if (localDuel != null)
+            {
+                ReadLocalDuelInput(keyboard);
+                matchTime += Time.deltaTime;
+                RefreshHealth();
+                return;
+            }
             float axis = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0);
             bool heldJump = jumpHeld;
             if (keyboard != null)
@@ -125,6 +132,7 @@ namespace StickFighter
         private void ReleaseControls()
         {
             leftHeld = rightHeld = jumpHeld = touchGuardHeld = keyboardGuardHeld = false;
+            localGuardHeld[0] = localGuardHeld[1] = false;
             foreach (var screen in screens)
                 foreach (var control in screen.GetComponentsInChildren<HeldControl>(true)) control.Release();
         }
