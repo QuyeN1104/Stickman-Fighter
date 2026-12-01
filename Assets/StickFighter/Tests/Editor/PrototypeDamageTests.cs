@@ -91,7 +91,7 @@ namespace StickFighter.Tests
             leftFoot.position = hurtbox.bounds.center + Vector3.left * 0.38f;
             Resolve();
             int remaining = Health();
-            Assert.That(remaining, Is.LessThan(100));
+            Assert.That(remaining, Is.LessThan(FighterVitals.MaxHealth));
             Resolve();
             Assert.That(Health(), Is.EqualTo(remaining), "Continuous contact shares one hit.");
         }
@@ -102,10 +102,10 @@ namespace StickFighter.Tests
             Begin(false);
             leftFoot.position = hurtbox.bounds.center + Vector3.left * 0.38f;
             Resolve();
-            Assert.That(Health(), Is.EqualTo(100));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth));
             rightFoot.position = leftFoot.position;
             Resolve();
-            Assert.That(Health(), Is.EqualTo(70));
+            Assert.That(Health(), Is.EqualTo(170));
         }
 
         [Test]
@@ -114,7 +114,7 @@ namespace StickFighter.Tests
             rightFoot.position = hurtbox.bounds.center + Vector3.right * 0.6f;
             Begin(false);
             Resolve();
-            Assert.That(Health(), Is.EqualTo(100));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth));
         }
 
         [Test]
@@ -122,11 +122,11 @@ namespace StickFighter.Tests
         {
             Begin(true);
             Resolve();
-            Assert.That(Health(), Is.EqualTo(100));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth));
             Call(attacker, "CancelInput");
             leftFoot.position = hurtbox.bounds.center;
             Resolve();
-            Assert.That(Health(), Is.EqualTo(100));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth));
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace StickFighter.Tests
                 leftFoot.position = hurtbox.bounds.center + Vector3.left * 0.38f;
                 Resolve();
             }
-            Assert.That(Health(), Is.EqualTo(40));
+            Assert.That(Health(), Is.EqualTo(140));
         }
 
         [Test]
@@ -154,14 +154,14 @@ namespace StickFighter.Tests
             rightWrist.position = near;
             Set(attacker, "elapsed", .1f);
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(84));
+            Assert.That(Health(), Is.EqualTo(184));
             leftWrist.position = near;
             Set(attacker, "elapsed", .3f);
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(68));
+            Assert.That(Health(), Is.EqualTo(168));
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(68));
-            Assert.That((int)attacker.GetType().GetProperty("Health").GetValue(attacker), Is.EqualTo(100));
+            Assert.That(Health(), Is.EqualTo(168));
+            Assert.That((int)attacker.GetType().GetProperty("Health").GetValue(attacker), Is.EqualTo(FighterVitals.MaxHealth));
         }
 
         [Test]
@@ -173,13 +173,13 @@ namespace StickFighter.Tests
             Set(attacker, "pendingAuthored", true);
             Call(attacker, "BeginAttack", false);
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(100));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth));
 
             rightWrist.position += Vector3.up * .08f;
             Set(attacker, "elapsed", .1f);
             Resolve(false);
             int afterHit = Health();
-            Assert.That(afterHit, Is.LessThan(100));
+            Assert.That(afterHit, Is.LessThan(FighterVitals.MaxHealth));
 
             rightWrist.position += Vector3.up * .08f;
             Set(attacker, "elapsed", .2f);
@@ -218,7 +218,7 @@ namespace StickFighter.Tests
                 Assert.That(Quaternion.Angle(shoulder.localRotation, shoulderPose), Is.LessThan(.05f));
                 Assert.That(Quaternion.Angle(elbow.localRotation, elbowPose), Is.LessThan(.05f));
             }
-            Assert.That(Health() < 100, Is.EqualTo(expectedHit));
+            Assert.That(Health() < FighterVitals.MaxHealth, Is.EqualTo(expectedHit));
         }
 
         [TestCase(MoveKind.Punch, 4f)]
@@ -269,7 +269,7 @@ namespace StickFighter.Tests
             var hitType = Type.GetType("StickFighter.CombatHit, Assembly-CSharp", true);
             var hit = Activator.CreateInstance(hitType, victim, attacker, 15, 3f, Vector2.left, Origin, false, false);
             Call(attacker, "ApplyHit", hit);
-            Assert.That(attacker.GetType().GetProperty("Health").GetValue(attacker), Is.EqualTo(85));
+            Assert.That(attacker.GetType().GetProperty("Health").GetValue(attacker), Is.EqualTo(185));
             attacker.GetType().GetMethod("SetCinematic").Invoke(attacker, new object[] { true });
             Assert.That(attacker.GetType().GetProperty("IsPlayingAuthoredAttack").GetValue(attacker), Is.True);
 

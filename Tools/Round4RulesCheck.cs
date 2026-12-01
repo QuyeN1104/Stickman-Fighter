@@ -95,7 +95,7 @@ public static class Round4RulesCheck
         Require(Math.Abs(Vector2.Distance(points[7],points[8])-profile.Shin)<.0001, "Shin length changed during pose");
         var guard = MoveFactory.Guard();
         float cost = GuardRules.Cost(guard,profile,null,settings);
-        Require(cost>0&&cost<100, "Default guard must be affordable");
+        Require(cost>0&&cost<GuardRules.MaxStamina, "Default guard must be affordable");
         var longer = MoveFactory.Clone(guard); longer.duration=1;
         foreach(var track in longer.tracks) track.keys.Add(new PoseKey{time=1,angle=track.keys[track.keys.Count-1].angle});
         Require(Math.Abs(GuardRules.Cost(longer,profile,null,settings)-cost)<.001, "Holding a still guard costs more");

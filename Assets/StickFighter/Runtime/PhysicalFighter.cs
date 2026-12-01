@@ -31,7 +31,7 @@ namespace StickFighter
         private Color color;
         private LayerMask groundMask;
 
-        public int Health { get; private set; } = 100;
+        public int Health { get; private set; } = FighterVitals.MaxHealth;
         public bool Alive => Health > 0;
         public bool IsAttacking => attack != null || recovery > 0f;
         public bool ControlsEnabled { get; set; } = true;
@@ -289,7 +289,7 @@ namespace StickFighter
         public void ResetFighter()
         {
             CancelInput();
-            Health = 100;
+            Health = FighterVitals.MaxHealth;
             facing = initialFacing;
             elapsed = jumpLock = stepTime = gaitPhase = 0;
             grounded = wasGrounded = launched = false;

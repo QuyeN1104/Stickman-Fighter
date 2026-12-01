@@ -71,18 +71,21 @@ namespace StickFighter.Tests
             float highComplexity = GuardRules.Complexity(high, body), lowComplexity = GuardRules.Complexity(low, body);
             float highRate = GuardRules.HeldRecovery(highComplexity, settings), lowRate = GuardRules.HeldRecovery(lowComplexity, settings);
             Require(highComplexity > lowComplexity, "Default high guard should require a longer pose path");
-            Require(highRate > 0f && highRate < lowRate && lowRate < 12f, "Held recovery must depend on actual guard complexity");
-            var rates = new HashSet<float>();
+            Require(Math.Abs(highRate - GuardRules.HeldRecoveryRate) < .001f
+                && Math.Abs(lowRate - GuardRules.HeldRecoveryRate) < .001f,
+                "Every held guard must recover from empty to full in seven seconds");
             for (int i = 0; i < SkillLoadout.GuardCount; i++)
-                Require(rates.Add(GuardRules.HeldRecovery(GuardRules.Complexity(MoveFactory.Guard((SkillGesture)i), body), settings)),
-                    "Two default guards unexpectedly have identical recovery");
+                Require(Math.Abs(GuardRules.HeldRecovery(GuardRules.Complexity(MoveFactory.Guard((SkillGesture)i), body), settings)
+                    - GuardRules.HeldRecoveryRate) < .001f, "A default guard changed the seven-second held recovery time");
             var renamed = MoveFactory.Clone(high); renamed.name = "Renamed high";
             Require(GuardRules.HeldRecovery(GuardRules.Complexity(renamed, body), settings) == highRate,
                 "Changing a name affected the stamina profile");
-            Require(Math.Abs(GuardRules.Recover(20, true, 2, settings, highComplexity) - (20 + 2 * highRate)) < .001f,
-                "Holding did not apply the selected guard's rate");
-            Require(GuardRules.Recover(20, false, 2, settings, highComplexity) == 44f, "Released recovery must remain 12 ST/s");
-            Require(GuardRules.Recover(99, true, 3, settings, lowComplexity) == 100f, "Held recovery exceeded maximum stamina");
+            Require(Math.Abs(GuardRules.Recover(0, true, GuardRules.HeldRecoverySeconds, settings, highComplexity)
+                - GuardRules.MaxStamina) < .001f, "Held recovery did not fill stamina in seven seconds");
+            Require(GuardRules.Recover(0, false, GuardRules.ReleasedRecoverySeconds, settings, highComplexity)
+                == GuardRules.MaxStamina, "Released recovery did not fill stamina in five seconds");
+            Require(GuardRules.Recover(GuardRules.MaxStamina - 1f, true, 3, settings, lowComplexity)
+                == GuardRules.MaxStamina, "Held recovery exceeded maximum stamina");
             Require(GuardRules.HeldRecovery(float.NaN, settings) == 0f, "Invalid guard complexity produced recovery");
         }
 

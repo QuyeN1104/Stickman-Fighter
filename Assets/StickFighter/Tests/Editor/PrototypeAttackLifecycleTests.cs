@@ -42,7 +42,7 @@ namespace StickFighter.Tests
             Call("LateUpdate");
             Assert.That(Get("attack"), Is.Null);
             Assert.That(Get("pending"), Is.Null);
-            Assert.That(fighter.GetType().GetProperty("Health").GetValue(fighter), Is.EqualTo(100));
+            Assert.That(fighter.GetType().GetProperty("Health").GetValue(fighter), Is.EqualTo(FighterVitals.MaxHealth));
         }
 
         [Test]
@@ -78,9 +78,9 @@ namespace StickFighter.Tests
             Assert.DoesNotThrow(() => Call("OnDisable"));
         }
 
-        [TestCase(MoveKind.Punch, false, 76f)]
-        [TestCase(MoveKind.Kick, false, 64f)]
-        [TestCase(MoveKind.Kick, true, 64f)]
+        [TestCase(MoveKind.Punch, false, 176f)]
+        [TestCase(MoveKind.Kick, false, 164f)]
+        [TestCase(MoveKind.Kick, true, 164f)]
         public void BeginAttack_WithoutATarget_SpendsOnceAndCancellationDoesNotRefund(MoveKind kind, bool custom, float remaining)
         {
             PrepareStrikePoints();
@@ -101,9 +101,9 @@ namespace StickFighter.Tests
             PrepareStrikePoints();
             Set("pending", MoveFactory.Punch());
             Set("pending", MoveFactory.Kick());
-            Assert.That(Stamina(), Is.EqualTo(100));
+            Assert.That(Stamina(), Is.EqualTo(GuardRules.MaxStamina));
             fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { true });
-            Assert.That(Stamina(), Is.EqualTo(64));
+            Assert.That(Stamina(), Is.EqualTo(164));
         }
 
         [Test]
@@ -113,7 +113,7 @@ namespace StickFighter.Tests
             Set("pending", MoveFactory.Kick());
             fighter.GetType().GetMethod("CancelInput").Invoke(fighter, null);
             fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { true });
-            Assert.That(Stamina(), Is.EqualTo(100));
+            Assert.That(Stamina(), Is.EqualTo(GuardRules.MaxStamina));
         }
 
         [Test]
@@ -134,7 +134,7 @@ namespace StickFighter.Tests
             bool accepted = (bool)fighter.GetType().GetMethod("Attack").Invoke(fighter, new object[] { MoveFactory.Kick() });
             Assert.That(accepted, Is.False);
             Assert.That(Get("pending"), Is.Null);
-            Assert.That(Stamina(), Is.EqualTo(100));
+            Assert.That(Stamina(), Is.EqualTo(GuardRules.MaxStamina));
         }
 
         private float Stamina() => (float)fighter.GetType().GetProperty("Stamina").GetValue(fighter);

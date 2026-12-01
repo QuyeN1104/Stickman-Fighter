@@ -97,7 +97,7 @@ tick = () =>
             float distance = target.Position.x - player.Position.x;
             Write(game, "rightHeld", distance > .8f); Write(game, "leftHeld", distance < -.8f);
             if (Mathf.Abs(distance) < 1.1f) Call(game, "Attack", 0);
-            trainingHit |= target.Health < 100;
+            trainingHit |= target.Health < StickFighter.FighterVitals.MaxHealth;
         }
         if (At(217)) game.Navigate("Back");
         if (At(240)) game.Navigate("Battle");
@@ -120,8 +120,8 @@ tick = () =>
         if (resultFrame >= 0 && frame == resultFrame + 2 * fps)
         {
             Call(game, "StartMatch", false);
-            rematchReset = ((StickFighter.PrototypeFighter)Read(game, "player")).Health == 100
-                && ((StickFighter.PrototypeFighter)Read(game, "opponent")).Health == 100;
+            rematchReset = ((StickFighter.PrototypeFighter)Read(game, "player")).Health == StickFighter.FighterVitals.MaxHealth
+                && ((StickFighter.PrototypeFighter)Read(game, "opponent")).Health == StickFighter.FighterVitals.MaxHealth;
         }
         if (resultFrame >= 0 && frame == resultFrame + Mathf.RoundToInt(52 * fps / 15f)) game.Navigate("Home");
         if (resultFrame >= 0 && frame >= resultFrame + Mathf.RoundToInt(67 * fps / 15f))

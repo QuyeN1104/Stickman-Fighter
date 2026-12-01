@@ -12,13 +12,14 @@ namespace StickFighter
         [SerializeField, Range(0f, .9f)] private float armDamage = .15f;
         [SerializeField, Range(0f, .9f)] private float legDamage = .40f;
         [SerializeField, Min(.1f)] private float staminaPerUnit = 1.34f;
-        [SerializeField, Min(0f)] private float staminaRecovery = 12f;
-        [SerializeField, Min(0f)] private float heldStaminaRecovery = 4f;
-        [SerializeField, Min(0f)] private float recoveryComplexityScale = .235f;
-        public float HeldRecovery => Math.Min(Recovery * .95f, Safe(heldStaminaRecovery, 4f, 0f, 100f));
+        [SerializeField, Min(0f)] private float staminaRecovery = GuardRules.ReleasedRecoveryRate;
+        [SerializeField, Min(0f)] private float heldStaminaRecovery = GuardRules.HeldRecoveryRate;
+        [SerializeField, Min(0f)] private float recoveryComplexityScale;
+        public float HeldRecovery => Math.Min(Recovery * .95f,
+            Safe(heldStaminaRecovery, GuardRules.HeldRecoveryRate, 0f, 100f));
         public float StaminaPerUnit => 2f * Safe(staminaPerUnit, 1.34f, .1f, 100f);
-        public float RecoveryComplexityScale => Safe(recoveryComplexityScale, .235f, 0f, 10f);
-        public float Recovery => Safe(staminaRecovery, 12f, 0f, 100f);
+        public float RecoveryComplexityScale => Safe(recoveryComplexityScale, 0f, 0f, 10f);
+        public float Recovery => Safe(staminaRecovery, GuardRules.ReleasedRecoveryRate, 0f, 100f);
         public float Multiplier(HurtRegion region) => region == HurtRegion.Head ? 1f
             : region == HurtRegion.Arms ? Safe(armDamage, .15f, 0f, .9f)
             : region == HurtRegion.Legs ? Safe(legDamage, .4f, 0f, .9f) : Safe(bodyDamage, .3f, 0f, .9f);
@@ -28,7 +29,11 @@ namespace StickFighter
 
     public static class GuardRules
     {
-        public const float MaxStamina = 100f;
+        public const float MaxStamina = 200f;
+        public const float ReleasedRecoverySeconds = 5f;
+        public const float HeldRecoverySeconds = 7f;
+        public const float ReleasedRecoveryRate = MaxStamina / ReleasedRecoverySeconds;
+        public const float HeldRecoveryRate = MaxStamina / HeldRecoverySeconds;
         public static int Damage(int original, bool guarding, HurtRegion region, GuardSettings settings)
         {
             if (original <= 0) return 0;

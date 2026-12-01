@@ -19,6 +19,8 @@ namespace StickFighter.Editor
         public const string ScenePath = "Assets/UIReview/Scenes/UIReview.unity";
         public const string LegacyScenePath = "Assets/StickFighter/Scenes/OfflineGame.unity";
         private const string PrototypePath = "Assets/StickFighter/Content/PrototypeFighter.prefab";
+        private const float ArenaCameraSize = 2.55f;
+        private const float ArenaCameraY = 2.5f;
 
         [MenuItem("Tools/Stick Fighter/Offline/Connect gameplay to existing UI scene")]
         public static void Build()
@@ -95,14 +97,12 @@ namespace StickFighter.Editor
                     Floor(world.transform, "Right Boundary", new Vector2(7.3f, 2), new Vector2(.4f, 5), shape);
                     var cameraObject = new GameObject("Arena Camera", typeof(Camera));
                     cameraObject.transform.SetParent(world.transform, false);
-                    cameraObject.transform.position = new Vector3(0, 1.9f, -10);
-                    var camera = cameraObject.GetComponent<Camera>();
-                    camera.orthographic = true; camera.orthographicSize = 1.95f;
-                    camera.clearFlags = CameraClearFlags.SolidColor;
-                    camera.backgroundColor = Color.clear;
-                    camera.cullingMask = (1 << 0) | (1 << 8);
+                    cameraObject.GetComponent<Camera>().cullingMask = (1 << 0) | (1 << 8);
                 }
                 var arenaCamera = world.GetComponentInChildren<Camera>(true);
+                arenaCamera.transform.localPosition = new Vector3(0, ArenaCameraY, -10);
+                arenaCamera.orthographic = true;
+                arenaCamera.orthographicSize = ArenaCameraSize;
                 arenaCamera.clearFlags = CameraClearFlags.SolidColor;
                 arenaCamera.backgroundColor = Color.clear;
                 foreach (var camera in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Camera>(true)))

@@ -100,8 +100,8 @@ namespace StickFighter
             int coinsEarned = won ? 100 : draw ? 50 : 20;
             wallet?.AddCoins(coinsEarned);
 
-            int playerHpPct = Mathf.RoundToInt(player.Health * 100f);
-            int opponentHpPct = Mathf.RoundToInt(opponent.Health * 100f);
+            int playerHpPct = Mathf.RoundToInt(player.Health * 100f / FighterVitals.MaxHealth);
+            int opponentHpPct = Mathf.RoundToInt(opponent.Health * 100f / FighterVitals.MaxHealth);
             string outcomeStr = won ? "VICTORY" : draw ? "DOUBLE KO" : "DEFEAT";
 
             int currentStreak = 0;

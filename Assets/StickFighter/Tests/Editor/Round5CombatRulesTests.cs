@@ -17,16 +17,19 @@ namespace StickFighter.Tests
         }
 
         [Test]
-        public void GuardRecovery_IsConstantButSlowerWhileHeld_AndNeverExceedsCapacity()
+        public void GuardRecovery_FillsInFiveSecondsReleasedAndSevenSecondsHeld_AndNeverExceedsCapacity()
         {
             var settings = new GuardSettings();
-            Assert.That(GuardRules.Recover(20, false, 1, settings), Is.EqualTo(32).Within(.001));
-            Assert.That(GuardRules.Recover(20, true, 1, settings), Is.EqualTo(24).Within(.001));
-            Assert.That(GuardRules.Recover(98, true, 1, settings), Is.EqualTo(100));
+            Assert.That(GuardRules.Recover(0, false, GuardRules.ReleasedRecoverySeconds, settings),
+                Is.EqualTo(GuardRules.MaxStamina).Within(.001));
+            Assert.That(GuardRules.Recover(0, true, GuardRules.HeldRecoverySeconds, settings, 100f),
+                Is.EqualTo(GuardRules.MaxStamina).Within(.001));
+            Assert.That(GuardRules.Recover(GuardRules.MaxStamina - 2f, true, 1, settings),
+                Is.EqualTo(GuardRules.MaxStamina));
             Assert.That(GuardRules.Recover(20, false, float.NaN, settings), Is.EqualTo(20));
-            float split = 20;
-            for (int i = 0; i < 10; i++) split = GuardRules.Recover(split, true, .1f, settings);
-            Assert.That(split, Is.EqualTo(GuardRules.Recover(20, true, 1, settings)).Within(.001));
+            float split = 0;
+            for (int i = 0; i < 70; i++) split = GuardRules.Recover(split, true, .1f, settings, 100f);
+            Assert.That(split, Is.EqualTo(GuardRules.MaxStamina).Within(.001));
         }
 
         [Test]
@@ -37,7 +40,8 @@ namespace StickFighter.Tests
                 var move = SkillLoadout.Builtin(SkillLoadout.DefaultGuardId(i));
                 Assert.That(MoveValidator.Validate(move), Is.Null);
                 Assert.That(move.kind, Is.EqualTo(MoveKind.Guard));
-                Assert.That(GuardRules.Cost(move, new FighterProportions(), null, null), Is.InRange(0.01f, 99.99f));
+                Assert.That(GuardRules.Cost(move, new FighterProportions(), null, null),
+                    Is.InRange(0.01f, GuardRules.MaxStamina - .01f));
                 if (i > 0) Assert.That(GuardRules.SameMotion(move, MoveFactory.Guard()), Is.False);
             }
         }

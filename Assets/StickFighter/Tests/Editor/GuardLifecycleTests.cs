@@ -25,7 +25,7 @@ namespace StickFighter.Tests
         {
             Hold(true);
             float remaining = Stamina();
-            Assert.That(remaining, Is.InRange(0f, 99.99f));
+            Assert.That(remaining, Is.InRange(0f, GuardRules.MaxStamina - .01f));
             Assert.That(Guarding(), Is.True);
             Hold(true);
             Assert.That(Stamina(), Is.EqualTo(remaining));
@@ -44,7 +44,7 @@ namespace StickFighter.Tests
             Set("rig", Array.Empty<Transform>()); Set("restPositions", Array.Empty<Vector3>());
             Set("restScales", Array.Empty<Vector3>()); Set("restRotations", Array.Empty<Quaternion>());
             Call("ResetFighter");
-            Assert.That(Stamina(), Is.EqualTo(100f));
+            Assert.That(Stamina(), Is.EqualTo(GuardRules.MaxStamina));
             Assert.That(controller.GetType().GetProperty("HostedGuarding").GetValue(controller), Is.False);
         }
         [Test]
@@ -78,7 +78,7 @@ namespace StickFighter.Tests
             fighter.GetType().GetMethod("SetGuardHeld").Invoke(fighter, new object[] { true, MoveFactory.Guard(SkillGesture.Up) });
             Assert.That(fighter.GetType().GetProperty("ActiveGuardName").GetValue(fighter), Is.EqualTo(original));
             Assert.That(fighter.GetType().GetProperty("GuardStaminaBlocked").GetValue(fighter), Is.True);
-            Set("<Stamina>k__BackingField", 100f);
+            Set("<Stamina>k__BackingField", GuardRules.MaxStamina);
             var next = MoveFactory.Guard(SkillGesture.Left);
             fighter.GetType().GetMethod("SetGuardHeld").Invoke(fighter, new object[] { true, next });
             Assert.That(fighter.GetType().GetProperty("ActiveGuardName").GetValue(fighter), Is.EqualTo(next.name));

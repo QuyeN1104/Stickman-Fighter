@@ -54,14 +54,14 @@ namespace StickFighter
                 hud.anchoredPosition = new Vector2(i == 0 ? 40 : -40, -24);
                 fighterNames[i] = GameplayUi.Text(hud, "Fighter name", i == 0 ? "YOU" : root.name == "Training" ? "DUMMY" : "OPPONENT",
                     18, 10, 170, 32, font, 26);
-                hpLabels[i] = GameplayUi.Text(hud, "HP number", "HP 100 / 100", 285, 10, 210, 32, font, 21);
+                hpLabels[i] = GameplayUi.Text(hud, "HP number", $"HP {FighterVitals.MaxHealth} / {FighterVitals.MaxHealth}", 285, 10, 210, 32, font, 21);
                 GameplayUi.Panel(hud, "HP track", 40, 50, BarWidth, 20, new Color(0, 0, 0, .15f));
                 health[i] = GameplayUi.Panel(hud, "HP fill", 40, 50, BarWidth, 20, GameplayUi.HealthRed);
                 GameplayUi.Text(hud, "ST caption", "ST", 10, 78, 30, 23, font, 17);
                 GameplayUi.Panel(hud, "ST track", 40, 82, BarWidth, 11, new Color(0, 0, 0, .15f));
                 stamina[i] = GameplayUi.Panel(hud, "ST fill", 40, 82, BarWidth, 11, GameplayUi.Yellow);
-                stLabels[i] = GameplayUi.Text(hud, "ST number", "100", 447, 98, 40, 26, font, 18);
-                recoveryLabels[i] = GameplayUi.Text(hud, "Recovery", "+12 ST/s", 40, 98, 350, 26, font, 17);
+                stLabels[i] = GameplayUi.Text(hud, "ST number", GuardRules.MaxStamina.ToString("0"), 447, 98, 40, 26, font, 18);
+                recoveryLabels[i] = GameplayUi.Text(hud, "Recovery", "+" + GuardRules.ReleasedRecoveryRate.ToString("0.00") + " ST/s", 40, 98, 350, 26, font, 17);
             }
             var timer = GameplayUi.Panel(root, "Match timer", 0, 0, 128, 60, ControlPlate, shape);
             TopCenter(timer, new Vector2(0, -24), new Vector2(128, 60));
@@ -228,9 +228,9 @@ namespace StickFighter
             for (int i = 0; i < 2; i++)
             {
                 var fighter = i == 0 ? player : opponent;
-                health[i].sizeDelta = new Vector2(BarWidth * Mathf.Clamp01(fighter.Health / 100f), 20);
+                health[i].sizeDelta = new Vector2(BarWidth * Mathf.Clamp01(fighter.Health / (float)FighterVitals.MaxHealth), 20);
                 stamina[i].sizeDelta = new Vector2(BarWidth * Mathf.Clamp01(fighter.Stamina / GuardRules.MaxStamina), 11);
-                hpLabels[i].text = "HP " + fighter.Health + " / 100";
+                hpLabels[i].text = "HP " + fighter.Health + " / " + FighterVitals.MaxHealth;
                 stLabels[i].text = Mathf.FloorToInt(fighter.Stamina).ToString();
                 recoveryLabels[i].text = !fighter.Alive ? "KO" : "+" + fighter.RecoveryRate.ToString("0.00") + " ST/s / " + (fighter.IsGuarding ? "GUARD" : "RELEASED");
             }

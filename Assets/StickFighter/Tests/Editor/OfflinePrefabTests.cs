@@ -45,11 +45,14 @@ namespace StickFighter.Tests
                 int canvases = 0;
                 bool isolated = false;
                 Canvas canvas = null;
+                Camera arenaCamera = null;
                 foreach (var root in scene.GetRootGameObjects())
                 {
                     canvases += root.GetComponentsInChildren<Canvas>(true).Length;
                     isolated |= root.GetComponent("OfflineSceneIsolation") != null;
                     if (root.GetComponent<Canvas>() != null) canvas = root.GetComponent<Canvas>();
+                    foreach (var camera in root.GetComponentsInChildren<Camera>(true))
+                        if (camera.name == "Arena Camera") arenaCamera = camera;
                 }
                 Assert.That(canvases, Is.EqualTo(1));
                 Assert.That(isolated, Is.True);
@@ -66,6 +69,11 @@ namespace StickFighter.Tests
                 var scaler = new SerializedObject(canvas.GetComponent("CanvasScaler"));
                 var mode = scaler.FindProperty("m_ScreenMatchMode");
                 Assert.That(mode.enumDisplayNames[mode.enumValueIndex], Is.EqualTo("Expand"));
+                Assert.That(arenaCamera, Is.Not.Null);
+                Assert.That(arenaCamera.orthographic, Is.True);
+                Assert.That(arenaCamera.orthographicSize, Is.EqualTo(2.55f));
+                Assert.That(arenaCamera.transform.position.y - arenaCamera.orthographicSize,
+                    Is.EqualTo(-.05f).Within(.001f));
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }

@@ -45,16 +45,16 @@ namespace StickFighter.Tests
             }
             Refresh();
             Assert.That(Width("Player HUD/HP fill"), Is.EqualTo(440));
-            Set(player, "<Health>k__BackingField", 73);
-            Set(player, "<Stamina>k__BackingField", 41f);
-            Set(opponent, "<Health>k__BackingField", 28);
-            Set(opponent, "<Stamina>k__BackingField", 9f);
+            Set(player, "<Health>k__BackingField", 146);
+            Set(player, "<Stamina>k__BackingField", 82f);
+            Set(opponent, "<Health>k__BackingField", 56);
+            Set(opponent, "<Stamina>k__BackingField", 18f);
             Assert.DoesNotThrow(Refresh);
             Assert.That(Width("Player HUD/HP fill"), Is.EqualTo(321.2f).Within(.01f));
             Assert.That(Width("Player HUD/ST fill"), Is.EqualTo(180.4f).Within(.01f));
             Assert.That(Width("Opponent HUD/HP fill"), Is.EqualTo(123.2f).Within(.01f));
             Assert.That(Width("Opponent HUD/ST fill"), Is.EqualTo(39.6f).Within(.01f));
-            Assert.That(screen.transform.Find("Player HUD/HP number").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("HP 73 / 100"));
+            Assert.That(screen.transform.Find("Player HUD/HP number").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("HP 146 / 200"));
             Set(opponent, "<Health>k__BackingField", 0);
             Refresh();
             Assert.That(Width("Opponent HUD/HP fill"), Is.Zero);

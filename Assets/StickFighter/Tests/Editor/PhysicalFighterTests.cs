@@ -70,7 +70,7 @@ namespace StickFighter.Tests
 
             Assert.That(faults, Is.EqualTo(1));
             Assert.That(fighter.Position, Is.EqualTo(spawn));
-            Assert.That(fighter.Health, Is.EqualTo(100));
+            Assert.That(fighter.Health, Is.EqualTo(FighterVitals.MaxHealth));
             Assert.That(fighter.ControlsEnabled, Is.False);
             Assert.That(fighter.IsAttacking, Is.False);
             foreach (var body in fighter.GetComponentsInChildren<Rigidbody2D>())

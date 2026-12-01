@@ -165,7 +165,7 @@ public static class Round6RulesCheck
         Require(Math.Abs(Vector2.Distance(points[7],points[8])-profile.Shin)<.0001, "Shin length changed during pose");
         var guard = MoveFactory.Guard();
         float cost = GuardRules.Cost(guard,profile,null,settings);
-        Require(cost>0&&cost<100, "Default guard must be affordable");
+        Require(cost>0&&cost<GuardRules.MaxStamina, "Default guard must be affordable");
         var longer = MoveFactory.Clone(guard); longer.duration=1;
         foreach(var track in longer.tracks) track.keys.Add(new PoseKey{time=1,angle=track.keys[track.keys.Count-1].angle});
         Require(Math.Abs(GuardRules.Cost(longer,profile,null,settings)-cost)<.001, "Holding a still guard costs more");
@@ -213,14 +213,20 @@ public static class Round6RulesCheck
         Require(!legacyStore.Save(legacy,out _),"Oversized legacy move resaved");
         Require(File.ReadAllText(file)==original,"Legacy original was changed");
         var settingsNow=new GuardSettings();
-        Require(GuardRules.Recover(20,false,1,settingsNow)==32,"Released stamina is not fixed at 12/s");
-        Require(GuardRules.Recover(20,true,1,settingsNow)==24,"Held stamina is not fixed at 4/s");
-        Require(GuardRules.Recover(99,true,5,settingsNow)==100,"Recovery exceeded capacity");
+        Require(Math.Abs(GuardRules.Recover(0,false,GuardRules.ReleasedRecoverySeconds,settingsNow)
+            - GuardRules.MaxStamina)<.001,
+            "Released stamina did not fill in five seconds");
+        Require(Math.Abs(GuardRules.Recover(0,true,GuardRules.HeldRecoverySeconds,settingsNow,100)
+            - GuardRules.MaxStamina)<.001,
+            "Held stamina did not fill in seven seconds");
+        Require(GuardRules.Recover(GuardRules.MaxStamina-1,true,5,settingsNow)==GuardRules.MaxStamina,
+            "Recovery exceeded capacity");
         for(int d=0;d<5;d++)
         {
             var gm=SkillLoadout.Builtin(SkillLoadout.DefaultGuardId(d));
             Require(MoveValidator.Validate(gm)==null&&gm.kind==MoveKind.Guard,"Invalid built-in guard direction");
-            Require(GuardRules.Cost(gm,new FighterProportions(),null,null)<100,"Unaffordable default guard direction");
+            Require(GuardRules.Cost(gm,new FighterProportions(),null,null)<GuardRules.MaxStamina,
+                "Unaffordable default guard direction");
         }
         Require(GestureClassifier.GuardDirection(0,80)==SkillGesture.Up,"Immediate held Up failed");
         Require(GestureClassifier.GuardDirection(-80,0)==SkillGesture.Left,"Immediate held Left failed");

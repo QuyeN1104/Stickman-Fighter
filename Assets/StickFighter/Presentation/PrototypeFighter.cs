@@ -44,8 +44,9 @@ namespace StickFighter
         public PrototypeFighter Target { private get; set; }
         // Also read the prototype's shared movement and jump actions.
         public bool PlayerInput { get; set; }
-        public int Health { get; private set; } = 100;
+        public int Health { get; private set; } = FighterVitals.MaxHealth;
         public bool Alive => Health > 0;
+        public bool IsAttacking => Alive && (attack != null || pending != null);
         public bool IsPlayingAuthoredAttack => Alive && attack != null && authored;
         public bool IsTrainingDummy { get; set; }
         public Vector2 Position => body.position;
@@ -192,7 +193,7 @@ namespace StickFighter
                 if (rig[i] == transform) continue;
                 rig[i].localPosition = restPositions[i]; rig[i].localRotation = restRotations[i]; rig[i].localScale = restScales[i];
             }
-            Health = 100; Stamina = GuardRules.MaxStamina; cinematic = false; LastGuardCost = 0f; elapsed = stepTime = 0; wasGrounded = airborne = false;
+            Health = FighterVitals.MaxHealth; Stamina = GuardRules.MaxStamina; cinematic = false; LastGuardCost = 0f; elapsed = stepTime = 0; wasGrounded = airborne = false;
             body.position = spawn; body.rotation = 0; body.linearVelocity = Vector2.zero; body.angularVelocity = 0;
             controller.enabled = ControlsEnabled;
         }

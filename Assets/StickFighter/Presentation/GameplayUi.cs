@@ -88,8 +88,8 @@ namespace StickFighter
 
         internal static void Bottom(RectTransform rect, Vector2 offset, Vector2 size, bool right = true)
         {
-            rect.anchorMin = rect.anchorMax = new Vector2(right ? 1 : .5f, 0);
-            rect.pivot = new Vector2(right ? 1 : .5f, 0);
+            rect.anchorMin = rect.anchorMax = new Vector2(right ? 1 : 0, 0);
+            rect.pivot = new Vector2(right ? 1 : 0, 0);
             rect.anchoredPosition = offset; rect.sizeDelta = size;
         }
     }

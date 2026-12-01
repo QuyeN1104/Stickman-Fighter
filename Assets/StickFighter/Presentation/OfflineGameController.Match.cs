@@ -34,7 +34,8 @@ namespace StickFighter
             player.KnockedOut += OnKnockout;
             opponent.KnockedOut += OnKnockout;
             matchActive = true; paused = ended = knockoutPending = false;
-            matchTime = aiDelay = 0;
+            matchTime = 0;
+            computerBrain.Reset();
             matchMaxCombo = matchCurrentCombo = matchGuardBlocks = matchDamageDealt = 0;
             lastPlayerHitTime = -10f;
             timeEffects.ResetRound();
@@ -100,16 +101,26 @@ namespace StickFighter
             if (!opponent.Alive) return;
             float distance = player.Position.x - opponent.Position.x;
             opponent.Face(player.Position.x);
-            opponent.Move(Mathf.Abs(distance) > 1.1f ? Mathf.Sign(distance) : 0);
-            aiDelay -= Time.deltaTime;
-            if (Mathf.Abs(distance) < 1.5f && aiDelay <= 0f)
+            var intent = computerBrain.Step(Time.deltaTime, distance, opponent.Position.x, opponent.Stamina,
+                opponent.IsAttacking, player.IsAttacking, UnityEngine.Random.value);
+            bool guarding = intent == ComputerOpponentIntent.Guard;
+            opponent.SetGuardHeld(guarding, guarding ? computerGuard : null);
+            float direction = distance >= 0f ? 1f : -1f;
+            if (intent == ComputerOpponentIntent.Approach) opponent.Move(direction);
+            else if (intent == ComputerOpponentIntent.Retreat) opponent.Move(-direction);
+            else opponent.Move(0f);
+
+            MoveDefinition attack = intent == ComputerOpponentIntent.Punch ? computerPunch
+                : intent == ComputerOpponentIntent.Kick ? computerKick : null;
+            if (attack != null)
             {
-                opponent.Attack(UnityEngine.Random.value < .6f ? computerPunch : computerKick);
-                aiDelay = UnityEngine.Random.Range(.8f, 1.3f);
+                if (opponent.Attack(attack)) computerBrain.OnAttackCommitted(UnityEngine.Random.value);
+                else computerBrain.OnAttackRejected();
             }
         }
 
         private readonly MoveDefinition computerPunch = MoveFactory.Punch(), computerKick = MoveFactory.Kick();
+        private readonly MoveDefinition computerGuard = MoveFactory.Guard();
 
         private void ResetMatch()
         {
@@ -119,7 +130,8 @@ namespace StickFighter
             physicsFaulted = false;
             var resumeBtn = Find(views["Pause"].transform, "Button RESUME") ?? Find(views["Pause"].transform, "Button RESUME PREVIEW");
             if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = "RESUME";
-            ended = paused = knockoutPending = false; matchTime = aiDelay = 0;
+            ended = paused = knockoutPending = false; matchTime = 0;
+            computerBrain.Reset();
             matchMaxCombo = matchCurrentCombo = matchGuardBlocks = matchDamageDealt = 0;
             lastPlayerHitTime = -10f;
             ReleaseControls(); feedback.ClearEffects(); feedback.SetPaused(false);

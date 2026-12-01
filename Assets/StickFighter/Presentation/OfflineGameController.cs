@@ -39,7 +39,8 @@ namespace StickFighter
         private FighterProportions proportions;
         private string current = "Home", background = "Home", beforeSettings = "Home", settingsBackground = "Home";
         private bool matchActive, training, paused, ended, leftHeld, rightHeld, jumpHeld, physicsFaulted;
-        private float aiDelay, matchTime, noticeUntil;
+        private float matchTime, noticeUntil;
+        private readonly ComputerOpponentBrain computerBrain = new ComputerOpponentBrain();
         private RenderTexture arenaTexture;
         private RectTransform arenaViewport;
         private Camera uiDisplayCamera;

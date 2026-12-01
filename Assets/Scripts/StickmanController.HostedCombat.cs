@@ -83,6 +83,12 @@ public sealed partial class StickmanController
             leftContact = leftFoot.y <= floor + .02f; rightContact = rightFoot.y <= floor + .02f;
             feetReady = true; stepping = false;
         }
+        else if (hostedAuthoredAttack && grounded)
+        {
+            float floor = bodyCollider.bounds.min.y + GroundOffset;
+            float lowest = Mathf.Min(leftKnee.Find("Tip").position.y, rightKnee.Find("Tip").position.y);
+            if (lowest < floor) visual.position += Vector3.up * (floor - lowest);
+        }
     }
 
     public void SetHostedAuthoredAttack(bool playing) => hostedAuthoredAttack = playing;
