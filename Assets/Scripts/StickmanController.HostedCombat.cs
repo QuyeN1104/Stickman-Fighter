@@ -5,8 +5,9 @@ public sealed partial class StickmanController
 {
     public bool RequestHostedAttack(bool kick, float duration)
     {
-        if (!externalControl || !isActiveAndEnabled || IsHitReacting || actionTime > .18f
-            || float.IsNaN(duration) || float.IsInfinity(duration) || duration < .2f || duration > 2f) return false;
+        if (!externalControl || !isActiveAndEnabled || IsHitReacting || IsDashing || actionTime > .18f
+            || float.IsNaN(duration) || float.IsInfinity(duration)
+            || duration < MoveValidator.MinDuration || duration > MoveValidator.MaxDuration) return false;
         queuedHostedDuration = duration;
         RequestSkill(kick ? CombatSkill.Kick : CombatSkill.Punch);
         return true;
@@ -72,13 +73,11 @@ public sealed partial class StickmanController
         // Authored feet follow the prototype shins; normal gait continues to own planted feet outside attacks.
         leftSole.position = Vector3.Lerp(leftSole.position, leftKnee.Find("Tip").position, Mathf.Clamp01(weight));
         rightSole.position = Vector3.Lerp(rightSole.position, rightKnee.Find("Tip").position, Mathf.Clamp01(weight));
-        if (HostedGuarding && grounded)
+        bool plantGuard = HostedGuarding && grounded;
+        FitFeetToBodyBase(plantGuard);
+        if (plantGuard)
         {
             float floor = bodyCollider.bounds.min.y + GroundOffset;
-            float lowest = Mathf.Min(leftKnee.Find("Tip").position.y, rightKnee.Find("Tip").position.y);
-            visual.position += Vector3.up * (floor - lowest);
-            leftSole.position = leftKnee.Find("Tip").position;
-            rightSole.position = rightKnee.Find("Tip").position;
             leftFoot = leftSole.position; rightFoot = rightSole.position;
             leftContact = leftFoot.y <= floor + .02f; rightContact = rightFoot.y <= floor + .02f;
             feetReady = true; stepping = false;
@@ -91,11 +90,26 @@ public sealed partial class StickmanController
         }
     }
 
+    private void FitFeetToBodyBase(bool plant)
+    {
+        var leftTip = leftKnee.Find("Tip");
+        var rightTip = rightKnee.Find("Tip");
+        // Use the rendered body transform so interpolation cannot leave the feet one physics step behind.
+        var localBase = bodyCollider.offset + Vector2.down * (bodyCollider.size.y * .5f);
+        float floor = transform.TransformPoint(localBase).y + GroundOffset;
+        float correction = floor - Mathf.Min(leftTip.position.y, rightTip.position.y);
+        if (!plant && correction <= 0f) return;
+        visual.position += Vector3.up * correction;
+        leftSole.position = leftTip.position;
+        rightSole.position = rightTip.position;
+    }
+
     public void SetHostedAuthoredAttack(bool playing) => hostedAuthoredAttack = playing;
 
     public void CancelHostedInput(bool keepAuthoredAttack = false)
     {
         if (!externalControl) return;
+        CancelDash();
         move = 0f; jumpHeld = false;
         lastJumpPressed = float.NegativeInfinity;
         queuedHostedDuration = 0f;
@@ -224,6 +238,10 @@ public sealed partial class StickmanController
                 && (leftFoot.x - rightFoot.x) * visual.localScale.x > 0f);
             var sole = kickLeft ? leftSole : rightSole;
             kickStart = transform.InverseTransformPoint(sole.position);
+            Vector3 hip = (kickLeft ? leftLeg : rightLeg).position;
+            float reachScale = (Proportions.Thigh + Proportions.Shin) / 1.02f;
+            kickChamber = transform.InverseTransformPoint(hip + visual.TransformVector(new Vector3(.25f, -.48f) * reachScale));
+            kickTarget = transform.InverseTransformPoint(hip + visual.TransformVector(new Vector3(.98f, -.10f) * reachScale));
             if (kickLeft) leftContact = false;
             else rightContact = false;
             SkillStarted?.Invoke(true);

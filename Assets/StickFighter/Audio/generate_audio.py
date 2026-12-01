@@ -56,12 +56,10 @@ def write(name, samples):
     assert samples[0] == samples[-1] == 0
 
 
-def cue(name, frequencies, duration=0.3, impact=False):
+def cue(name, frequencies, duration=0.3):
     samples = [0.0] * round(duration * RATE)
     for i, frequency in enumerate(frequencies):
         tone(samples, i * 0.055, min(0.2, duration - i * 0.055), frequency, 0.22)
-    if impact:
-        noise(samples, min(duration, 0.16), 0.5)
     write(name, samples)
 
 
@@ -83,8 +81,28 @@ def music(name, energetic):
     write(name, samples)
 
 
-def main():
+def combat_cues():
+    for name, length, body, end, crack in (
+        ("land", 0.10, 88, 43, 0.22),
+        ("swing", 0.11, 360, 115, 0.48),
+        ("hit", 0.14, 132, 51, 0.62),
+        ("dummy", 0.15, 185, 71, 0.45),
+        ("ko", 0.32, 105, 37, 0.56),
+    ):
+        samples = [0.0] * round(length * RATE)
+        noise(samples, length * (0.83 if name == "swing" else 0.52), crack)
+        tone(samples, 0, length * 0.93, body, 0.10 if name == "swing" else 0.23, end)
+        tone(samples, 0, min(0.035, length), body * 5, 0.13, body * 2)
+        if name == "ko":
+            tone(samples, 0.03, 0.24, 87, 0.12, 38)
+        write(name, samples)
+
+
+def main(combat_only=False):
     OUT.mkdir(parents=True, exist_ok=True)
+    combat_cues()
+    if combat_only:
+        return
     cue("select", [650], 0.14)
     cue("back", [520, 390], 0.22)
     cue("confirm", [523, 659, 784], 0.32)
@@ -94,11 +112,6 @@ def main():
     cue("save", [659, 784, 1047], 0.36)
     cue("equip", [523, 784], 0.28)
     cue("jump", [330, 495], 0.24)
-    cue("land", [100], 0.18, True)
-    cue("swing", [], 0.15, True)
-    cue("hit", [150, 225], 0.22, True)
-    cue("dummy", [180, 270], 0.23, True)
-    cue("ko", [392, 330, 262], 0.48, True)
     cue("victory", [523, 659, 784, 1047], 0.65)
     cue("defeat", [392, 330, 262], 0.6)
     music("menu_loop", False)
@@ -108,4 +121,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(combat_only="--combat-only" in sys.argv[1:])

@@ -63,13 +63,15 @@ namespace StickFighter.Tests
         }
 
         [Test]
-        public void Arena_FillsSpaceBetweenHeaderAndControls()
+        public void Arena_BackgroundRenderStretchesAcrossTheWholeScreen()
         {
-            var region = Region("Physical Arena", 0, 210, 1600, 432);
+            var region = Region("Physical Arena", 0, 0, 1600, 900);
+            region.anchorMin = Vector2.zero;
+            region.anchorMax = Vector2.one;
+            region.offsetMin = region.offsetMax = Vector2.zero;
             Anchor(region);
             root.sizeDelta = new Vector2(2340, 1200);
-            Assert.That(region.rect.size, Is.EqualTo(new Vector2(2340, 732)));
-            Assert.That(root.rect.yMax - region.localPosition.y - region.rect.yMax, Is.EqualTo(210).Within(.001f));
+            Assert.That(region.rect.size, Is.EqualTo(root.rect.size));
         }
 
         [TestCase(1600, 900)]

@@ -8,14 +8,17 @@ namespace StickFighter.Tests
         public void NativeTemplateDetection_IgnoresNamesButHonorsPoseAndTimingChanges()
         {
             var move = MoveFactory.Kick();
-            Assert.That(move.duration, Is.EqualTo(.70f));
+            Assert.That(move.duration, Is.EqualTo(MoveValidator.MaxDuration));
             move.name = "My kick";
             Assert.That(MoveFactory.IsUnmodifiedTemplate(move), Is.True);
             var edited = MoveFactory.Clone(move);
             edited.tracks[0].keys[1].angle += 1f;
             Assert.That(MoveFactory.IsUnmodifiedTemplate(edited), Is.False);
             edited = MoveFactory.Clone(move);
-            edited.duration = .8f;
+            edited.duration = .4f;
+            foreach (var track in edited.tracks)
+                foreach (var key in track.keys) key.time *= .8f;
+            Assert.That(MoveValidator.Validate(edited), Is.Null);
             Assert.That(MoveFactory.IsUnmodifiedTemplate(edited), Is.False);
             Assert.That(MoveFactory.IsUnmodifiedTemplate(null), Is.False);
         }
@@ -23,7 +26,7 @@ namespace StickFighter.Tests
         [Test]
         public void Templates_HaveFiveSynchronizedPosesAndValidLimits()
         {
-            foreach (var move in new[] { MoveFactory.Punch(), MoveFactory.Kick() })
+            foreach (var move in new[] { MoveFactory.Punch(), MoveFactory.Kick(), MoveFactory.Guard() })
             {
                 Assert.That(MoveValidator.Validate(move), Is.Null);
                 Assert.That(move.tracks.Count, Is.EqualTo(12));
@@ -33,6 +36,31 @@ namespace StickFighter.Tests
                     for (var i = 0; i < 5; i++) Assert.That(track.keys[i].time, Is.EqualTo(move.duration * i / 4f));
                 }
             }
+        }
+
+        [TestCase(MoveKind.Punch, JointId.RightShoulder)]
+        [TestCase(MoveKind.Kick, JointId.RightHip)]
+        public void AttackPlayback_AdvancesStrikeJointsLinearlyWithoutChangingWindup(MoveKind kind, JointId joint)
+        {
+            var move = MoveFactory.CreateDefault(kind);
+            var keys = move.tracks.Find(track => track.joint == joint).keys;
+            keys[1].interpolation = PoseInterpolation.Hold;
+            float expected = (keys[2].angle - keys[1].angle) * .25f;
+            for (int i = 1; i <= 4; i++)
+            {
+                float time = keys[1].time + (keys[2].time - keys[1].time) * i / 4f;
+                Assert.That(MoveEvaluator.SampleAttack(move, joint, time),
+                    Is.EqualTo(keys[1].angle + expected * i).Within(.001f));
+            }
+            Assert.That(MoveEvaluator.SampleAttack(move, joint, .03f), Is.EqualTo(MoveEvaluator.Sample(move, joint, .03f)));
+        }
+
+        [Test]
+        public void Validate_RejectsSkillsOverHalfASecond()
+        {
+            var move = MoveFactory.Guard();
+            move.duration = .5001f;
+            Assert.That(MoveValidator.Validate(move), Does.Contain("0.5 seconds"));
         }
 
         [TestCase(PoseInterpolation.Hold, -160f)]

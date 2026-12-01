@@ -5,10 +5,10 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
 public sealed partial class StickmanController : MonoBehaviour
 {
-    private const float PunchDuration = 0.64f;
-    private const float KickDuration = 0.70f;
+    private const float PunchPoseDuration = 0.64f;
+    private const float KickPoseDuration = 0.70f;
     private enum CombatSkill { Punch, Kick }
-    private const float JumpAnticipation = 0.04f;
+    private const float JumpAnticipation = 0.02f;
     private const float JumpPushDuration = 0.06f;
 
     [SerializeField] private InputActionAsset controls;
@@ -63,7 +63,7 @@ public sealed partial class StickmanController : MonoBehaviour
     private CombatSkill activeSkill, queuedSkill;
     private float actionTransition;
     private bool kickLeft;
-    private Vector3 kickStart;
+    private Vector3 kickStart, kickChamber, kickTarget;
     private Transform[] actionJoints;
     private Quaternion[] actionFromRotations;
     private Vector3[] actionFromPositions;
@@ -78,8 +78,8 @@ public sealed partial class StickmanController : MonoBehaviour
     public float AttackRemaining => actionTime;
     public bool IsGrounded => grounded;
     public float Facing => visual.localScale.x;
-    private float ActionDuration => externalControl && hostedDuration > 0f ? hostedDuration
-        : activeSkill == CombatSkill.Kick ? KickDuration : PunchDuration;
+    private float NativePoseDuration => activeSkill == CombatSkill.Kick ? KickPoseDuration : PunchPoseDuration;
+    private float ActionDuration => externalControl && hostedDuration > 0f ? hostedDuration : MoveValidator.MaxDuration;
     private float jumpWindup, takeoffTime, airborneTime, jumpProgress, launchVelocity;
     private float fallSpeed, landingStrength, landingDuration = 0.22f, recoveryGuard, jumpBlend;
     private bool landingPending, jumpGuard;
@@ -147,6 +147,8 @@ public sealed partial class StickmanController : MonoBehaviour
         hostedAuthoredAttack = false;
         attackCarryRemaining = 0f;
         actionTime = landingTime = 0f;
+        dashRemaining = dashCooldown = 0f;
+        dashPhysicsStep = false;
         wasGrounded = feetReady = stepping = actionQueued = running = leftContact = rightContact = false;
         inputHold = inputDirection = actionTransition = 0f;
         runningLift = jumpWindup = takeoffTime = airborneTime = fallSpeed = recoveryGuard = jumpBlend = 0f;

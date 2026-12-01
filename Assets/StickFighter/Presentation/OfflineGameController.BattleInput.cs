@@ -20,8 +20,8 @@ namespace StickFighter
             };
             Bind(id, "Button JUMP", () => { });
             var controls = root.gameObject.AddComponent<CombatControls>();
-            controls.Initialize(root, Attack, OnTouchGuard,
-                button => gestureMoves[SkillBindingsPanel.StorageSlot(button)].name,
+            controls.Initialize(root, Attack, OnTouchGuard, DashSoloPlayer,
+                button => gestureMoves[SkillBindingsPanel.StorageSlot(button)],
                 () => guardLoadouts[0].name, bindingPanel.KeyLabel);
             combatControls.Add(controls);
             if (id == "Training")
@@ -40,6 +40,13 @@ namespace StickFighter
 
         private bool CanPlay => matchActive && !paused && !ended && !knockoutPending && player != null;
         private bool IsDraftTraining => matchActive && training && testMove != null;
+
+        private void DashSoloPlayer()
+        {
+            if (!CanPlay || localDuel != null) return;
+            player.Move((rightHeld ? 1 : 0) - (leftHeld ? 1 : 0));
+            player.Dash();
+        }
 
         private void OnTouchGuard(bool held)
         {
@@ -116,6 +123,7 @@ namespace StickFighter
             bool heldJump = jumpHeld;
             if (keyboard != null)
             {
+                if (keyboard.leftCtrlKey.wasPressedThisFrame) DashSoloPlayer();
                 for (int skill = 0; skill < SkillLoadout.AttackButtons; skill++)
                     if (keyboard[bindingPanel.KeyFor(skill)].wasPressedThisFrame) Attack(skill);
                 if (keyboard.uKey.wasPressedThisFrame) PlayDraftMove();

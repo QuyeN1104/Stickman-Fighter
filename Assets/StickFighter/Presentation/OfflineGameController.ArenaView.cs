@@ -7,6 +7,9 @@ namespace StickFighter
 {
     public sealed partial class OfflineGameController
     {
+        private const float ArenaWorldHeight = 8.125f;
+        private const float FloorLineFromTop = 642f / 900f;
+
         private void EnsureDisplayCamera()
         {
             if (uiDisplayCamera != null) return;
@@ -43,15 +46,24 @@ namespace StickFighter
             {
                 arenaCamera.clearFlags = CameraClearFlags.SolidColor;
                 arenaCamera.backgroundColor = Color.clear;
-                arenaTexture = new RenderTexture(1600, 432, 16, RenderTextureFormat.ARGB32) { name = "Offline Arena" };
+                arenaTexture = new RenderTexture(1600, 900, 16, RenderTextureFormat.ARGB32) { name = "Offline Arena" };
                 arenaCamera.targetTexture = arenaTexture;
+                arenaCamera.aspect = 1600f / 900f;
+                arenaCamera.orthographicSize = ArenaWorldHeight * .5f;
+                var ground = arena.Find("Ground").GetComponent<BoxCollider2D>();
+                var groundTop = ground.transform.TransformPoint(ground.offset + Vector2.up * (ground.size.y * .5f)).y;
+                var cameraPosition = arenaCamera.transform.position;
+                cameraPosition.y = groundTop + ArenaWorldHeight * (FloorLineFromTop - .5f);
+                arenaCamera.transform.position = cameraPosition;
+                // Gym artwork supplies the floor and walls. Their colliders still bound the fight.
+                arenaCamera.cullingMask &= ~(1 << ground.gameObject.layer);
             }
             var imageObject = new GameObject("Physical Arena", typeof(RectTransform), typeof(RawImage));
             var rect = imageObject.GetComponent<RectTransform>();
             rect.SetParent(root, false);
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-            rect.anchoredPosition = new Vector2(0, -210);
-            rect.sizeDelta = new Vector2(1600, 432);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
             arenaViewport = rect;
             var image = imageObject.GetComponent<RawImage>();
             image.texture = arenaTexture;

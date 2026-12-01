@@ -1,7 +1,11 @@
+using StickFighter;
 using UnityEngine;
 
 public sealed partial class StickmanController
 {
+    private const float PunchStrikeStart = .095f, PunchStrikeEnd = .17f;
+    private const float KickStrikeStart = .10f;
+
     private void LateUpdate() => Animate(Time.deltaTime);
 
     private void Animate(float dt) => AnimatePose(dt, body.linearVelocity);
@@ -43,7 +47,7 @@ public sealed partial class StickmanController
         actionTransition += dt;
         float speed = Mathf.Abs(velocity.x);
         float blend = 1f - Mathf.Exp(-24f * dt);
-        runBlend = Mathf.MoveTowards(runBlend, grounded && !IsHitReacting ? Mathf.Clamp01(speed / moveSpeed) : 0f, dt * 4f);
+        runBlend = Mathf.MoveTowards(runBlend, grounded && !IsHitReacting ? Mathf.Clamp01(speed / moveSpeed) : 0f, dt * 8f);
         momentum = Mathf.Lerp(momentum, grounded ? accelerationX : 0f, 1f - Mathf.Exp(-12f * dt));
         contactCompression = Mathf.MoveTowards(contactCompression, 0f, dt * 8f);
         turnBlend = Mathf.MoveTowards(turnBlend, 0f, dt * 5f);
@@ -110,7 +114,8 @@ public sealed partial class StickmanController
         armSwing = Mathf.Lerp(armSwing, gaitTurn * Mathf.Lerp(14f, 28f, runBlend), 1f - Mathf.Exp(-16f * dt));
         elbowSwing = Mathf.Lerp(elbowSwing, armSwing, 1f - Mathf.Exp(-10f * dt));
         float lean = grounded ? -3.5f * runBlend - Mathf.Clamp(momentum * facing * 0.07f, -3f, 3f) : -4f * runBlend;
-        float t = ActionDuration - actionTime;
+        if (IsDashing) lean -= 9f * Mathf.Clamp01(dashRemaining / FighterKinematics.DashDuration);
+        float t = (1f - actionTime / ActionDuration) * NativePoseDuration;
         float active = actionTime > 0f && activeSkill == CombatSkill.Punch ? 1f : 0f;
         combatBlend = Mathf.MoveTowards(combatBlend, actionTime > 0f ? 1f : 0f, dt / 0.05f);
         float stanceGuard = Mathf.Max(combatBlend, recoveryGuard * (1f - jumpBlend));
@@ -125,7 +130,8 @@ public sealed partial class StickmanController
         float abdomenDrive = Pulse(t, 0.05f, 0.12f, 0.22f, 0.51f) * active;
         float chestDrive = Pulse(t, 0.055f, 0.13f, 0.23f, 0.52f) * active;
         float shoulderDrive = Pulse(t, 0.07f, 0.15f, 0.21f, 0.43f) * active;
-        float extension = Pulse(t, 0.095f, 0.17f, 0.20f, 0.36f) * active;
+        bool linearPunch = active > 0f && t >= PunchStrikeStart && t <= PunchStrikeEnd;
+        float extension = FighterKinematics.StrikeExtension(t, PunchStrikeStart, PunchStrikeEnd, .20f, .36f) * active;
         float settle = Pulse(t, 0.20f, 0.28f, 0.34f, 0.58f) * active;
         float side = leftPunch ? -1f : 1f;
         float hipAngle = -4f * gaitTurn * (1f - combatBlend) + side * (5f * load - 8f * hipDrive);
@@ -228,15 +234,19 @@ public sealed partial class StickmanController
             Vector3 leftGuard = neck.position + visual.TransformVector(new Vector3(0.28f - 0.06f * chestDrive, 0.015f, 0f));
             Vector3 rightGuard = neck.position + visual.TransformVector(new Vector3(0.16f - 0.04f * chestDrive, -0.025f, 0f));
             Vector3 strike = transform.TransformPoint(Vector2.Lerp(punchStart, punchTarget, extension));
-            strike += visual.TransformVector(new Vector3(-0.025f * load * (1f - extension), 0f, 0f));
             float handWeight = Mathf.Max(combatBlend, stanceGuard * Mathf.Lerp(1f, 0.7f, runBlend));
-            Vector3 leftTarget = Vector3.Lerp(leftGuard, strike, leftPunch && activeSkill == CombatSkill.Punch ? combatBlend : 0f);
-            Vector3 rightTarget = Vector3.Lerp(rightGuard, strike, !leftPunch && activeSkill == CombatSkill.Punch ? combatBlend : 0f);
-            SolveLimb(leftArm, leftElbow, Vector3.Lerp(leftElbow.Find("Tip").position, leftTarget, handWeight), true);
-            SolveLimb(rightArm, rightElbow, Vector3.Lerp(rightElbow.Find("Tip").position, rightTarget, handWeight), true);
+            float punchWeight = linearPunch ? 1f : combatBlend;
+            Vector3 leftTarget = Vector3.Lerp(leftGuard, strike, leftPunch && activeSkill == CombatSkill.Punch ? punchWeight : 0f);
+            Vector3 rightTarget = Vector3.Lerp(rightGuard, strike, !leftPunch && activeSkill == CombatSkill.Punch ? punchWeight : 0f);
+            SolveLimb(leftArm, leftElbow, Vector3.Lerp(leftElbow.Find("Tip").position, leftTarget,
+                linearPunch && leftPunch ? 1f : handWeight), true);
+            SolveLimb(rightArm, rightElbow, Vector3.Lerp(rightElbow.Find("Tip").position, rightTarget,
+                linearPunch && !leftPunch ? 1f : handWeight), true);
         }
-        BlendActionPose(true);
+        if (!linearPunch) BlendActionPose(true);
         if (Kicking) AnimateKick(t, dt);
+        if (externalControl && !hostedAuthoredAttack && !HostedGuarding)
+            FitFeetToBodyBase(false);
     }
 
     private static void SetFoot(Transform foot, Vector2 contact, float heelLift, float groundAngle = 0f)
@@ -256,7 +266,7 @@ public sealed partial class StickmanController
         bool redirect = Mathf.Abs(move) > 0.01f && Mathf.Sign(move) != Mathf.Sign(visual.localScale.x);
         turnPreparation = Mathf.MoveTowards(turnPreparation, redirect ? 1f : 0f, dt * 14f);
         // Facing follows intent; velocity and planted-foot animation must not reject a turn.
-        if (hostedAuthoredAttack) return;
+        if (hostedAuthoredAttack || IsDashing) return;
         if (!redirect || actionTime > 0f || IsHitReacting) return;
         ChangeFacing(Mathf.Sign(move));
         turnBlend = 1f;
@@ -284,19 +294,16 @@ public sealed partial class StickmanController
         var upper = kickLeft ? leftLeg : rightLeg;
         var lower = kickLeft ? leftKnee : rightKnee;
         var sole = kickLeft ? leftSole : rightSole;
-        float open = Mathf.SmoothStep(0f, 1f, t / 0.10f);
-        float extension = Pulse(t, 0.08f, 0.22f, 0.28f, 0.50f);
-        Vector3 chamber = upper.position + visual.TransformVector(new Vector3(0.25f, -0.48f, 0f) * ((Proportions.Thigh + Proportions.Shin) / 1.02f));
-        Vector3 strike = upper.position + visual.TransformVector(new Vector3(0.98f, -0.10f, 0f) * ((Proportions.Thigh + Proportions.Shin) / 1.02f));
-        Vector3 start = transform.TransformPoint(kickStart) + sole.TransformVector(Vector3.zero);
-        Vector3 target = Vector3.Lerp(start, chamber, open);
-        target = Vector3.Lerp(target, strike, extension);
+        float open = Mathf.SmoothStep(0f, 1f, t / KickStrikeStart);
+        float extension = FighterKinematics.StrikeExtension(t, KickStrikeStart, .22f, .28f, .50f);
+        Vector3 chamber = Vector3.Lerp(kickStart, kickChamber, open);
+        Vector3 target = transform.TransformPoint(Vector3.Lerp(chamber, kickTarget, extension));
         if (grounded && t > 0.48f)
         {
             float x = transform.position.x + (kickLeft ? -0.26f : 0.26f) * visual.localScale.x;
             SampleContact(x, bodyCollider.bounds.min.y + GroundOffset, out var floor, out _);
             Vector3 ankle = (Vector3)floor + sole.TransformVector(Vector3.zero);
-            target = Vector3.Lerp(target, ankle, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.48f, KickDuration, t)));
+            target = Vector3.Lerp(target, ankle, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.48f, KickPoseDuration, t)));
         }
         SolveLimb(upper, lower, target, false);
         sole.localRotation = Quaternion.Euler(0f, 0f, -12f * extension);

@@ -5,6 +5,24 @@ namespace StickFighter.Tests
     public sealed class FighterKinematicsTests
     {
         [Test]
+        public void StrikeExtension_ProgressesInEqualStepsBeforeEasedRecovery()
+        {
+            for (int i = 0; i <= 4; i++)
+                Assert.That(FighterKinematics.StrikeExtension(.1f + i * .025f, .1f, .2f, .25f, .4f),
+                    Is.EqualTo(i * .25f).Within(.001f));
+            Assert.That(FighterKinematics.StrikeExtension(.26f, .1f, .2f, .25f, .4f), Is.GreaterThan(.95f));
+        }
+
+        [Test]
+        public void DashSpeed_EasesFromTheBurstAndLeavesTimeBeforeAnotherDash()
+        {
+            Assert.That(FighterKinematics.DashSpeed(FighterKinematics.DashDuration), Is.EqualTo(11f).Within(.001f));
+            Assert.That(FighterKinematics.DashSpeed(FighterKinematics.DashDuration * .5f), Is.EqualTo(8.2f).Within(.001f));
+            Assert.That(FighterKinematics.DashSpeed(0f), Is.EqualTo(5.4f).Within(.001f));
+            Assert.That(FighterKinematics.DashCooldown, Is.EqualTo(5f));
+        }
+
+        [Test]
         public void StepBlend_StartAndLandingEaseWithoutOvershootOrReversal()
         {
             float previous = 0f;

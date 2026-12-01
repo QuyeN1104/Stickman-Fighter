@@ -213,9 +213,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StickmanController
   controls: {fileID: -944628639613478452, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   externalControl: 1
-  moveSpeed: 2.4
-  moveAcceleration: 10
-  moveDeceleration: 14
+  moveSpeed: 4.2
+  moveAcceleration: 35
+  moveDeceleration: 42
   jumpSpeed: 11
   bodyProportions:
     thighLength: 0.660776

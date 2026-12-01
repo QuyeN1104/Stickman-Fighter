@@ -11,8 +11,11 @@ namespace StickFighter
         public readonly float MaxImpulse;
         public readonly float MaxTorque;
 
-        private static readonly AttackProfile Punch = new AttackProfile(12, 24f, 0.25f, 0.58f, 0.14f, 1.8f, 3f, 30f);
-        private static readonly AttackProfile Kick = new AttackProfile(22, 36f, 0.25f, 0.62f, 0.22f, 2.2f, 4.5f, 40f);
+        private static readonly AttackProfile Punch = new AttackProfile(12, 24f, 0.25f, 0.58f, 0.10f, 1.8f, 3f, 30f);
+        private static readonly AttackProfile Kick = new AttackProfile(22, 36f, 0.25f, 0.62f, 0.16f, 2.2f, 4.5f, 40f);
+
+        public static float PlaybackDuration(MoveDefinition move, bool authored) =>
+            authored ? move.duration : move.duration * .75f;
 
         private AttackProfile(int damage, float staminaCost, float activeStart, float activeEnd, float recovery, float maxRange, float maxImpulse, float maxTorque)
         {

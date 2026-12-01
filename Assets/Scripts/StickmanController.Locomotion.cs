@@ -4,6 +4,32 @@ using UnityEngine;
 
 public sealed partial class StickmanController
 {
+    private float dashRemaining, dashCooldown, dashDirection;
+    private bool dashPhysicsStep;
+    public bool IsDashing => dashPhysicsStep || dashRemaining > .0001f;
+    public float DashCooldownProgress => 1f - Mathf.Clamp01(dashCooldown / FighterKinematics.DashCooldown);
+    public bool CanHostedDash => externalControl && isActiveAndEnabled && grounded && !IsKnockedOut && !IsHitReacting
+        && !HostedGuarding && !hostedAuthoredAttack && actionTime <= 0f && jumpWindup <= 0f && dashCooldown <= 0f;
+
+    public bool TryHostedDash()
+    {
+        if (!CanHostedDash) return false;
+        dashDirection = Mathf.Abs(move) > .01f ? Mathf.Sign(move) : Facing;
+        if (dashDirection != Facing) ChangeFacing(dashDirection);
+        dashRemaining = FighterKinematics.DashDuration;
+        dashCooldown = FighterKinematics.DashCooldown;
+        lastJumpPressed = float.NegativeInfinity;
+        return true;
+    }
+
+    private void CancelDash()
+    {
+        if (!IsDashing) return;
+        dashRemaining = 0f;
+        dashPhysicsStep = false;
+        if (body != null) body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+    }
+
     public void Drive(float axis, bool heldJump, bool pressedJump, bool readDevices = false)
     {
         if (!externalControl || !isActiveAndEnabled) return;
@@ -16,7 +42,7 @@ public sealed partial class StickmanController
         }
         move = float.IsNaN(axis) || float.IsInfinity(axis) ? 0f : Mathf.Clamp(axis, -1f, 1f);
         jumpHeld = heldJump;
-        if (pressedJump) lastJumpPressed = Time.time;
+        if (pressedJump && !IsDashing) lastJumpPressed = Time.time;
     }
 
     private void Update()
@@ -35,6 +61,7 @@ public sealed partial class StickmanController
 
     private void FixedUpdate()
     {
+        dashPhysicsStep = false;
         Vector2 velocity = body.linearVelocity;
         if (velocity.y <= 0.05f) jumping = false;
         grounded = bodyCollider.IsTouching(groundFilter) && !jumping;
@@ -64,6 +91,22 @@ public sealed partial class StickmanController
 
         bool reacting = IsHitReacting;
         hitTime = Mathf.Max(0f, hitTime - Time.fixedDeltaTime);
+        if (externalControl)
+        {
+            dashCooldown = Mathf.Max(0f, dashCooldown - Time.fixedDeltaTime);
+            if (IsDashing && grounded && !reacting)
+            {
+                // The exchange runs after this controller, before the same physics step.
+                dashPhysicsStep = true;
+                velocity.x = dashDirection * FighterKinematics.DashSpeed(dashRemaining);
+                dashRemaining = Mathf.Max(0f, dashRemaining - Time.fixedDeltaTime);
+                accelerationX = 0f;
+                wasGrounded = grounded;
+                body.linearVelocity = velocity;
+                return;
+            }
+            dashRemaining = 0f;
+        }
         float acceleration = reacting ? CombatImpact.Braking
             : Mathf.Abs(move) > 0.01f ? moveAcceleration : moveDeceleration;
         float targetSpeed = reacting || grounded && Kicking ? 0f : move * moveSpeed * (HostedGuarding ? .4f : 1f);

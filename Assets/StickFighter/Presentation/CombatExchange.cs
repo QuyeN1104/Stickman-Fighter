@@ -21,8 +21,12 @@ namespace StickFighter
     [DefaultExecutionOrder(200)]
     public sealed class CombatExchange : MonoBehaviour
     {
+        private const float DashSeparationGrace = .10f;
         private readonly List<CombatHit> pending = new List<CombatHit>(4);
         private readonly List<PrototypeFighter> sampled = new List<PrototypeFighter>(2);
+        private PrototypeFighter dashFirst, dashSecond;
+        private bool dashContactIgnored;
+        private float dashSeparationTime;
         public event System.Action<Vector2> ContactResolved;
         public event System.Action<CombatHit> HitResolved;
         public void Sample(PrototypeFighter fighter) { if (sampled.Count < 2 && !sampled.Contains(fighter)) sampled.Add(fighter); }
@@ -31,6 +35,39 @@ namespace StickFighter
             if (pending.Count < 4 && hit.Attacker != null && hit.Victim != null) pending.Add(hit);
         }
         public void Clear() { pending.Clear(); sampled.Clear(); }
+
+        internal void SetDashFighters(PrototypeFighter first, PrototypeFighter second)
+        {
+            SetDashContactIgnored(false);
+            dashFirst = first;
+            dashSecond = second;
+            dashSeparationTime = 0f;
+        }
+
+        private void FixedUpdate()
+        {
+            if (dashFirst == null || dashSecond == null) return;
+            if (dashFirst.IsDashing || dashSecond.IsDashing)
+            {
+                SetDashContactIgnored(true);
+                dashSeparationTime = DashSeparationGrace;
+            }
+            else if (dashContactIgnored)
+            {
+                dashSeparationTime -= Time.fixedDeltaTime;
+                if (dashSeparationTime <= 0f || !Physics2D.Distance(dashFirst.BodyCollider, dashSecond.BodyCollider).isOverlapped)
+                    SetDashContactIgnored(false);
+            }
+        }
+
+        private void SetDashContactIgnored(bool ignore)
+        {
+            if (dashContactIgnored == ignore) return;
+            if (dashFirst != null && dashSecond != null
+                && dashFirst.BodyCollider.isActiveAndEnabled && dashSecond.BodyCollider.isActiveAndEnabled)
+                Physics2D.IgnoreCollision(dashFirst.BodyCollider, dashSecond.BodyCollider, ignore);
+            dashContactIgnored = ignore;
+        }
         private void LateUpdate()
         {
             if (Time.timeScale <= 0f) { Clear(); return; }
@@ -58,6 +95,6 @@ namespace StickFighter
             }
             pending.Clear();
         }
-        private void OnDisable() { Clear(); }
+        private void OnDisable() { Clear(); SetDashFighters(null, null); }
     }
 }

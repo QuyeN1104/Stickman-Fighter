@@ -59,6 +59,30 @@ namespace StickFighter.Tests
         }
 
         [Test]
+        public void LegacyLongMove_CompressesKeysAndKeepsItsAssignmentAndOriginalFile()
+        {
+            var move = MoveFactory.Kick();
+            Assert.That(store.Save(move, out var error), Is.True, error);
+            Assert.That(store.SaveLoadout(null, move.id, out error), Is.True, error);
+            var path = Path.Combine(directory, move.id + ".json");
+            move.duration = 1f;
+            foreach (var track in move.tracks)
+                foreach (var key in track.keys) key.time *= 2f;
+            string original = UnityEngine.JsonUtility.ToJson(move);
+            File.WriteAllText(path, original);
+
+            Assert.That(store.LoadLoadout(out var warning)[1], Is.EqualTo(move.id));
+            Assert.That(warning, Is.Null);
+            Assert.That(store.TryResolveBinding(move.id, out var loaded, out error), Is.True, error);
+            Assert.That(loaded.duration, Is.EqualTo(MoveValidator.MaxDuration));
+            Assert.That(MoveValidator.FrameCount(loaded), Is.EqualTo(5));
+            Assert.That(loaded.tracks[0].keys[1].time, Is.EqualTo(.125f));
+            Assert.That(loaded.tracks[0].keys[1].angle, Is.EqualTo(move.tracks[0].keys[1].angle));
+            Assert.That(store.Save(move, out _), Is.False);
+            Assert.That(File.ReadAllText(path), Is.EqualTo(original));
+        }
+
+        [Test]
         public void FullLibrary_RejectsFiftyFirstMoveButAllowsUpdatingExistingMove()
         {
             MoveDefinition first = null;

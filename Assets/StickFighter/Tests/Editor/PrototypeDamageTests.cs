@@ -105,7 +105,7 @@ namespace StickFighter.Tests
             Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth));
             rightFoot.position = leftFoot.position;
             Resolve();
-            Assert.That(Health(), Is.EqualTo(170));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth - 30));
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace StickFighter.Tests
                 leftFoot.position = hurtbox.bounds.center + Vector3.left * 0.38f;
                 Resolve();
             }
-            Assert.That(Health(), Is.EqualTo(140));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth - 60));
         }
 
         [Test]
@@ -154,13 +154,13 @@ namespace StickFighter.Tests
             rightWrist.position = near;
             Set(attacker, "elapsed", .1f);
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(184));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth - 16));
             leftWrist.position = near;
             Set(attacker, "elapsed", .3f);
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(168));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth - 32));
             Resolve(false);
-            Assert.That(Health(), Is.EqualTo(168));
+            Assert.That(Health(), Is.EqualTo(FighterVitals.MaxHealth - 32));
             Assert.That((int)attacker.GetType().GetProperty("Health").GetValue(attacker), Is.EqualTo(FighterVitals.MaxHealth));
         }
 
@@ -249,7 +249,7 @@ namespace StickFighter.Tests
                 Call(exchange, "LateUpdate");
                 controller.GetType().GetMethod("GetHostedAngles").Invoke(controller, new object[] { actual });
                 for (int i = 0; i < actual.Length; i++)
-                    Assert.That(actual[i], Is.EqualTo(MoveEvaluator.Sample(move, (JointId)i, time)).Within(.01f),
+                    Assert.That(actual[i], Is.EqualTo(MoveEvaluator.SampleAttack(move, (JointId)i, time)).Within(.01f),
                         $"{(JointId)i} at {time}s, distance {distance}");
             }
             Assert.That(attacker.GetType().GetProperty("IsPlayingAuthoredAttack").GetValue(attacker), Is.False);
@@ -358,6 +358,7 @@ namespace StickFighter.Tests
             var channels = new[] { spine, AddJoint("Neck", chest), leftArm, leftElbow, rightArm, rightElbow,
                 leftHip, leftFoot.parent, leftSole, rightHip, rightFoot.parent, rightSole };
             Set(controller, "externalControl", true);
+            Set(controller, "bodyCollider", attacker.GetComponent<CapsuleCollider2D>());
             Set(controller, "hips", hips); Set(controller, "chest", chest);
             Set(controller, "leftArm", leftArm); Set(controller, "rightArm", rightArm);
             Set(controller, "leftElbow", leftElbow); Set(controller, "rightElbow", rightElbow);

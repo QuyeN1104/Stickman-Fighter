@@ -65,7 +65,7 @@ public sealed partial class StickmanController
             var hit = groundHits[i];
             if (hit.collider == bodyCollider || hit.rigidbody != null || hit.fraction <= 0f || hit.normal.y < 0.65f)
                 continue;
-            contact = hit.point + hit.normal * 0.09f;
+            contact = hit.point + hit.normal * GroundOffset;
             angle = Mathf.Atan2(hit.normal.y, hit.normal.x) * Mathf.Rad2Deg - 90f;
             return true;
         }
@@ -80,8 +80,8 @@ public sealed partial class StickmanController
         float facing = visual.localScale.x;
         float speed = Mathf.Abs(velocity), pace = Mathf.Clamp01(speed / moveSpeed);
         bool moving = speed > 0.10f;
-        float sustain = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.65f, inputHold));
-        running = moving && sustain > 0.65f && speed > 4f;
+        float sustain = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.32f, inputHold));
+        running = moving && sustain > 0.55f && speed > 3.2f;
         leftHeelLift = rightHeelLift = 0f;
         if (!feetReady)
         {
@@ -169,7 +169,7 @@ public sealed partial class StickmanController
         }
         runningLift = Mathf.Lerp(runningLift, !leftContact && !rightContact && running ? 0.03f : 0f, 1f - Mathf.Exp(-24f * dt));
         if (stepping) return;
-        float plannedDuration = actionTime > 0f ? 0.24f : Mathf.Lerp(0.44f, 0.34f, pace);
+        float plannedDuration = actionTime > 0f ? 0.19f : Mathf.Lerp(0.30f, 0.19f, pace);
         float intendedSpeed = Mathf.Abs(move) > 0.01f ? move * moveSpeed : 0f;
         float lead = moving ? FighterKinematics.PredictTravel(velocity, intendedSpeed,
             Mathf.Abs(move) > 0.01f ? moveAcceleration : moveDeceleration, plannedDuration)

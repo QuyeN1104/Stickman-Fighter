@@ -4,6 +4,7 @@ namespace StickFighter
 {
     public sealed class CombatTimeState
     {
+        private const float ImpactHold = .035f, ImpactEase = .075f, ImpactScale = .4f;
         public bool Paused { get; set; }
         public bool Knockout { get; private set; }
         public float Age { get; private set; }
@@ -16,7 +17,7 @@ namespace StickFighter
             {
                 if (Paused) return 0f;
                 if (Knockout) return Age < .3f ? .22f : Lerp(.22f, 1f, (Age - .3f) / .55f);
-                if (impact) return Age < .07f ? .18f : Lerp(.18f, 1f, (Age - .07f) / .14f);
+                if (impact) return Age < ImpactHold ? ImpactScale : Lerp(ImpactScale, 1f, (Age - ImpactHold) / ImpactEase);
                 return 1f;
             }
         }
@@ -35,7 +36,7 @@ namespace StickFighter
             if (Paused || float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds <= 0f) return;
             if (!impact && !Knockout) return;
             Age = Math.Min(10f, Age + seconds);
-            if (!Knockout && Age >= .21f) { impact = false; Age = 0f; }
+            if (!Knockout && Age >= ImpactHold + ImpactEase) { impact = false; Age = 0f; }
         }
         public void Reset() { Paused = Knockout = impact = false; Age = 0f; }
         private static float Lerp(float a, float b, float t) => a + (b - a) * Math.Max(0f, Math.Min(1f, t));

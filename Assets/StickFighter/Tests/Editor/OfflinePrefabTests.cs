@@ -1,3 +1,5 @@
+using System;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -19,10 +21,13 @@ namespace StickFighter.Tests
             Assert.That(controller, Is.Not.Null);
             var fields = new SerializedObject(controller);
             Assert.That(fields.FindProperty("externalControl").boolValue, Is.True);
-            Assert.That(fields.FindProperty("moveSpeed").floatValue, Is.EqualTo(2.4f));
+            Assert.That(fields.FindProperty("moveSpeed").floatValue, Is.EqualTo(4.2f));
+            Assert.That(fields.FindProperty("moveAcceleration").floatValue, Is.EqualTo(35f));
+            Assert.That(fields.FindProperty("moveDeceleration").floatValue, Is.EqualTo(42f));
             Assert.That(fields.FindProperty("jumpSpeed").floatValue, Is.EqualTo(11f));
         }
 
+        [TestCase("dash", .25f, .45f)]
         [TestCase("block", .15f, .35f)]
         [TestCase("ko", .40f, .70f)]
         [TestCase("hit", .15f, .25f)]
@@ -34,6 +39,60 @@ namespace StickFighter.Tests
             Assert.That(clip, Is.Not.Null);
             Assert.That(clip, Is.Not.SameAs(Resources.Load<AudioClip>("StickFighterAudio/swing")));
             Assert.That(clip.length, Is.InRange(minLength, maxLength));
+        }
+
+        [Test]
+        public void DashPassThrough_OnlyIgnoresTheFighterPairAndWaitsForBothDashes()
+        {
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+            var host = new GameObject("Dash collision test");
+            try
+            {
+                var exchange = host.AddComponent(Type.GetType("StickFighter.CombatExchange, Assembly-CSharp", true));
+                var wall = host.AddComponent<BoxCollider2D>();
+                var first = CreateDashFighter(host.transform, "First");
+                var second = CreateDashFighter(host.transform, "Second");
+                var firstBody = first.GetComponent<CapsuleCollider2D>();
+                var secondBody = second.GetComponent<CapsuleCollider2D>();
+                var firstController = first.GetComponent("StickmanController");
+                var secondController = second.GetComponent("StickmanController");
+                var dashStep = firstController.GetType().GetField("dashPhysicsStep", members);
+                var setPair = exchange.GetType().GetMethod("SetDashFighters", members);
+                var advance = exchange.GetType().GetMethod("FixedUpdate", members);
+                setPair.Invoke(exchange, new object[] { first, second });
+                dashStep.SetValue(firstController, true);
+                dashStep.SetValue(secondController, true);
+                advance.Invoke(exchange, null);
+                Assert.That(Physics2D.GetIgnoreCollision(firstBody, secondBody), Is.True);
+                Assert.That(Physics2D.GetIgnoreCollision(firstBody, wall), Is.False);
+                Assert.That(Physics2D.GetIgnoreCollision(secondBody, wall), Is.False);
+
+                dashStep.SetValue(firstController, false);
+                advance.Invoke(exchange, null);
+                Assert.That(Physics2D.GetIgnoreCollision(firstBody, secondBody), Is.True);
+                dashStep.SetValue(secondController, false);
+                Physics2D.SyncTransforms();
+                advance.Invoke(exchange, null);
+                Assert.That(Physics2D.GetIgnoreCollision(firstBody, secondBody), Is.True,
+                    "An overlapping pair receives a short separation window after the dash.");
+                second.transform.position = Vector3.right * 3f;
+                Physics2D.SyncTransforms();
+                advance.Invoke(exchange, null);
+                Assert.That(Physics2D.GetIgnoreCollision(firstBody, secondBody), Is.False);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
+        }
+
+        private static Component CreateDashFighter(Transform parent, string name)
+        {
+            const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            var type = Type.GetType("StickFighter.PrototypeFighter, Assembly-CSharp", true);
+            var fighter = root.AddComponent(type);
+            type.GetField("controller", members).SetValue(fighter, root.GetComponent("StickmanController"));
+            type.GetField("capsule", members).SetValue(fighter, root.GetComponent<CapsuleCollider2D>());
+            return fighter;
         }
 
         [Test]

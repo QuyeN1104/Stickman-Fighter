@@ -8,7 +8,7 @@ namespace StickFighter
         private static readonly string[] CueNames =
         {
             "select", "back", "confirm", "error", "frame", "play", "save", "equip",
-            "jump", "land", "swing", "hit", "dummy", "victory", "defeat", "block", "ko",
+            "jump", "land", "swing", "hit", "dummy", "victory", "defeat", "dash", "block", "ko",
             "stronghit", "strongpunch"
         };
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
@@ -85,7 +85,7 @@ namespace StickFighter
             else Debug.LogWarning("Stick Fighter feedback shader missing; audio remains available.", this);
             foreach (var pair in clips)
                 if (pair.Value == null) Debug.LogWarning("Missing feedback clip: " + pair.Key, this);
-            Debug.Assert(voices.Length == 8 && effects.Length == 8 && clips.Count == CueNames.Length && clips.Count <= 19,
+            Debug.Assert(voices.Length == 8 && effects.Length == 8 && clips.Count == CueNames.Length && clips.Count <= 20,
                 "Feedback allocations must stay bounded.", this);
         }
 
@@ -98,6 +98,12 @@ namespace StickFighter
         public void Cue(string cue, Vector2 worldPosition = default)
         {
             if (!initialized || cue == null) return;
+            if (cue == "dash" || cue == "dash_end")
+            {
+                if (!gameplay || Suspended) return;
+                SpawnEffect(worldPosition, cue == "dash" ? EffectShape.DashOut : EffectShape.DashIn, .19f);
+                if (cue == "dash_end") return;
+            }
             string clipName;
             switch (cue)
             {
@@ -110,7 +116,7 @@ namespace StickFighter
             if (!clips.TryGetValue(clipName, out var clip)) return;
             bool impactCue = cue == "hit" || cue == "dummy" || cue == "stronghit" || cue == "strongpunch" || cue == "block";
             bool combatCue = impactCue || cue == "jump" || cue == "land" || cue == "swing" || cue == "ko"
-                || cue == "step" || cue == "kickswing" || cue == "hurt";
+                || cue == "step" || cue == "kickswing" || cue == "hurt" || cue == "dash";
             if (Background || combatCue && (!gameplay || paused)) return;
             float cooldown = cue == "step" ? 0.22f : cue == "hurt" ? 0.18f : cue == "frame" ? 0.12f
                 : impactCue ? 0.08f : 0.045f;
@@ -127,7 +133,7 @@ namespace StickFighter
                     voice.pitch = cue == "step" ? highStep ? 1.04f : 0.96f
                         : cue == "dummy" ? .88f : cue == "kickswing" ? .94f
                         : cue == "swing" ? 1.08f : cue == "hurt" ? 1.2f : 1f;
-                    voiceGains[i] = cue == "step" ? 0.12f : 0.25f;
+                    voiceGains[i] = cue == "step" ? 0.12f : combatCue ? 0.30f : 0.25f;
                     voice.volume = master * sfx * voiceGains[i];
                     voice.Play();
                     break;
@@ -135,12 +141,12 @@ namespace StickFighter
             }
             if (impactCue || cue == "ko")
             {
-                SpawnEffect(worldPosition, false, cue == "ko" ? .34f : .18f);
+                SpawnEffect(worldPosition, EffectShape.Impact, cue == "ko" ? .34f : .18f);
                 if (shake && !reducedMotion) shakeRemaining = 0.12f;
             }
-            else if (cue == "land" || cue == "jump") SpawnEffect(worldPosition, true, 0.3f);
+            else if (cue == "land" || cue == "jump") SpawnEffect(worldPosition, EffectShape.Puff, 0.3f);
             else if ((cue == "swing" || cue == "kickswing") && !reducedMotion)
-                SpawnEffect(worldPosition, true, 0.14f);
+                SpawnEffect(worldPosition, EffectShape.Puff, 0.14f);
         }
 
         public void SetPaused(bool value)

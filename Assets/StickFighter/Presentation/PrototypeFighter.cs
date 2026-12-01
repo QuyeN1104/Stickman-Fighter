@@ -30,6 +30,7 @@ namespace StickFighter
         private bool guardButtonHeld, guardFromButton, guardStaminaBlocked;
         private float guardElapsed, guardRetry, guardComplexity;
         private bool cinematic;
+        private bool dashEffectActive;
         public CombatExchange Exchange { private get; set; }
         public event Action<Vector2> PhysicalImpact;
         public GuardSettings GuardProfileSettings => guardSettings ?? new GuardSettings();
@@ -101,9 +102,23 @@ namespace StickFighter
         public void Move(float value) { axis = ControlsEnabled && Alive && Finite(value) ? Mathf.Clamp(value, -1, 1) : 0; }
         public void SetJumpHeld(bool value) { jumpHeld = value; }
         public void Face(float x) { if (ControlsEnabled && Alive && Finite(x)) controller.FaceHosted(x); }
+        public bool CanDash => ControlsEnabled && Alive && controller != null && controller.CanHostedDash;
+        internal float DashCooldownProgress => controller != null ? controller.DashCooldownProgress : 1f;
+        internal bool IsDashing => controller != null && controller.IsDashing;
+        internal Collider2D BodyCollider => capsule;
+        public void Dash()
+        {
+            if (!CanDash) return;
+            controller.Drive(axis, jumpHeld, false, PlayerInput);
+            if (!controller.TryHostedDash()) return;
+            jumpPressed = false;
+            dashEffectActive = true;
+            Feedback?.Invoke("dash", capsule.bounds.center);
+        }
+
         public bool Jump()
         {
-            if (!ControlsEnabled || !Alive || controller.IsHitReacting) return false;
+            if (!ControlsEnabled || !Alive || controller.IsHitReacting || controller.IsDashing) return false;
             jumpPressed = true;
             return true;
         }
@@ -130,6 +145,11 @@ namespace StickFighter
             {
                 if (cinematic && IsPlayingAuthoredAttack) AdvanceAttack();
                 return;
+            }
+            if (dashEffectActive && !IsDashing)
+            {
+                dashEffectActive = false;
+                Feedback?.Invoke("dash_end", capsule.bounds.center);
             }
             Stamina = GuardRules.Recover(Stamina, IsGuarding, Time.deltaTime, guardSettings, guardComplexity);
             if (guardMove != null)
@@ -179,6 +199,7 @@ namespace StickFighter
 
         private void CancelPendingInput()
         {
+            dashEffectActive = false;
             axis = 0; jumpHeld = jumpPressed = false;
             guardButtonHeld = false; guardStaminaBlocked = false; guardRetry = 0f; EndGuard();
             pending = null; pendingAuthored = false;

@@ -133,7 +133,9 @@ namespace StickFighter
                 if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds) || float.IsNaN(seconds) || float.IsInfinity(seconds))
                 { RefreshInspector(); return; }
                 float oldHold = times[frame + 1] - times[frame];
-                float duration = Mathf.Clamp(move.duration + Mathf.Clamp(seconds, .02f, 2f) - oldHold, .2f, 2f);
+                float requestedDuration = move.duration + Mathf.Max(.02f, seconds) - oldHold;
+                float duration = Mathf.Clamp(requestedDuration,
+                    MoveValidator.MinDuration, MoveValidator.MaxDuration);
                 float difference = duration - move.duration;
                 Change(() =>
                 {
@@ -144,6 +146,7 @@ namespace StickFighter
                     }
                     move.duration = duration;
                 });
+                if (requestedDuration > MoveValidator.MaxDuration) hintLabel.text = "A skill can last at most 0.50 s.";
             });
         }
     }

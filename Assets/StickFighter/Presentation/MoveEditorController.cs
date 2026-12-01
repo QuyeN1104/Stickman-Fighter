@@ -199,7 +199,7 @@ namespace StickFighter
             for (int i = 0; i < priorAngles.Length; i++) priorAngles[i] = MoveEvaluator.Sample(move, (JointId)i, previousTime);
             MovePoseMath.Evaluate(priorAngles, priorPoints, proportions);
             priorDrawing.DrawWithProfile(priorPoints, proportions);
-            for (int i = 0; i < angles.Length; i++) angles[i] = MoveEvaluator.Sample(move, (JointId)i, time);
+            for (int i = 0; i < angles.Length; i++) angles[i] = MoveEvaluator.SampleAttack(move, (JointId)i, time);
             MovePoseMath.Evaluate(angles, points, proportions);
             drawing.DrawWithProfile(points, proportions);
             for (int i = 0; i < handles.Length; i++) handles[i].anchoredPosition = new Vector2(408, -231) + points[i] * 140;

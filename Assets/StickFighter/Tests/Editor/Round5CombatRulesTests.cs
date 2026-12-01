@@ -101,11 +101,11 @@ namespace StickFighter.Tests
         public void SlowMotion_RestoresSpeedAndPausePreservesRemainingEffect()
         {
             var clock = new CombatTimeState(); clock.Hit();
-            Assert.That(clock.Scale, Is.EqualTo(.18f));
+            Assert.That(clock.Scale, Is.EqualTo(.4f));
             clock.Advance(.05f); clock.Paused = true;
             clock.Advance(3); Assert.That(clock.Age, Is.EqualTo(.05f));
             Assert.That(clock.Scale, Is.Zero);
-            clock.Paused = false; clock.Advance(.3f);
+            clock.Paused = false; clock.Advance(.061f);
             Assert.That(clock.Scale, Is.EqualTo(1f));
         }
 

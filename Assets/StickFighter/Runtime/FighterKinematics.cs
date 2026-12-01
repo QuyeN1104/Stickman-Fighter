@@ -6,6 +6,21 @@ namespace StickFighter
     {
         public const float HipLimit = 180f;
         public const float AttackCarryDuration = .18f;
+        public const float DashDuration = .16f;
+        public const float DashCooldown = 5f;
+
+        public static float DashSpeed(float remaining)
+        {
+            float burst = Math.Max(0f, Math.Min(1f, remaining / DashDuration));
+            return 5.4f + 5.6f * burst;
+        }
+
+        public static float StrikeExtension(float time, float start, float peak, float hold, float end)
+        {
+            float extension = Math.Max(0f, Math.Min(1f, (time - start) / (peak - start)));
+            float recovery = Math.Max(0f, Math.Min(1f, (time - hold) / (end - hold)));
+            return extension * (1f - recovery * recovery * (3f - 2f * recovery));
+        }
 
         public static float AttackCarryTarget(float normalTarget, float entrySpeed, float remaining)
         {

@@ -10,15 +10,20 @@ namespace StickFighter
         public const int MaxFrames = 20;
         public const int LegacyKeysPerTrack = 64;
         public const int MaxKeysPerTrack = MaxFrames;
+        public const float MinDuration = .2f;
+        public const float MaxDuration = .5f;
 
-        public static string Validate(MoveDefinition move, bool allowLegacyKnees = false, bool allowLegacyFrames = false)
+        public static string Validate(MoveDefinition move, bool allowLegacyKnees = false, bool allowLegacyFrames = false,
+            bool allowLegacyDuration = false)
         {
             if (move == null) return "The move is missing.";
             if (move.schemaVersion != 1 || move.rigId != "fighter-v1") return "This move uses an unsupported format or fighter rig.";
             if (!IsValidId(move.id)) return "The move ID must be a 32-character hexadecimal GUID.";
             if (string.IsNullOrWhiteSpace(move.name) || move.name.Length > 32 || HasControlCharacter(move.name)) return "Use a move name of 1–32 printable characters.";
             if (!Enum.IsDefined(typeof(MoveKind), move.kind)) return "The attack type is unsupported.";
-            if (!Finite(move.duration) || move.duration < 0.2f || move.duration > 2f) return "Move duration must be between 0.2 and 2 seconds.";
+            if (!Finite(move.duration) || move.duration < MinDuration || move.duration > (allowLegacyDuration ? 2f : MaxDuration))
+                return allowLegacyDuration ? "Legacy move duration is outside 0.2–2 seconds."
+                    : "Move duration must be between 0.2 and 0.5 seconds.";
             if (move.tracks == null || move.tracks.Count == 0 || move.tracks.Count > 12) return "A move needs 1–12 joint tracks.";
             var joints = new HashSet<JointId>();
             var frames = new HashSet<float> { 0f, move.duration };

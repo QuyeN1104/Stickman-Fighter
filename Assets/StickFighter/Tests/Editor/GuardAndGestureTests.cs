@@ -21,11 +21,14 @@ namespace StickFighter.Tests
         {
             var profile = new FighterProportions(); var settings = new GuardSettings();
             var simple = MoveFactory.Guard();
+            simple.duration = .4f;
+            foreach (var track in simple.tracks)
+                foreach (var key in track.keys) key.time *= .8f;
             float original = GuardRules.Cost(simple, profile, null, settings);
             var longer = MoveFactory.Clone(simple);
-            longer.duration = 1f;
+            longer.duration = MoveValidator.MaxDuration;
             foreach (var track in longer.tracks)
-                track.keys.Add(new PoseKey { time = 1f, angle = track.keys[track.keys.Count - 1].angle });
+                track.keys.Add(new PoseKey { time = longer.duration, angle = track.keys[track.keys.Count - 1].angle });
             Assert.That(GuardRules.Cost(longer, profile, null, settings), Is.EqualTo(original).Within(.001f));
             var complex = MoveFactory.Clone(simple);
             var shoulder = complex.tracks.Find(track => track.joint == JointId.RightShoulder);

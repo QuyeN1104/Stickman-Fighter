@@ -26,6 +26,7 @@ namespace StickFighter
             opponent = CreateFighter("Opponent", new Vector2(1.2f, 1.15f), -1, opponentColor);
             player.Exchange = opponent.Exchange = exchange;
             exchange.Clear();
+            exchange.SetDashFighters(player, opponent);
             player.Target = opponent;
             // Local duels route both fighters through their own keyboard bindings.
             player.PlayerInput = duel == null;
@@ -136,6 +137,7 @@ namespace StickFighter
             lastPlayerHitTime = -10f;
             ReleaseControls(); feedback.ClearEffects(); feedback.SetPaused(false);
             exchange.Clear(); timeEffects.ResetRound();
+            exchange.SetDashFighters(player, opponent);
             Show(training ? "Training" : "Battle");
             RefreshHealth();
         }
@@ -168,7 +170,7 @@ namespace StickFighter
             if (bindingPanel != null) bindingPanel.Close();
             if (savePanel != null) savePanel.Close();
             if (managementPanel != null) managementPanel.Close();
-            if (exchange != null) exchange.Clear();
+            if (exchange != null) { exchange.Clear(); exchange.SetDashFighters(null, null); }
             if (timeEffects != null) timeEffects.ResetRound();
             if (player != null) { player.CancelInput(); player.gameObject.SetActive(false); Destroy(player.gameObject); }
             if (opponent != null) { opponent.CancelInput(); opponent.gameObject.SetActive(false); Destroy(opponent.gameObject); }
@@ -197,7 +199,7 @@ namespace StickFighter
             foreach (var controls in combatControls)
             {
                 controls.Refresh();
-                controls.SetTrainingDraft(IsDraftTraining ? testMove.name : null);
+                controls.SetTrainingDraft(IsDraftTraining ? testMove : null);
                 if (controls.gameObject == views["Battle"]) controls.SetLocalDuel(localDuel);
             }
         }

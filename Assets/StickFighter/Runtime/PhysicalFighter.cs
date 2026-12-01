@@ -231,7 +231,7 @@ namespace StickFighter
             }
             foreach (var bone in bones)
             {
-                float offset = attack == null ? LocomotionOffset(bone.joint) : MoveEvaluator.Sample(attack, bone.joint, elapsed);
+                float offset = attack == null ? LocomotionOffset(bone.joint) : MoveEvaluator.SampleAttack(attack, bone.joint, elapsed);
                 float desired = bone.parent.rotation + facing * (bone.restAngle + offset);
                 float error = Mathf.DeltaAngle(bone.body.rotation, desired);
                 float velocity = bone.body.angularVelocity - bone.parent.angularVelocity;

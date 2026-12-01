@@ -18,7 +18,7 @@ namespace StickFighter
 
         public static MoveDefinition Punch()
         {
-            var move = Create("Power Punch", MoveKind.Punch, 0.64f);
+            var move = Create("Power Punch", MoveKind.Punch, MoveValidator.MaxDuration);
             Set(move, JointId.Spine, 0f, -8f, 12f, 8f, 0f);
             Set(move, JointId.RightShoulder, 0f, -25f, 85f, 55f, 0f);
             Set(move, JointId.RightElbow, 0f, -35f, 35f, 25f, 0f);
@@ -27,7 +27,7 @@ namespace StickFighter
 
         public static MoveDefinition Kick()
         {
-            var move = Create("Rocket Kick", MoveKind.Kick, 0.70f);
+            var move = Create("Rocket Kick", MoveKind.Kick, MoveValidator.MaxDuration);
             Set(move, JointId.Spine, 0f, -10f, -18f, -8f, 0f);
             Set(move, JointId.RightHip, 0f, 35f, 90f, 55f, 0f);
             Set(move, JointId.RightKnee, 0f, -70f, -5f, -45f, 0f);
@@ -36,7 +36,7 @@ namespace StickFighter
 
         public static MoveDefinition Guard()
         {
-            var move = Create("Compact Guard", MoveKind.Guard, .5f);
+            var move = Create("Compact Guard", MoveKind.Guard, MoveValidator.MaxDuration);
             Set(move, JointId.LeftShoulder, 0f, 24f, 42f, 42f, 42f);
             Set(move, JointId.RightShoulder, 0f, 28f, 48f, 48f, 48f);
             Set(move, JointId.LeftElbow, 0f, 75f, 125f, 125f, 125f);

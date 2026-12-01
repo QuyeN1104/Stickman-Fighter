@@ -231,7 +231,7 @@ g.Navigate("Battle");
 Require(UnityEngine.Object.FindObjectsByType<StickFighter.PrototypeFighter>(FindObjectsSortMode.None).Length == 2, "Match actor count");
 g.Navigate("Pause"); g.Navigate("Back");
 Call(g, "StartMatch", false);
-Require(((StickFighter.PrototypeFighter)Read(g, "player")).Health == 100, "Rematch health");
+Require(((StickFighter.PrototypeFighter)Read(g, "player")).Health == StickFighter.FighterVitals.MaxHealth, "Rematch health");
 g.Navigate("Home");
 Require(UnityEngine.Object.FindObjectsByType<StickFighter.PrototypeFighter>(FindObjectsSortMode.None).Length == 0 && Time.timeScale == 1, "Exit left active actors or pause");
 return true;

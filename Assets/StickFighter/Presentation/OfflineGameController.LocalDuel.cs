@@ -89,15 +89,16 @@ namespace StickFighter
         private void ReadLocalDuelInput(Keyboard keyboard)
         {
             if (Time.frameCount == localStartFrame) return;
-            DriveLocalFighter(0, player, keyboard, Key.A, Key.D, Key.W, Key.Q, LocalPlayerOneSkills);
-            DriveLocalFighter(1, opponent, keyboard, Key.LeftArrow, Key.RightArrow, Key.UpArrow, Key.RightShift, LocalPlayerTwoSkills);
+            DriveLocalFighter(0, player, keyboard, Key.A, Key.D, Key.W, Key.Q, Key.LeftCtrl, LocalPlayerOneSkills);
+            DriveLocalFighter(1, opponent, keyboard, Key.LeftArrow, Key.RightArrow, Key.UpArrow, Key.RightShift, Key.RightCtrl, LocalPlayerTwoSkills);
         }
 
         private void DriveLocalFighter(int index, PrototypeFighter fighter, Keyboard keyboard,
-            Key left, Key right, Key jump, Key guard, Key[] skills)
+            Key left, Key right, Key jump, Key guard, Key dash, Key[] skills)
         {
             bool hasKeyboard = keyboard != null;
             fighter.Move(hasKeyboard ? (keyboard[right].isPressed ? 1 : 0) - (keyboard[left].isPressed ? 1 : 0) : 0);
+            if (hasKeyboard && keyboard[dash].wasPressedThisFrame) fighter.Dash();
             fighter.SetJumpHeld(hasKeyboard && keyboard[jump].isPressed);
             if (hasKeyboard && keyboard[jump].wasPressedThisFrame) fighter.Jump();
             bool guardHeld = hasKeyboard && keyboard[guard].isPressed;

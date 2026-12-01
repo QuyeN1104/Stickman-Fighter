@@ -54,7 +54,7 @@ tick = () =>
         }
         else if (phase == 3 && Time.unscaledTime - began > 1.1f)
         {
-            Require(target.Health == 182 && cues.Count(cue => cue == "stronghit") == 1,
+            Require(target.Health == StickFighter.FighterVitals.MaxHealth - 18 && cues.Count(cue => cue == "stronghit") == 1,
                 "Authored strike did not produce exactly one resolved contact");
             Passed("Authored contact deals damage once and emits one impact cue");
             game.Navigate("Pause");
@@ -65,11 +65,10 @@ tick = () =>
         }
         else if (phase == 4 && Time.unscaledTime - began > .3f)
         {
-            Require(target.Health == 182, "Paused contact continued damaging target");
+            Require(target.Health == StickFighter.FighterVitals.MaxHealth - 18, "Paused contact continued damaging target");
             Passed("Pause stops gameplay audio and contact damage");
             Call(game, "ResetMatch");
-            Require(player.Health == StickFighter.FighterVitals.MaxHealth
-                && target.Health == StickFighter.FighterVitals.MaxHealth && Time.timeScale == 1,
+            Require(player.Health == StickFighter.FighterVitals.MaxHealth && target.Health == StickFighter.FighterVitals.MaxHealth && Time.timeScale == 1,
                 "Reset did not restore health/time");
             Require(feedback.GetComponentsInChildren<LineRenderer>().All(line => !line.enabled), "Reset left an impact effect");
             Passed("Reset restores health and clears transient effects");

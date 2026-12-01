@@ -5,6 +5,16 @@ namespace StickFighter
 {
     public sealed partial class PrototypeFighter
     {
+        internal float AttackCooldownProgress
+        {
+            get
+            {
+                if (profile == null) return 1f;
+                float total = duration + profile.Recovery;
+                return Mathf.Clamp01((attack != null ? elapsed : total - recovery) / total);
+            }
+        }
+
         public bool Attack(MoveDefinition move) => QueueAttack(move, false);
 
         public bool AttackAuthored(MoveDefinition move) => QueueAttack(move, true);
@@ -12,14 +22,16 @@ namespace StickFighter
         private bool QueueAttack(MoveDefinition move, bool playKeyframes)
         {
             if (move != null && move.kind == MoveKind.Guard) return StartGuard(move, false);
-            if (!ControlsEnabled || !Alive || controller.IsHitReacting || recovery > 0f || MoveValidator.Validate(move) != null
+            if (!ControlsEnabled || !Alive || controller.IsHitReacting || controller.IsDashing
+                || recovery > 0f || MoveValidator.Validate(move) != null
                 || controller.AttackRemaining > .18f || Stamina < AttackProfile.For(move.kind).StaminaCost) return false;
             if (IsGuarding) EndGuard();
             pending = MoveFactory.Clone(move);
-            pendingAuthored = playKeyframes;
+            pendingAuthored = playKeyframes || !MoveFactory.IsUnmodifiedTemplate(move);
             // Read current keys/touch intent even when attack precedes this component's Update.
             controller.Drive(axis, jumpHeld, jumpPressed, PlayerInput);
-            if (controller.RequestHostedAttack(pending.kind == MoveKind.Kick, pending.duration)) return true;
+            if (controller.RequestHostedAttack(pending.kind == MoveKind.Kick, AttackProfile.PlaybackDuration(pending, pendingAuthored)))
+                return true;
             pending = null;
             pendingAuthored = false;
             return false;
@@ -39,10 +51,10 @@ namespace StickFighter
             // Spend once when the buffered move actually starts, even if every strike misses.
             Stamina = Mathf.Max(0f, Stamina - nextProfile.StaminaCost);
             attack = pending; pending = null;
-            authored = pendingAuthored || !MoveFactory.IsUnmodifiedTemplate(attack);
+            authored = pendingAuthored;
             pendingAuthored = false;
             controller.SetHostedAuthoredAttack(authored);
-            duration = attack.duration;
+            duration = AttackProfile.PlaybackDuration(attack, authored);
             profile = nextProfile;
             contacts.Reset(); elapsed = recovery = 0f; swingSent = false;
             // The first authored sample comes from keyframe zero, never the preceding native pose.
@@ -71,7 +83,7 @@ namespace StickFighter
             }
             if (attack != null && profile != null && authored)
             {
-                for (int i = 0; i < angles.Length; i++) angles[i] = MoveEvaluator.Sample(attack, (JointId)i, elapsed);
+                for (int i = 0; i < angles.Length; i++) angles[i] = MoveEvaluator.SampleAttack(attack, (JointId)i, elapsed);
                 controller.ApplyHostedPose(angles, 1f);
             }
             if (Exchange != null) { Exchange.Sample(this); return; }

@@ -18,7 +18,7 @@ namespace StickFighter
         private bool StartGuard(MoveDefinition move, bool held)
         {
             guardStaminaBlocked = false;
-            if (!Alive || !ControlsEnabled || controller.IsHitReacting || move == null || move.kind != MoveKind.Guard
+            if (!Alive || !ControlsEnabled || controller.IsHitReacting || controller.IsDashing || move == null || move.kind != MoveKind.Guard
                 || MoveValidator.Validate(move) != null) return false;
             if (IsGuarding && GuardRules.SameMotion(guardMove, move)) return true;
             controller.GetHostedAngles(entryAngles);

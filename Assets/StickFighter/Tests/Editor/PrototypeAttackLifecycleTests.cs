@@ -87,8 +87,10 @@ namespace StickFighter.Tests
             var move = kind == MoveKind.Punch ? MoveFactory.Punch() : MoveFactory.Kick();
             if (custom) move.tracks.Find(track => track.joint == JointId.LeftHip).keys[2].angle = 90f;
             Set("pending", move);
+            Set("pendingAuthored", custom);
             fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { kind == MoveKind.Kick });
             Assert.That(Stamina(), Is.EqualTo(remaining), "A miss must cost the same as a hit.");
+            Assert.That(Get("duration"), Is.EqualTo(custom ? move.duration : move.duration * .75f));
             fighter.GetType().GetMethod("BeginAttack", Fields).Invoke(fighter, new object[] { kind == MoveKind.Kick });
             Assert.That(Stamina(), Is.EqualTo(remaining), "The same started move must not be charged twice.");
             fighter.GetType().GetMethod("CancelInput").Invoke(fighter, null);

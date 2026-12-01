@@ -7,29 +7,35 @@ namespace StickFighter
     public sealed class CombatControls : MonoBehaviour
     {
         private readonly UnityEngine.UI.Button[] buttons = new UnityEngine.UI.Button[SkillLoadout.AttackButtons];
+        private readonly RectTransform[] skillCooldowns = new RectTransform[SkillLoadout.AttackButtons];
         private readonly RectTransform[] health = new RectTransform[2], stamina = new RectTransform[2];
         private readonly TextMeshProUGUI[] hpLabels = new TextMeshProUGUI[2], stLabels = new TextMeshProUGUI[2], recoveryLabels = new TextMeshProUGUI[2];
         private readonly TextMeshProUGUI[] fighterNames = new TextMeshProUGUI[2], duelKeys = new TextMeshProUGUI[2];
+        private readonly TextMeshProUGUI[,] duelSkills = new TextMeshProUGUI[2, SkillLoadout.AttackButtons];
         private readonly GameObject[] movementButtons = new GameObject[3];
-        private Func<int, string> names, keyLabels;
+        private Func<int, MoveDefinition> skillMove;
+        private Func<int, string> keyLabels;
         private Func<string> guardName;
         private RectTransform knockoutPanel;
         private TextMeshProUGUI guardText, roundClock, speedLabel, knockoutText;
         private HeldControl guardInput;
         private UnityEngine.UI.Button guardButton;
-        private UnityEngine.UI.Button draftButton;
+        private UnityEngine.UI.Button draftButton, dashButton;
+        private RectTransform dashCooldown, draftCooldown;
+        private bool draftUsesAttackCooldown;
         private TextMeshProUGUI draftLabel;
         private UnityEngine.UI.Image trainingExitIcon;
         private Sprite trainingHomeSprite, trainingBackSprite;
         private bool localDuel;
         private const float BarWidth = 440f;
+        private static readonly Vector2 MovementSize = new Vector2(124, 58), SkillSize = new Vector2(184, 58);
         private static readonly Color ControlPlate = new Color(.024f, .114f, .286f, .86f);
         private static readonly Color GuardPlate = new Color(1f, .84f, .19f, .91f);
 
-        public void Initialize(Transform root, Action<int> attack, Action<bool> guard,
-            Func<int, string> nameProvider, Func<string> guardNameProvider, Func<int, string> keyboardLabel)
+        public void Initialize(Transform root, Action<int> attack, Action<bool> guard, Action dash,
+            Func<int, MoveDefinition> moveProvider, Func<string> guardNameProvider, Func<int, string> keyboardLabel)
         {
-            names = nameProvider; guardName = guardNameProvider; keyLabels = keyboardLabel;
+            skillMove = moveProvider; guardName = guardNameProvider; keyLabels = keyboardLabel;
             HidePreviewChrome(root);
             var a = OfflineGameController.Find(root, "Button A  /  JAB").GetComponent<UnityEngine.UI.Button>();
             var b = OfflineGameController.Find(root, "Button B  /  KICK").GetComponent<UnityEngine.UI.Button>();
@@ -42,7 +48,8 @@ namespace StickFighter
                 if (i >= 2) buttons[i] = GameplayUi.Button(root, "Button " + (char)('A' + i), "", 0, 0, 145, 110, font, GameplayUi.Navy, shape);
                 var button = buttons[i];
                 button.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
-                PlaceControl(button, new Vector2(-24 - (3 - i) * 144, 24), new Vector2(132, 74), true, ControlPlate);
+                PlaceControl(button, ControlSlot(i, SkillSize, true), SkillSize, true, ControlPlate);
+                skillCooldowns[i] = BuildCooldownShade(button);
                 var caption = button.GetComponentInChildren<TextMeshProUGUI>();
                 caption.textWrappingMode = TextWrappingModes.Normal;
                 button.onClick.AddListener(() => attack(slot));
@@ -78,10 +85,17 @@ namespace StickFighter
             {
                 var button = OfflineGameController.Find(root, "Button " + movement[i]).GetComponent<UnityEngine.UI.Button>();
                 movementButtons[i] = button.gameObject;
-                PlaceControl(button, new Vector2(24 + 108 * i, 24), new Vector2(i == 2 ? 114 : 96, 74), false, ControlPlate);
+                PlaceControl(button, ControlSlot(i, MovementSize, false), MovementSize, false, ControlPlate);
             }
+            dashButton = GameplayUi.Button(root, "Button DASH", "DASH\nLEFT CTRL", 0, 0, 132, 74, font, GuardPlate, shape);
+            PlaceControl(dashButton, ControlSlot(3, MovementSize, false), MovementSize, false, GuardPlate);
+            dashCooldown = BuildCooldownShade(dashButton);
+            var dashColors = dashButton.colors;
+            dashColors.disabledColor = Color.white;
+            dashButton.colors = dashColors;
+            dashButton.onClick.AddListener(() => dash());
             guardButton = GameplayUi.Button(root, "Button GUARD", "GUARD", 0, 0, 132, 74, font, GuardPlate, shape);
-            PlaceControl(guardButton, new Vector2(-24, 24), new Vector2(132, 74), true, GuardPlate);
+            PlaceControl(guardButton, ControlSlot(3, SkillSize, true), SkillSize, true, GuardPlate);
             guardInput = guardButton.gameObject.AddComponent<HeldControl>();
             guardInput.Changed += held => guard(held);
             guardText = GameplayUi.Text(root, "Actual guard state", "", 0, 0, 500, 35, font, 20);
@@ -102,14 +116,23 @@ namespace StickFighter
             for (int i = 0; i < duelKeys.Length; i++)
             {
                 bool right = i == 1;
-                var plate = GameplayUi.Panel(root, $"Player {i + 1} keys", 0, 0, 610, 85, ControlPlate, shape);
-                GameplayUi.Bottom(plate, new Vector2(right ? -24 : 24, 24), new Vector2(610, 85), right);
-                if (!right) plate.anchorMin = plate.anchorMax = Vector2.zero;
-                duelKeys[i] = GameplayUi.Text(plate, "Keys and moves", "", 12, 4, 586, 77, font, 23);
-                duelKeys[i].textWrappingMode = TextWrappingModes.Normal;
-                duelKeys[i].color = Color.white;
+                var size = new Vector2(590, 96);
+                var plate = GameplayUi.Panel(root, $"Player {i + 1} keys", 0, 0, size.x, size.y, ControlPlate, shape);
+                GameplayUi.Bottom(plate, new Vector2(right ? -24 : 24, 24), size, right);
+                duelKeys[i] = DuelLabel(plate, "Movement keys", 12, 7, 566, font);
+                for (int slot = 0; slot < SkillLoadout.AttackButtons; slot++)
+                    duelSkills[i, slot] = DuelLabel(plate, $"Skill {slot + 1}", 12 + slot * 190, 48, 186, font);
                 plate.gameObject.SetActive(false);
             }
+        }
+
+        private static TextMeshProUGUI DuelLabel(Transform parent, string name, float x, float y, float width, TMP_FontAsset font)
+        {
+            var label = GameplayUi.Text(parent, name, "", x, y, width, 38, font, 21);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.color = Color.white;
+            return label;
         }
 
         internal void SetLocalDuel(LocalDuelMatch duel)
@@ -120,13 +143,16 @@ namespace StickFighter
             foreach (var button in movementButtons) button.SetActive(!localDuel);
             foreach (var button in buttons) button.gameObject.SetActive(!localDuel);
             guardButton.gameObject.SetActive(!localDuel);
+            dashButton.gameObject.SetActive(!localDuel);
             for (int i = 0; i < duelKeys.Length; i++)
             {
                 duelKeys[i].transform.parent.gameObject.SetActive(localDuel);
                 if (!localDuel) continue;
-                string movement = i == 0 ? "A/D MOVE   W JUMP   Q GUARD" : "←/→ MOVE   ↑ JUMP   RIGHT SHIFT GUARD";
-                string first = i == 0 ? "F" : "J", second = i == 0 ? "G" : "K", third = i == 0 ? "H" : "L";
-                duelKeys[i].text = $"{movement}\n{first} · {duel.Moves[i, 0].name}   {second} · {duel.Moves[i, 1].name}   {third} · {duel.Moves[i, 2].name}";
+                duelKeys[i].text = i == 0 ? "A/D MOVE   W JUMP   Q GUARD   LCTRL DASH"
+                    : "←/→ MOVE   ↑ JUMP   RSHIFT GUARD   RCTRL DASH";
+                string keys = i == 0 ? "FGH" : "JKL";
+                for (int slot = 0; slot < SkillLoadout.AttackButtons; slot++)
+                    duelSkills[i, slot].text = $"{keys[slot]} · {duel.Moves[i, slot].name}";
             }
         }
 
@@ -137,6 +163,7 @@ namespace StickFighter
             draftButton.onClick = new UnityEngine.UI.Button.ButtonClickedEvent();
             draftButton.onClick.AddListener(() => playDraft());
             PlaceControl(draftButton, new Vector2(-112, 24), new Vector2(224, 74), false, new Color(.66f, .95f, .92f));
+            draftCooldown = BuildCooldownShade(draftButton);
             var rect = (RectTransform)template;
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
             draftLabel = draftButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -149,14 +176,42 @@ namespace StickFighter
             SetTrainingDraft(null);
         }
 
-        public void SetTrainingDraft(string moveName)
+        public void SetTrainingDraft(MoveDefinition move)
         {
             if (draftButton == null) return;
-            bool testing = !string.IsNullOrEmpty(moveName);
+            bool testing = move != null;
+            draftUsesAttackCooldown = testing && move.kind != MoveKind.Guard;
             draftButton.gameObject.SetActive(testing);
-            if (testing) draftLabel.text = "U · TEST DRAFT\n" + moveName;
+            if (testing) draftLabel.text = "U · TEST DRAFT\n" + move.name;
             if (trainingExitIcon != null)
                 trainingExitIcon.sprite = testing && trainingBackSprite != null ? trainingBackSprite : trainingHomeSprite;
+        }
+
+        private static RectTransform BuildCooldownShade(UnityEngine.UI.Button button)
+        {
+            var mask = GameplayUi.Rect(button.transform, "Cooldown mask", 0, 0, 0, 0);
+            mask.SetAsFirstSibling();
+            mask.anchorMin = Vector2.zero;
+            mask.anchorMax = Vector2.one;
+            mask.offsetMin = mask.offsetMax = Vector2.zero;
+            mask.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+
+            // Clip a full-height copy of the button shape so the rounded corners stay aligned.
+            float height = ((RectTransform)button.transform).sizeDelta.y;
+            var shade = GameplayUi.Panel(mask, "Dimmed area", 0, 0, 0, height,
+                new Color(0f, 0f, 0f, .42f), button.image.sprite);
+            shade.anchorMin = Vector2.zero;
+            shade.anchorMax = Vector2.right;
+            shade.pivot = Vector2.zero;
+            shade.anchoredPosition = Vector2.zero;
+            mask.gameObject.SetActive(false);
+            return mask;
+        }
+
+        private static void SetCooldownReveal(RectTransform mask, float progress)
+        {
+            mask.anchorMax = new Vector2(1f, 1f - progress);
+            mask.gameObject.SetActive(progress < 1f);
         }
 
         private static void HidePreviewChrome(Transform root)
@@ -180,11 +235,6 @@ namespace StickFighter
         private static void PlaceControl(UnityEngine.UI.Button button, Vector2 offset, Vector2 size, bool right, Color plate)
         {
             GameplayUi.Bottom((RectTransform)button.transform, offset, size, right);
-            if (!right)
-            {
-                var rect = (RectTransform)button.transform;
-                rect.anchorMin = rect.anchorMax = Vector2.zero;
-            }
             button.GetComponent<UnityEngine.UI.Image>().color = plate;
             var caption = button.GetComponentInChildren<TextMeshProUGUI>();
             caption.color = plate == GuardPlate ? GameplayUi.Navy : Color.white;
@@ -193,8 +243,16 @@ namespace StickFighter
             caption.rectTransform.offsetMin = new Vector2(8, 5);
             caption.rectTransform.offsetMax = new Vector2(-8, -5);
             caption.enableAutoSizing = true;
-            caption.fontSizeMin = 16;
+            caption.fontSizeMin = 14;
             caption.fontSizeMax = 25;
+            caption.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        private static Vector2 ControlSlot(int slot, Vector2 size, bool right)
+        {
+            int column = slot % 2;
+            float x = right ? -24 - (1 - column) * (size.x + 8) : 24 + column * (size.x + 8);
+            return new Vector2(x, 24 + (1 - slot / 2) * (size.y + 8));
         }
 
         private static void PlaceNavigation(Transform root, string buttonName, string iconName, float x)
@@ -220,7 +278,7 @@ namespace StickFighter
         public void Refresh()
         {
             for (int i = 0; i < buttons.Length; i++)
-                buttons[i].GetComponentInChildren<TextMeshProUGUI>().text = $"Skill {i + 1} · {keyLabels(i)}\n{names(i)}";
+                buttons[i].GetComponentInChildren<TextMeshProUGUI>().text = $"Skill {i + 1} · {keyLabels(i)}\n{skillMove(i).name}";
             guardButton.GetComponentInChildren<TextMeshProUGUI>().text = $"Guard · {keyLabels(3)}\n{guardName()}";
         }
         public void SetState(PrototypeFighter player, PrototypeFighter opponent, float speed, string ko, float time, bool canFight)
@@ -228,9 +286,9 @@ namespace StickFighter
             for (int i = 0; i < 2; i++)
             {
                 var fighter = i == 0 ? player : opponent;
-                health[i].sizeDelta = new Vector2(BarWidth * Mathf.Clamp01(fighter.Health / (float)FighterVitals.MaxHealth), 20);
+                health[i].sizeDelta = new Vector2(BarWidth * FighterVitals.HealthFraction(fighter.Health), 20);
                 stamina[i].sizeDelta = new Vector2(BarWidth * Mathf.Clamp01(fighter.Stamina / GuardRules.MaxStamina), 11);
-                hpLabels[i].text = "HP " + fighter.Health + " / " + FighterVitals.MaxHealth;
+                hpLabels[i].text = $"HP {fighter.Health} / {FighterVitals.MaxHealth}";
                 stLabels[i].text = Mathf.FloorToInt(fighter.Stamina).ToString();
                 recoveryLabels[i].text = !fighter.Alive ? "KO" : "+" + fighter.RecoveryRate.ToString("0.00") + " ST/s / " + (fighter.IsGuarding ? "GUARD" : "RELEASED");
             }
@@ -250,10 +308,21 @@ namespace StickFighter
                 knockoutText.outlineColor = GameplayUi.Navy;
             }
             guardText.gameObject.SetActive(!localDuel && string.IsNullOrEmpty(ko));
-            foreach (var button in buttons) button.interactable = canFight;
+            float attackProgress = player.AttackCooldownProgress;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                buttons[i].interactable = canFight;
+                SetCooldownReveal(skillCooldowns[i], skillMove(i).kind == MoveKind.Guard ? 1f : attackProgress);
+            }
             guardButton.interactable = canFight;
+            dashButton.interactable = canFight && player.CanDash;
+            SetCooldownReveal(dashCooldown, player.DashCooldownProgress);
             guardInput.enabled = canFight;
-            if (draftButton != null) draftButton.interactable = canFight;
+            if (draftButton != null)
+            {
+                draftButton.interactable = canFight;
+                SetCooldownReveal(draftCooldown, draftUsesAttackCooldown ? attackProgress : 1f);
+            }
         }
 
     }

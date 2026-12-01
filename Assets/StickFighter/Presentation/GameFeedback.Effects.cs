@@ -55,36 +55,59 @@ namespace StickFighter
             }
         }
 
-        private void SpawnEffect(Vector2 position, bool puff, float duration)
+        private void SpawnEffect(Vector2 position, EffectShape shape, float duration)
         {
             var effect = effects[nextEffect];
             nextEffect = (nextEffect + 1) % effects.Length;
             if (effect == null) return;
             effect.position = position;
-            effect.puff = puff;
+            effect.shape = shape;
             effect.animate = !reducedMotion;
             effect.duration = duration;
             effect.remaining = duration;
-            effect.line.positionCount = puff ? 13 : 25;
+            effect.line.positionCount = shape == EffectShape.Puff ? 13 : 25;
             effect.line.enabled = true;
             DrawEffect(effect, 0f);
         }
 
         private static void DrawEffect(Effect effect, float progress)
         {
-            var color = effect.puff ? new Color(0.92f, 0.99f, 1f) : new Color(1f, 0.91f, 0.23f);
+            if (effect.shape == EffectShape.DashOut || effect.shape == EffectShape.DashIn)
+            {
+                DrawDashRing(effect, progress);
+                return;
+            }
+            bool puff = effect.shape == EffectShape.Puff;
+            var color = puff ? new Color(0.92f, 0.99f, 1f) : new Color(1f, 0.91f, 0.23f);
             color.a = 1f - progress;
             effect.line.startColor = color;
             effect.line.endColor = color;
             effect.line.startWidth = effect.line.endWidth = Mathf.Lerp(0.055f, 0.01f, progress);
             for (int i = 0; i < effect.line.positionCount; i++)
             {
-                float angle = effect.puff ? Mathf.PI * i / 12f : Mathf.PI * 2f * i / 24f;
+                float angle = puff ? Mathf.PI * i / 12f : Mathf.PI * 2f * i / 24f;
                 float movement = effect.animate ? progress : 0f;
-                float radius = (effect.puff || i % 2 == 0 ? 0.24f : 0.055f) * (1f + movement * 1.5f);
-                var offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * (effect.puff ? 0.4f : 1f)) * radius;
+                float radius = (puff || i % 2 == 0 ? 0.24f : 0.055f) * (1f + movement * 1.5f);
+                var offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * (puff ? 0.4f : 1f)) * radius;
                 effect.line.SetPosition(i, new Vector3(effect.position.x + offset.x,
                     effect.position.y + offset.y + movement * 0.15f, -1f));
+            }
+        }
+
+        private static void DrawDashRing(Effect effect, float progress)
+        {
+            float movement = Mathf.SmoothStep(0f, 1f, progress);
+            if (effect.shape == EffectShape.DashOut) movement = 1f - movement;
+            float width = effect.animate ? Mathf.Lerp(.12f, .52f, movement) : .34f;
+            float height = effect.animate ? Mathf.Lerp(.57f, 1.22f, movement) : .9f;
+            var glow = new Color(.45f, .94f, 1f, .82f * (1f - progress));
+            effect.line.startColor = effect.line.endColor = glow;
+            effect.line.startWidth = effect.line.endWidth = Mathf.Lerp(.085f, .018f, progress);
+            for (int i = 0; i < effect.line.positionCount; i++)
+            {
+                float angle = Mathf.PI * 2f * i / (effect.line.positionCount - 1);
+                effect.line.SetPosition(i, new Vector3(effect.position.x + Mathf.Cos(angle) * width,
+                    effect.position.y + Mathf.Sin(angle) * height, -1f));
             }
         }
 
@@ -106,11 +129,13 @@ namespace StickFighter
         {
             public LineRenderer line;
             public Vector2 position;
-            public bool puff;
+            public EffectShape shape;
             public bool animate;
             public float duration;
             public float remaining;
         }
+
+        private enum EffectShape { Impact, Puff, DashOut, DashIn }
 
         private sealed class Tint
         {

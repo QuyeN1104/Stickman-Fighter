@@ -11,7 +11,28 @@ namespace StickFighter.UIReview.Editor
 
         public static RectTransform Build()
         {
-            var root = Ui.Root("Home", Ui.Aqua);
+            var root = Ui.Root("Home", Color.clear);
+            root.GetComponent<Image>().color = Ui.Aqua;
+            var gymTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Ui.ArtPath + "/Gym.png");
+            if (gymTexture != null)
+            {
+                // Keep the Home artwork inside the prefab so it also renders in Prefab Mode.
+                var gym = new GameObject("Gym Background", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                gym.gameObject.layer = root.gameObject.layer;
+                gym.rectTransform.SetParent(root, false);
+                gym.rectTransform.anchorMin = Vector2.zero;
+                gym.rectTransform.anchorMax = Vector2.one;
+                gym.rectTransform.offsetMin = gym.rectTransform.offsetMax = Vector2.zero;
+                gym.texture = gymTexture;
+                gym.raycastTarget = false;
+            }
+
+            var tint = Ui.Aqua;
+            tint.a = 0.32f;
+            var gymTint = Ui.Panel(root, "Gym Tint", 0, 0, 1600, 900, tint, false);
+            gymTint.anchorMin = Vector2.zero;
+            gymTint.anchorMax = Vector2.one;
+            gymTint.offsetMin = gymTint.offsetMax = Vector2.zero;
 
             var firstLine = Ui.Text(root, "STICK", 76f, 48f, 830f, 138f, 110f, Ui.Navy, true);
             firstLine.textWrappingMode = TextWrappingModes.NoWrap;
@@ -22,28 +43,12 @@ namespace StickFighter.UIReview.Editor
             Ui.Text(root, "Your moves. Your style.", 110f, 329f, 398f, 40f, 27f, Ui.Navy, true,
                 TextAlignmentOptions.Center);
 
-            var ghost = Ui.Teal;
-            ghost.a = 0.23f;
-            Ui.Stickman(root, 178f, 404f, 0.97f, ghost, "guard");
-            Ui.Stickman(root, 302f, 376f, 1.08f, ghost, "ready");
-            Ui.Stickman(root, 470f, 346f, 1.23f, Ui.Navy, "kick");
-            Ui.Line(root, new Vector2(660f, 432f), new Vector2(805f, 399f), 13f, Ui.Yellow);
-            Ui.Line(root, new Vector2(790f, 422f), new Vector2(838f, 471f), 13f, Ui.Yellow);
-            Ui.Line(root, new Vector2(839f, 471f), new Vector2(807f, 527f), 13f, Ui.Yellow);
-            Ui.Line(root, new Vector2(740f, 359f), new Vector2(777f, 315f), 16f, Ui.Coral);
-            Ui.Line(root, new Vector2(799f, 370f), new Vector2(826f, 351f), 13f, Ui.Yellow);
+            Ui.Stickman(root, 300f, 366f, 1.23f, Ui.Navy, "kick");
 
             MenuButton(root, "FIGHT", 104f, 148f, Ui.Yellow, "FightModes", "fight");
             MenuButton(root, "CREATE A MOVE", 274f, 118f, Ui.White, "Templates", "create");
             MenuButton(root, "CUSTOMIZE", 414f, 118f, Ui.White, "Library", "moves");
             MenuButton(root, "TRAINING", 554f, 118f, Ui.Navy, "Training", "target");
-
-            var resume = Ui.Button(root, "", 64f, 772f, 600f, 92f, Ui.White, "SimpleEditor");
-            Ui.Stickman(resume.transform, 18f, 7f, 0.22f, Ui.Navy, "punch");
-            Ui.Text(resume.transform, "Continue editing", 96f, 10f, 420f, 28f, 21f, Ui.Slate);
-            Ui.Text(resume.transform, "Straight punch", 96f, 37f, 420f, 40f, 31f, Ui.Navy, true);
-            Ui.Text(resume.transform, ">", 538f, 16f, 40f, 55f, 42f, Ui.Navy, true,
-                TextAlignmentOptions.Center);
 
             // Live Coin Wallet Pill above FIGHT menu
             var coinSprite = AssetDatabase.LoadAssetAtPath<Sprite>(SpritesRoot + "Currency/icon-coin.png");

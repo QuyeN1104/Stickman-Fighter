@@ -258,10 +258,11 @@ namespace StickFighter
             try
             {
                 move = JsonUtility.FromJson<MoveDefinition>(json);
-                error = MoveValidator.Validate(move, allowLegacyKnees: true, allowLegacyFrames: true);
+                error = MoveValidator.Validate(move, allowLegacyKnees: true, allowLegacyFrames: true, allowLegacyDuration: true);
                 if (error == null && move.id != id) error = "The file does not match the move ID.";
                 if (error == null)
                 {
+                    if (move.duration > MoveValidator.MaxDuration) CompressLegacyTiming(move);
                     bool adjusted = false;
                     foreach (var track in move.tracks)
                     {
@@ -284,6 +285,29 @@ namespace StickFighter
                 error = "Invalid move JSON: " + exception.Message;
             }
             return false;
+        }
+
+        private static void CompressLegacyTiming(MoveDefinition move)
+        {
+            var times = new SortedSet<float> { 0f, move.duration };
+            foreach (var track in move.tracks)
+                foreach (var key in track.keys) times.Add(key.time);
+
+            // Retain shared frames even if two distinct legacy times round to the same float.
+            var scaled = new Dictionary<float, float>(times.Count);
+            float next = MoveValidator.MaxDuration;
+            int index = times.Count - 1;
+            foreach (float time in times.Reverse())
+            {
+                float target = (float)(time * (double)MoveValidator.MaxDuration / move.duration);
+                float mapped = Math.Min(next, Math.Max(BitConverter.Int32BitsToSingle(index--), target));
+                scaled.Add(time, mapped);
+                if (mapped > 0f)
+                    next = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(mapped) - 1);
+            }
+            foreach (var track in move.tracks)
+                foreach (var key in track.keys) key.time = scaled[key.time];
+            move.duration = MoveValidator.MaxDuration;
         }
 
         private static void Append(ref string message, string addition)

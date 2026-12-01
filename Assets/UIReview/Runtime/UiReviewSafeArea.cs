@@ -247,13 +247,6 @@ namespace StickFighter.UIReview
                 region.sizeDelta = new Vector2(size.x - 1600, region.sizeDelta.y);
                 region.anchoredPosition = new Vector2(region.anchoredPosition.x + 1600 * x - 1600 * region.pivot.x, region.anchoredPosition.y);
             }
-            if (region.name == "Physical Arena")
-            {
-                region.anchorMin = new Vector2(0, 0);
-                region.anchorMax = Vector2.one;
-                region.offsetMin = new Vector2(0, 258);
-                region.offsetMax = new Vector2(0, -210);
-            }
         }
     }
 }
