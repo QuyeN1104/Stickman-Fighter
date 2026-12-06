@@ -126,7 +126,7 @@ namespace StickFighter
             clockLabel.raycastTarget = true;
             float scrubStart = 0, pointerStart = 0;
             scrub.Pressed = data => { playing = false; scrubStart = playTime; pointerStart = data.position.x; };
-            scrub.Dragged = data => { playTime = Mathf.Clamp(scrubStart + (data.position.x - pointerStart) / 300f * move.duration, 0, move.duration); Draw(playTime); };
+            scrub.Dragged = data => { if (move == null) return; playTime = Mathf.Clamp(scrubStart + (data.position.x - pointerStart) / 300f * move.duration, 0, move.duration); Draw(playTime); };
             MakeTimeInput(FindText(screen, "Holds 0.12"));
             frameLabel.enableAutoSizing = true; frameLabel.fontSizeMin = 18; frameLabel.fontSizeMax = 25;
             addFrameButton = OfflineGameController.Find(screen, "Button + Frame").GetComponent<UnityEngine.UI.Button>();
