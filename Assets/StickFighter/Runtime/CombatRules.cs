@@ -41,7 +41,7 @@ namespace StickFighter
                 return false;
             }
             if (strike.Hits >= MaxHitsPerLimb || strike.Hits > 0 && (!authored || !strike.Withdrawn)
-                || authored && limbSpeed < .25f) return false;
+                || authored && !(limbSpeed >= .25f)) return false;
             strike.Hits++;
             strike.Withdrawn = false;
             strike.HitTime = elapsed;
