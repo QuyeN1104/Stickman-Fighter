@@ -64,11 +64,17 @@ namespace StickFighter
             {
                 physicsFaulted = true;
                 Pause();
-                var resumeBtn = Find(views["Pause"].transform, "Button RESUME") ?? Find(views["Pause"].transform, "Button RESUME PREVIEW");
-                if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = "RESET ROUND";
+                SetPauseResumeLabel("RESET ROUND");
                 Notify(reason + " Reset the round to continue.", true);
             };
             return fighter;
+        }
+
+        private void SetPauseResumeLabel(string label)
+        {
+            if (views == null || !views.TryGetValue("Pause", out var pauseView) || pauseView == null) return;
+            var resumeBtn = Find(pauseView.transform, "Button RESUME") ?? Find(pauseView.transform, "Button RESUME PREVIEW");
+            if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = label;
         }
 
         private void OnKnockout(PrototypeFighter victim)
@@ -129,8 +135,7 @@ namespace StickFighter
             player.ResetFighter(); opponent.ResetFighter();
             player.ControlsEnabled = opponent.ControlsEnabled = true;
             physicsFaulted = false;
-            var resumeBtn = Find(views["Pause"].transform, "Button RESUME") ?? Find(views["Pause"].transform, "Button RESUME PREVIEW");
-            if (resumeBtn != null) resumeBtn.GetComponentInChildren<TextMeshProUGUI>().text = "RESUME";
+            SetPauseResumeLabel("RESUME");
             ended = paused = knockoutPending = false; matchTime = 0;
             computerBrain.Reset();
             matchMaxCombo = matchCurrentCombo = matchGuardBlocks = matchDamageDealt = 0;
@@ -167,6 +172,7 @@ namespace StickFighter
             ReleaseControls();
             if (training && matchTime > 0) achievementManager?.OnTrainingElapsed(matchTime);
             matchActive = paused = ended = physicsFaulted = knockoutPending = false;
+            SetPauseResumeLabel("RESUME");
             if (bindingPanel != null) bindingPanel.Close();
             if (savePanel != null) savePanel.Close();
             if (managementPanel != null) managementPanel.Close();
