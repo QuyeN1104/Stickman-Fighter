@@ -17,8 +17,9 @@ namespace StickFighter
 
         public static float StrikeExtension(float time, float start, float peak, float hold, float end)
         {
-            float extension = Math.Max(0f, Math.Min(1f, (time - start) / (peak - start)));
-            float recovery = Math.Max(0f, Math.Min(1f, (time - hold) / (end - hold)));
+            if (float.IsNaN(time)) return 0f;
+            float extension = peak <= start ? (time >= peak ? 1f : 0f) : Math.Max(0f, Math.Min(1f, (time - start) / (peak - start)));
+            float recovery = end <= hold ? (time >= end ? 1f : 0f) : Math.Max(0f, Math.Min(1f, (time - hold) / (end - hold)));
             return extension * (1f - recovery * recovery * (3f - 2f * recovery));
         }
 
