@@ -68,9 +68,11 @@ namespace StickFighter
             float parentAngle, JointId upperJoint, JointId lowerJoint, float[] angles, FighterProportions proportions = null)
         {
             float a = restUpper.magnitude, b = restLower.magnitude;
+            if (a < .000001f || b < .000001f) return;
             Vector2 delta = target - root;
             float distance = Mathf.Clamp(delta.magnitude, Mathf.Abs(a - b) + .0001f, a + b - .0001f);
-            float direction = delta.sqrMagnitude < .000001f ? -90 : Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+            Vector2 dir = delta.sqrMagnitude < .000001f ? Vector2.down : delta.normalized;
+            float direction = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             float spread = Mathf.Acos(Mathf.Clamp((a * a + distance * distance - b * b) / (2 * a * distance), -1, 1)) * Mathf.Rad2Deg;
             Vector2 upperLimits = JointLimits.Get(upperJoint, proportions), lowerLimits = JointLimits.Get(lowerJoint, proportions);
             float bestScore = float.PositiveInfinity, bestUpper = 0, bestLower = 0;
@@ -79,7 +81,7 @@ namespace StickFighter
                 float absoluteUpper = direction + sign * spread;
                 float upper = Mathf.DeltaAngle(Mathf.Atan2(restUpper.y, restUpper.x) * Mathf.Rad2Deg + parentAngle, absoluteUpper);
                 Vector2 middle = root + Rotate(restUpper, parentAngle + upper);
-                Vector2 endDirection = root + delta.normalized * distance - middle;
+                Vector2 endDirection = root + dir * distance - middle;
                 float lower = Mathf.DeltaAngle(Mathf.Atan2(restLower.y, restLower.x) * Mathf.Rad2Deg + parentAngle + upper,
                     Mathf.Atan2(endDirection.y, endDirection.x) * Mathf.Rad2Deg);
                 upper = Mathf.Clamp(upper, upperLimits.x, upperLimits.y);
