@@ -260,6 +260,7 @@ namespace StickFighter
             if (attack == null || victim == null || victim == this || !ControlsEnabled || !victim.ControlsEnabled
                 || victim.pelvis == null || !Finite(point.x) || !Finite(point.y)) return;
             MoveKind kind = attack.kind;
+            if (profile == null || profile.Damage <= 0 || kind == MoveKind.Guard) return;
             bool strikingLimb = kind == MoveKind.Punch ? limb == JointId.RightElbow
                 : limb == JointId.RightKnee || limb == JointId.RightAnkle;
             bool active = elapsed >= attack.duration * profile.ActiveStart && elapsed <= attack.duration * profile.ActiveEnd;
