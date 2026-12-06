@@ -40,11 +40,12 @@ namespace StickFighter
 
         public bool TryClaim(string id, CurrencyWallet wallet)
         {
+            if (wallet == null) return false;
             var feat = achievements.Find(a => a.id == id);
             if (feat == null || !feat.IsCompleted || feat.claimed) return false;
             feat.claimed = true;
-            wallet?.AddCoins(feat.reward);
             Save();
+            wallet.AddCoins(feat.reward);
             AchievementClaimed?.Invoke(feat);
             return true;
         }
@@ -73,12 +74,15 @@ namespace StickFighter
 
         public void OnTrainingElapsed(float durationSeconds)
         {
-            bool modified = UpdateProgress("training_dedication", Mathf.RoundToInt(durationSeconds), true);
+            if (float.IsNaN(durationSeconds) || float.IsInfinity(durationSeconds) || durationSeconds <= 0f) return;
+            int seconds = Mathf.RoundToInt(Mathf.Min(durationSeconds, 86400f));
+            bool modified = UpdateProgress("training_dedication", seconds, true);
             if (modified) Save();
         }
 
         private bool UpdateProgress(string id, int value, bool add)
         {
+            if (add && value <= 0) return false;
             var feat = achievements.Find(a => a.id == id);
             if (feat == null || feat.IsCompleted) return false;
             int prev = feat.current;
@@ -94,27 +98,43 @@ namespace StickFighter
         private void Initialize()
         {
             achievements.Clear();
-            if (File.Exists(filePath) && ReadFile(filePath)) return;
-            if (File.Exists(filePath + ".bak") && ReadFile(filePath + ".bak")) return;
+            bool loaded = (File.Exists(filePath) && ReadFile(filePath))
+                || (File.Exists(filePath + ".bak") && ReadFile(filePath + ".bak"));
 
-            // Seed default catalog
-            achievements.Add(new AchievementDefinition("first_win", "Combat", "FIRST BLOOD",
-                "Win your first battle against CPU opponent", 1, 100, "punch"));
-            achievements.Add(new AchievementDefinition("move_artisan", "Creation", "MOVE ARTISAN",
-                "Create and save your first custom move in Pose Studio", 1, 100, "punch"));
-            achievements.Add(new AchievementDefinition("win_streak_5", "Combat", "5-WIN STREAK",
-                "Achieve a consecutive 5-win streak without defeat", 5, 300, "kick"));
-            achievements.Add(new AchievementDefinition("iron_wall", "Combat", "IRON WALL",
-                "Block 20 incoming attacks using Guard hold or directions", 20, 150, "guard"));
-            achievements.Add(new AchievementDefinition("combo_master", "Combat", "COMBO MASTER",
-                "Execute a 3-hit combo in a single combat exchange", 3, 200, "kick"));
-            achievements.Add(new AchievementDefinition("flawless_win", "Combat", "FLAWLESS VICTORY",
-                "Win a match taking 0 damage from start to finish", 1, 250, "guard"));
-            achievements.Add(new AchievementDefinition("move_collector", "Creation", "MOVE COLLECTOR",
-                "Store 5 custom moves in your personal move library", 5, 250, "punch"));
-            achievements.Add(new AchievementDefinition("training_dedication", "Training", "TRAINING DEDICATION",
-                "Practice in the Training Gym for at least 3 minutes", 180, 100, "guard"));
-            Save();
+            bool added = MergeCatalog();
+            if (!loaded || added) Save();
+        }
+
+        private bool MergeCatalog()
+        {
+            var defaults = new[]
+            {
+                new AchievementDefinition("first_win", "Combat", "FIRST BLOOD",
+                    "Win your first battle against CPU opponent", 1, 100, "punch"),
+                new AchievementDefinition("move_artisan", "Creation", "MOVE ARTISAN",
+                    "Create and save your first custom move in Pose Studio", 1, 100, "punch"),
+                new AchievementDefinition("win_streak_5", "Combat", "5-WIN STREAK",
+                    "Achieve a consecutive 5-win streak without defeat", 5, 300, "kick"),
+                new AchievementDefinition("iron_wall", "Combat", "IRON WALL",
+                    "Block 20 incoming attacks using Guard hold or directions", 20, 150, "guard"),
+                new AchievementDefinition("combo_master", "Combat", "COMBO MASTER",
+                    "Execute a 3-hit combo in a single combat exchange", 3, 200, "kick"),
+                new AchievementDefinition("flawless_win", "Combat", "FLAWLESS VICTORY",
+                    "Win a match taking 0 damage from start to finish", 1, 250, "guard"),
+                new AchievementDefinition("move_collector", "Creation", "MOVE COLLECTOR",
+                    "Store 5 custom moves in your personal move library", 5, 250, "punch"),
+                new AchievementDefinition("training_dedication", "Training", "TRAINING DEDICATION",
+                    "Practice in the Training Gym for at least 3 minutes", 180, 100, "guard")
+            };
+
+            bool added = false;
+            foreach (var def in defaults)
+            {
+                if (achievements.Exists(a => a.id == def.id)) continue;
+                achievements.Add(def);
+                added = true;
+            }
+            return added;
         }
 
         private bool ReadFile(string path)
