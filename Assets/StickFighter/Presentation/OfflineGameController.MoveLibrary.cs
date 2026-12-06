@@ -140,6 +140,7 @@ namespace StickFighter
             ReloadLibrary(); RefreshLibrary(move.id); RefreshCombatLabels();
             achievementManager?.OnMoveSaved(library.Count);
             savePanel.Close(); feedback.Cue("save");
+            if (history.Count > 0 && history.Peek() == "Library") history.Pop();
             Show("Library");
             Notify("Saved " + move.name + ".");
         }
