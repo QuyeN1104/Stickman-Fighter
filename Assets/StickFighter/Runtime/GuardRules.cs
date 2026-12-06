@@ -70,7 +70,7 @@ namespace StickFighter
             foreach (var track in a.tracks)
             {
                 if (track == null || track.keys == null) return false;
-                var other = b.tracks.Find(t => t.joint == track.joint);
+                var other = b.tracks.Find(t => t != null && t.joint == track.joint);
                 if (other == null || other.keys == null || track.keys.Count != other.keys.Count) return false;
                 for (int i = 0; i < track.keys.Count; i++)
                     if (track.keys[i].time != other.keys[i].time || track.keys[i].angle != other.keys[i].angle
