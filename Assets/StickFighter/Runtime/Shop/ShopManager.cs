@@ -48,12 +48,13 @@ namespace StickFighter
             if (wallet == null || !wallet.TrySpend(item.price)) return false;
 
             owned.Add(id);
-            if (item.category == "Skin") equippedSkin = id;
-            else if (item.category == "Accessory") equippedAccessory = id;
+            bool equipped = false;
+            if (item.category == "Skin") { equippedSkin = id; equipped = true; }
+            else if (item.category == "Accessory") { equippedAccessory = id; equipped = true; }
 
             SaveInventory();
             ItemPurchased?.Invoke(id);
-            ItemEquipped?.Invoke(id);
+            if (equipped) ItemEquipped?.Invoke(id);
             return true;
         }
 
