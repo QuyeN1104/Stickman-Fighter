@@ -19,30 +19,54 @@ namespace StickFighter
         public static MoveDefinition Punch()
         {
             var move = Create("Power Punch", MoveKind.Punch, MoveValidator.MaxDuration);
-            Set(move, JointId.Spine, 0f, -8f, 12f, 8f, 0f);
-            Set(move, JointId.RightShoulder, 0f, -25f, 85f, 55f, 0f);
-            Set(move, JointId.RightElbow, 0f, -35f, 35f, 25f, 0f);
+            Set(move, JointId.Spine, -6f, 8f, -14f, -10f, -6f);
+            Set(move, JointId.Neck, 5f, -6f, 12f, 8f, 5f);
+            Set(move, JointId.LeftShoulder, 25f, 45f, 22f, 24f, 25f);
+            Set(move, JointId.LeftElbow, 95f, 85f, 112f, 102f, 95f);
+            Set(move, JointId.RightShoulder, 42f, -28f, 102f, 70f, 42f);
+            Set(move, JointId.RightElbow, 88f, 105f, 4f, 48f, 88f);
+            Set(move, JointId.LeftHip, -16f, -22f, -26f, -20f, -16f);
+            Set(move, JointId.LeftKnee, -18f, -24f, -12f, -16f, -18f);
+            Set(move, JointId.LeftAnkle, 8f, 10f, 12f, 10f, 8f);
+            Set(move, JointId.RightHip, 18f, 20f, 28f, 22f, 18f);
+            Set(move, JointId.RightKnee, -24f, -22f, -34f, -28f, -24f);
+            Set(move, JointId.RightAnkle, 6f, 6f, 8f, 6f, 6f);
             return move;
         }
 
         public static MoveDefinition Kick()
         {
             var move = Create("Rocket Kick", MoveKind.Kick, MoveValidator.MaxDuration);
-            Set(move, JointId.Spine, 0f, -10f, -18f, -8f, 0f);
-            Set(move, JointId.RightHip, 0f, 35f, 90f, 55f, 0f);
-            Set(move, JointId.RightKnee, 0f, -70f, -5f, -45f, 0f);
+            Set(move, JointId.Spine, -6f, 8f, 18f, 8f, -6f);
+            Set(move, JointId.Neck, 5f, -5f, -14f, -6f, 5f);
+            Set(move, JointId.LeftShoulder, 25f, 18f, 10f, 20f, 25f);
+            Set(move, JointId.LeftElbow, 95f, 105f, 112f, 102f, 95f);
+            Set(move, JointId.RightShoulder, 42f, 35f, -22f, 22f, 42f);
+            Set(move, JointId.RightElbow, 88f, 95f, 95f, 92f, 88f);
+            Set(move, JointId.LeftHip, -16f, -10f, -14f, -12f, -16f);
+            Set(move, JointId.LeftKnee, -18f, -18f, -14f, -16f, -18f);
+            Set(move, JointId.LeftAnkle, 8f, 6f, 8f, 6f, 8f);
+            Set(move, JointId.RightHip, 18f, 95f, 112f, 68f, 18f);
+            Set(move, JointId.RightKnee, -24f, -115f, -6f, -85f, -24f);
+            Set(move, JointId.RightAnkle, 6f, -10f, -18f, -8f, 6f);
             return move;
         }
 
         public static MoveDefinition Guard()
         {
             var move = Create("Compact Guard", MoveKind.Guard, MoveValidator.MaxDuration);
-            Set(move, JointId.LeftShoulder, 0f, 24f, 42f, 42f, 42f);
-            Set(move, JointId.RightShoulder, 0f, 28f, 48f, 48f, 48f);
-            Set(move, JointId.LeftElbow, 0f, 75f, 125f, 125f, 125f);
-            Set(move, JointId.RightElbow, 0f, 80f, 130f, 130f, 130f);
-            Set(move, JointId.LeftKnee, -12f, -18f, -24f, -24f, -24f);
-            Set(move, JointId.RightKnee, -12f, -18f, -24f, -24f, -24f);
+            Set(move, JointId.Spine, -6f, -9f, -12f, -12f, -12f);
+            Set(move, JointId.Neck, 5f, 10f, 14f, 14f, 14f);
+            Set(move, JointId.LeftShoulder, 25f, 34f, 38f, 38f, 38f);
+            Set(move, JointId.LeftElbow, 95f, 110f, 122f, 122f, 122f);
+            Set(move, JointId.RightShoulder, 42f, 48f, 54f, 54f, 54f);
+            Set(move, JointId.RightElbow, 88f, 115f, 118f, 118f, 118f);
+            Set(move, JointId.LeftHip, -16f, -20f, -22f, -22f, -22f);
+            Set(move, JointId.LeftKnee, -18f, -24f, -28f, -28f, -28f);
+            Set(move, JointId.LeftAnkle, 8f, 9f, 10f, 10f, 10f);
+            Set(move, JointId.RightHip, 18f, 22f, 26f, 26f, 26f);
+            Set(move, JointId.RightKnee, -24f, -30f, -34f, -34f, -34f);
+            Set(move, JointId.RightAnkle, 6f, 8f, 10f, 10f, 10f);
             return move;
         }
 
