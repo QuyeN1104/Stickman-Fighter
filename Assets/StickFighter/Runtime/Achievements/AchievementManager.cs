@@ -161,22 +161,9 @@ namespace StickFighter
             try
             {
                 string dir = Path.GetDirectoryName(filePath);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
-
                 var container = new Container { schemaVersion = 1, achievements = achievements };
                 string json = JsonUtility.ToJson(container, true);
-                string temp = filePath + ".tmp";
-                File.WriteAllText(temp, json, Utf8);
-
-                if (File.Exists(filePath))
-                {
-                    string backup = filePath + ".bak";
-                    if (File.Exists(backup)) File.Delete(backup);
-                    File.Copy(filePath, backup);
-                }
-
-                File.Copy(temp, filePath, true);
-                File.Delete(temp);
+                MoveFileStorage.WriteAtomic(string.IsNullOrEmpty(dir) ? "." : dir, filePath, json, out _);
             }
             catch (Exception)
             {
