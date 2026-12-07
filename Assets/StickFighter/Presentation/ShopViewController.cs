@@ -186,8 +186,9 @@ namespace StickFighter
                 }
                 else if (isOwned)
                 {
-                    boothActionBtn.interactable = true;
-                    boothActionText.text = "EQUIP";
+                    bool canEquip = item.category != "MovePack";
+                    boothActionBtn.interactable = canEquip;
+                    boothActionText.text = canEquip ? "EQUIP" : "OWNED";
                     if (boothCoin != null) boothCoin.SetActive(false);
                 }
                 else
@@ -250,53 +251,37 @@ namespace StickFighter
                             }
                         }
 
-                        // Badge / button states
-                        var eqBadge = cardInner.Find("EqBadge")?.gameObject;
-                        var inspBadge = cardInner.Find("InspBadge")?.gameObject;
-                        GameObject priceBtn = null;
-                        foreach (Transform child in cardInner)
-                        {
-                            if (child.name.StartsWith("Button ", StringComparison.Ordinal))
-                            {
-                                priceBtn = child.gameObject;
-                                break;
-                            }
-                        }
-
-                        if (isEquipped)
-                        {
-                            if (eqBadge != null) eqBadge.SetActive(true);
-                            if (inspBadge != null) inspBadge.SetActive(false);
-                            if (priceBtn != null) priceBtn.SetActive(false);
-                        }
-                        else if (isOwned)
-                        {
-                            if (eqBadge != null) eqBadge.SetActive(false);
-                            if (inspBadge != null)
-                            {
-                                inspBadge.SetActive(true);
-                                var lbl = inspBadge.GetComponentInChildren<TextMeshProUGUI>();
-                                if (lbl != null) lbl.text = "OWNED";
-                            }
-                            if (priceBtn != null) priceBtn.SetActive(false);
-                        }
-                        else
-                        {
-                            if (eqBadge != null) eqBadge.SetActive(false);
-                            if (inspBadge != null) inspBadge.SetActive(false);
-                            if (priceBtn != null)
-                            {
-                                priceBtn.SetActive(true);
-                                var lbl = priceBtn.GetComponentInChildren<TextMeshProUGUI>();
-                                if (lbl != null) lbl.text = $"{item.price:N0}";
-                            }
-                        }
+                        RefreshCardStatus(cardInner, item.price, isOwned, isEquipped);
                     }
                 }
                 else
                 {
                     cardOutline.gameObject.SetActive(false);
                 }
+            }
+        }
+
+        private static void RefreshCardStatus(Transform card, int price, bool isOwned, bool isEquipped)
+        {
+            // Each slot has one authored status graphic and is reused across categories.
+            foreach (Transform child in card)
+            {
+                if (child.name != "EqBadge" && child.name != "InspBadge" &&
+                    !child.name.StartsWith("Button ", StringComparison.Ordinal)) continue;
+
+                var label = child.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (label == null) return;
+
+                label.text = isEquipped ? "OWNED · EQUIPPED" : isOwned ? "OWNED" : $"{price:N0} COINS";
+                label.fontSize = 18f;
+                label.color = isEquipped ? Color.white : GameplayUi.Navy;
+
+                var background = child.GetComponent<Image>();
+                if (background != null)
+                    background.color = isEquipped ? GameplayUi.Navy : isOwned ? GameplayUi.Yellow : GameplayUi.Mist;
+
+                child.gameObject.SetActive(true);
+                return;
             }
         }
 
